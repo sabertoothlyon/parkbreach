@@ -1,0 +1,451 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Park Breach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik:wght@400;500;600&display=swap">
+<style>
+/* Layout: full-bleed 3D view, stat bar on top, tool dock on bottom, FPS HUD overlays the same canvas. */
+:root{--bg:#0c1410;--panel:#13201a;--line:#2a3d31;--fg:#e6f0e8;--dim:#8ca594;--acc:#f0a22e;--bad:#e5533d;--ok:#5fd18a;--ice:#39d0ff;
+--ui:'Rubik','Segoe UI',system-ui,sans-serif;--disp:'Bebas Neue','Impact','Arial Narrow',sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 var(--ui);overflow:hidden}
+#app{position:relative;height:100%;background:var(--bg)}
+canvas{display:block;width:100%;height:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#top{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:4px 20px;padding:8px max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-right,0px));background:linear-gradient(var(--panel),rgba(19,32,26,.82));border-bottom:1px solid var(--line)}
+.st{min-width:0}.st small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.st b{font:400 24px/1 var(--disp);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#tip{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:74px;max-width:min(320px,70%);padding:6px 10px;background:rgba(19,32,26,.9);border:1px solid var(--line);color:var(--dim);font-size:12px;pointer-events:none}
+#dock{position:absolute;left:0;right:0;bottom:0;padding:8px max(16px,env(safe-area-inset-left,0px)) 10px max(16px,env(safe-area-inset-right,0px));background:linear-gradient(rgba(19,32,26,.88),var(--panel));border-top:1px solid var(--line);display:grid;gap:8px}
+.row{display:flex;gap:6px;align-items:center;min-width:0}
+.scroll{overflow-x:auto;padding-bottom:4px}
+.tool{flex:0 0 auto;min-width:108px;text-align:left;padding:6px 9px;background:#0f1a14;border:1px solid var(--line)}
+.tool b{display:block;font-weight:500;font-size:13px}.tool span{display:block;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.tool.on{border-color:var(--acc);background:#22301f}
+.fz{padding:5px 10px;background:#0f1a14;border:1px solid var(--line);font-size:12px}
+.fz.on{border-color:var(--ice);color:var(--ice)}
+.lbl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);flex:0 0 auto}
+#go{margin-left:auto;flex:0 0 auto;padding:8px 14px;background:var(--bad);border:0;color:#fff;font:400 20px/1 var(--disp);letter-spacing:.06em}
+#fps{position:absolute;inset:0;pointer-events:none}
+#fps[hidden]{display:none}
+#obj{position:absolute;top:14px;left:50%;transform:translateX(-50%);padding:6px 14px;background:rgba(10,16,12,.72);border:1px solid var(--line);font-size:13px;text-align:center;max-width:90%}
+#xh{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid rgba(255,255,255,.75);border-radius:50%}
+#vit{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:16px;width:min(240px,45%)}
+#amm{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:14px;text-align:right}
+#amm b,#vit b{font:400 34px/1 var(--disp);font-variant-numeric:tabular-nums}
+#bar{height:8px;background:#222;margin-top:4px}#bar i{display:block;height:100%;width:100%;background:var(--ok)}
+#msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);font:400 30px/1 var(--disp);letter-spacing:.08em;color:var(--acc);text-align:center;opacity:0;transition:opacity .4s}
+#vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 160px 40px var(--bad);opacity:0;transition:opacity .25s}
+#ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(6,10,8,.8)}
+#ov[hidden]{display:none}
+.card{max-width:520px;width:100%;padding:22px;background:var(--panel);border:1px solid var(--line)}
+.card h1{margin:0 0 6px;font:400 54px/.95 var(--disp);letter-spacing:.04em;color:var(--acc);text-wrap:balance}
+.card p{margin:8px 0;color:var(--fg);max-width:65ch}.card .d{color:var(--dim);font-size:13px}
+#ovb{margin-top:10px;padding:10px 20px;background:var(--acc);border:0;color:#1a1204;font:400 24px/1 var(--disp);letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){#msg,#vig{transition:none}}
+</style>
+<div id="app">
+<canvas id="c"></canvas>
+<div id="top">
+<div class="st"><small>Funds</small><b id="sM">0</b></div>
+<div class="st"><small>Day</small><b id="sD">1</b></div>
+<div class="st"><small>Excitement</small><b id="sE">0</b></div>
+<div class="st"><small>Threat</small><b id="sT" style="color:var(--bad)">0</b></div>
+<div class="st"><small>Income / day</small><b id="sI">0</b></div>
+<div class="st"><small>Power</small><b id="sP">0/0</b></div>
+<div class="st"><small>Guards</small><b id="sG">0</b></div>
+</div>
+<div id="tip">Click a tile to build. Hidden threat grows with every exciting dinosaur.</div>
+<div id="dock">
+<div class="row scroll" id="tools"></div>
+<div class="row"><span class="lbl">Fence</span><span class="row" id="fences"></span><button id="go">Open the gates</button></div>
+</div>
+<div id="fps" hidden>
+<div id="obj"></div><div id="xh"></div><div id="msg"></div>
+<div id="vit"><small class="lbl">Health</small><br><b id="hpT">100</b><div id="bar"><i id="hpB"></i></div></div>
+<div id="amm"><small class="lbl">Ammo</small><br><b id="amT">40</b><div class="lbl" id="alive"></div></div>
+</div>
+<div id="vig"></div>
+<div id="ov"><div class="card"><h1>Park Breach</h1><p id="ovt"></p><p class="d" id="ovd"></p><button id="ovb">Start building</button></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const G=16,T=4,HALF=G*T/2;
+const SP={
+ compy:{n:'Compsognathus',cost:300,ex:3,th:1,sp:5.6,hp:22,dmg:4,sz:.6,cnt:4,col:0x9acd5a},
+ dilo:{n:'Dilophosaurus',cost:700,ex:6,th:3,sp:5.4,hp:45,dmg:9,sz:1,cnt:2,col:0xd9a441},
+ raptor:{n:'Velociraptor',cost:1500,ex:11,th:6,sp:7.2,hp:70,dmg:13,sz:1.1,cnt:3,col:0xc4442f},
+ trex:{n:'Tyrannosaurus',cost:3500,ex:20,th:12,sp:6.4,hp:260,dmg:32,sz:2.4,cnt:1,col:0x6a8a4c}
+};
+const FENCE=[{n:'Wooden',cost:100,br:.55,col:0x8a6a3a},{n:'Reinforced',cost:400,br:.28,col:0x9aa5ad},{n:'Electric',cost:900,br:.08,col:0x39d0ff}];
+const TOOLS=[
+ {id:'pen:compy',l:'Compsognathus',s:'EX 3 / TH 1'},{id:'pen:dilo',l:'Dilophosaurus',s:'EX 6 / TH 3'},
+ {id:'pen:raptor',l:'Velociraptor',s:'EX 11 / TH 6'},{id:'pen:trex',l:'Tyrannosaurus',s:'EX 20 / TH 12'},
+ {id:'road',l:'Road',cost:50,s:'Faster escape'},{id:'gen',l:'Generator',cost:600,s:'Powers 4 electric pens'},
+ {id:'guard',l:'Guard post',cost:350,s:'Fewer breaches, ammo'},{id:'bunker',l:'Bunker',cost:500,s:'Heals you later'},
+ {id:'fence',l:'Upgrade fence',cost:0,s:'Applies selected fence'},{id:'erase',l:'Demolish',cost:0,s:'Refund half'}
+];
+const $=id=>document.getElementById(id);
+const cx=i=>-HALF+(i+.5)*T, cz=j=>-HALF+(j+.5)*T;
+const fmt=n=>'$'+Math.round(n).toLocaleString();
+const reserved=(i,j)=>(i===7||i===8)&&(j<=1||j>=G-1);
+
+/* ---------- three.js setup ---------- */
+const cvs=$('c');
+const R=new THREE.WebGLRenderer({canvas:cvs,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(48,1,.1,400);
+scene.add(cam);
+const hemi=new THREE.HemisphereLight(0xcfe8ff,0x2b3a22,.95);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0d0,.85);sun.position.set(30,60,20);scene.add(sun);
+let world=null;
+function mat(c,e){return new THREE.MeshLambertMaterial({color:c,flatShading:true,emissive:e||0x000000})}
+function box(w,h,d,c,x,y,z,e){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,e));m.position.set(x||0,y||0,z||0);return m}
+function resize(){const a=$('app');R.setSize(a.clientWidth,a.clientHeight,false);cam.aspect=a.clientWidth/a.clientHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);
+
+function makeDino(k,s){
+ const sp=SP[k],z=s||sp.sz,g=new THREE.Group(),c=sp.col;
+ g.add(box(.8*z,.8*z,1.8*z,c,0,1.05*z,0));
+ g.add(box(.55*z,.6*z,.9*z,c,0,1.7*z,1.05*z));
+ g.add(box(.2*z,.12*z,.1*z,0xffee66,.2*z,1.85*z,1.45*z,0x554400));
+ const tl=box(.4*z,.4*z,1.7*z,c,0,.95*z,-1.6*z);tl.rotation.x=.18;g.add(tl);
+ g.add(box(.25*z,.9*z,.3*z,c,.28*z,.45*z,.2*z));g.add(box(.25*z,.9*z,.3*z,c,-.28*z,.45*z,.2*z));
+ if(k==='trex')g.add(box(.2*z,.25*z,.2*z,c,0,1.2*z,.9*z));
+ return g;
+}
+function mkPen(c,i,j){
+ const g=new THREE.Group();
+ g.add(box(T-.3,.12,T-.3,0x4a3b27,0,.06,0));
+ const f=new THREE.Group(),fc=FENCE[c.fence],em=c.fence===2?0x0a5a70:0;
+ for(const[sx,sz]of[[1,1],[-1,1],[1,-1],[-1,-1]])f.add(box(.22,1.8,.22,fc.col,sx*(T/2-.2),.9,sz*(T/2-.2),em));
+ for(const y of[.6,1.3]){
+  f.add(box(T-.3,.1,.1,fc.col,0,y,T/2-.2,em));f.add(box(T-.3,.1,.1,fc.col,0,y,-T/2+.2,em));
+  f.add(box(.1,.1,T-.3,fc.col,T/2-.2,y,0,em));f.add(box(.1,.1,T-.3,fc.col,-T/2+.2,y,0,em));
+ }
+ g.add(f);c.fenceG=f;
+ const dg=new THREE.Group(),sp=SP[c.sp],n=Math.min(sp.cnt,3),sc=Math.min(1,.95/sp.sz)*(sp.cnt>1?.8:1);
+ for(let q=0;q<n;q++){const d=makeDino(c.sp,sp.sz*sc);d.position.set((q-(n-1)/2)*.9,.1,(q%2?.5:-.4));d.rotation.y=q*1.3;dg.add(d)}
+ g.add(dg);c.dinoG=dg;
+ g.position.set(cx(i),0,cz(j));return g;
+}
+function mkTile(c,i,j){
+ let g;
+ if(c.type==='pen')return mkPen(c,i,j);
+ g=new THREE.Group();
+ if(c.type==='road'){g.add(box(T,.08,T,0x3a3d3f,0,.04,0));g.add(box(.2,.09,1.4,0xd8c24a,0,.05,0))}
+ if(c.type==='gen'){g.add(box(2.4,2,2.4,0x6b6f4a,0,1,0));g.add(box(.5,1.2,.5,0x333,.7,2.5,.7));g.add(box(.6,.3,.6,0xffd23a,-.6,2.1,-.6,0x886600))}
+ if(c.type==='guard'){g.add(box(1.5,3,1.5,0x4a5a6b,0,1.5,0));g.add(box(2.2,.4,2.2,0x2d3640,0,3.2,0));g.add(box(1.7,.5,1.7,0x6b7b8c,0,3.55,0))}
+ if(c.type==='bunker'){g.add(box(3,1.4,3,0x5a6156,0,.7,0));g.add(box(1,1,.2,0x1e221c,0,.55,1.55));g.add(box(3.2,.2,3.2,0x434a40,0,1.5,0))}
+ g.position.set(cx(i),0,cz(j));return g;
+}
+
+/* ---------- state, world, builder ---------- */
+let S=null,marker=null;
+const keys={};
+function stats(){
+ const o={ex:0,th:0,gens:0,guards:0,roads:0,elec:0,pens:[]};
+ for(const c of S.grid.values()){
+  if(c.type==='pen'){o.ex+=SP[c.sp].ex;o.th+=SP[c.sp].th;o.pens.push(c);if(c.fence===2)o.elec++}
+  else if(c.type==='gen')o.gens++;else if(c.type==='guard')o.guards++;else if(c.type==='road')o.roads++;
+ }
+ o.cap=o.gens*4;o.pr=o.elec?Math.min(1,o.cap/o.elec):1;
+ o.inc=o.ex*12*(1+Math.min(.5,o.roads*.02))-o.guards*20-o.gens*30;
+ return o;
+}
+function costOf(t){
+ if(t.startsWith('pen:'))return SP[t.slice(4)].cost+FENCE[S.fence].cost;
+ if(t==='fence')return FENCE[S.fence].cost;
+ const x=TOOLS.find(q=>q.id===t);return x.cost||0;
+}
+function costOfCell(c){return c.type==='pen'?SP[c.sp].cost+FENCE[c.fence].cost:TOOLS.find(q=>q.id===c.type).cost}
+function tip(t){$('tip').textContent=t}
+function hud(){
+ const o=stats();
+ $('sM').textContent=fmt(S.money);$('sD').textContent=S.day;$('sE').textContent=o.ex;$('sT').textContent=o.th;
+ $('sI').textContent=fmt(o.inc);$('sP').textContent=o.elec?(Math.min(o.cap,o.elec)+'/'+o.elec):'n/a';$('sG').textContent=o.guards;
+ $('sP').style.color=o.elec&&o.pr<1?'var(--bad)':'';
+ document.querySelectorAll('.tool').forEach(b=>{b.querySelector('span').textContent=fmt(costOf(b.dataset.id))+'  '+b.dataset.s;b.classList.toggle('on',b.dataset.id===S.tool)});
+ document.querySelectorAll('.fz').forEach(b=>b.classList.toggle('on',+b.dataset.f===S.fence));
+}
+function buildUI(){
+ const tl=$('tools');tl.innerHTML='';
+ for(const t of TOOLS){const b=document.createElement('button');b.className='tool';b.dataset.id=t.id;b.dataset.s=t.s;b.innerHTML='<b>'+t.l+'</b><span></span>';b.onclick=()=>{S.tool=t.id;hud()};tl.appendChild(b)}
+ const fl=$('fences');fl.innerHTML='';
+ FENCE.forEach((f,n)=>{const b=document.createElement('button');b.className='fz';b.dataset.f=n;b.textContent=f.n+' '+fmt(f.cost);b.onclick=()=>{S.fence=n;hud()};fl.appendChild(b)});
+}
+function buildWorld(){
+ if(world)scene.remove(world);
+ world=new THREE.Group();scene.add(world);
+ const gr=new THREE.Mesh(new THREE.PlaneGeometry(G*T+60,G*T+60),mat(0x3f5f34));gr.rotation.x=-Math.PI/2;world.add(gr);
+ const gh=new THREE.GridHelper(G*T,G,0x5b7f48,0x4d6e3e);gh.position.y=.03;world.add(gh);
+ const wc=0x59605a,L=G*T+1;
+ world.add(box(L,1.4,.6,wc,0,.7,-HALF));world.add(box(.6,1.4,L,wc,-HALF,.7,0));world.add(box(.6,1.4,L,wc,HALF,.7,0));
+ world.add(box(HALF-3,1.4,.6,wc,-(HALF+3)/2,.7,HALF));world.add(box(HALF-3,1.4,.6,wc,(HALF+3)/2,.7,HALF));
+ world.add(box(.8,4,.8,0x333a3f,-3,2,HALF));world.add(box(.8,4,.8,0x333a3f,3,2,HALF));
+ const gate=box(5.2,.5,.4,0xe5533d,0,3.4,HALF,0x661a10);world.add(gate);world.gate=gate;
+ world.add(box(6,3,4,0x4f5d66,0,1.5,-HALF+3));world.add(box(2,.8,.3,0x8fe3ff,0,2,-HALF+5.05,0x2a6f80));
+ marker=box(T-.2,.15,T-.2,0xf0a22e,0,.12,0);marker.material.transparent=true;marker.material.opacity=.55;world.add(marker);
+}
+function camBuild(){
+ const k=Math.max(1,1.2/cam.aspect);
+ cam.position.set(0,56*k,50*k);cam.lookAt(0,0,5);
+ scene.fog=null;scene.background=new THREE.Color(0x86b5d6);hemi.intensity=.95;sun.intensity=.85;
+}
+const ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),v2=new THREE.Vector2(),hit=new THREE.Vector3();
+function tileAt(e){
+ const r=cvs.getBoundingClientRect();
+ v2.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+ ray.setFromCamera(v2,cam);
+ if(!ray.ray.intersectPlane(pl,hit))return null;
+ const i=Math.floor((hit.x+HALF)/T),j=Math.floor((hit.z+HALF)/T);
+ return(i<0||j<0||i>=G||j>=G)?null:{i,j};
+}
+function place(i,j){
+ if(reserved(i,j)){tip('Reserved for the control room and the main gate.');return}
+ const k=i+','+j,c=S.grid.get(k),t=S.tool;
+ if(t==='erase'){
+  if(!c)return;S.money+=Math.round(costOfCell(c)/2);world.remove(c.mesh);S.grid.delete(k);
+ }else if(t==='fence'){
+  if(!c||c.type!=='pen'||c.fence===S.fence)return;
+  if(S.money<costOf(t)){tip('Not enough funds.');return}
+  S.money-=costOf(t);c.fence=S.fence;world.remove(c.mesh);c.mesh=mkTile(c,i,j);world.add(c.mesh);
+ }else{
+  if(c){tip('Tile occupied.');return}
+  if(S.money<costOf(t)){tip('Not enough funds.');return}
+  S.money-=costOf(t);
+  const n=t.split(':'),nc={i,j,type:n[0]};
+  if(n[0]==='pen'){nc.sp=n[1];nc.fence=S.fence}
+  nc.mesh=mkTile(nc,i,j);world.add(nc.mesh);S.grid.set(k,nc);
+ }
+ hud();
+}
+function describe(i,j){
+ const c=S.grid.get(i+','+j);
+ if(reserved(i,j))return 'Reserved ground.';
+ if(!c)return 'Empty tile ('+i+','+j+').';
+ if(c.type==='pen'){const s=SP[c.sp];return s.n+' pen, '+FENCE[c.fence].n+' fence. Excitement '+s.ex+', threat '+s.th+'.'}
+ return TOOLS.find(q=>q.id===c.type).l+'.';
+}
+cvs.addEventListener('pointermove',e=>{
+ if(!S||S.phase!=='build')return;
+ const t=tileAt(e);
+ if(!t){marker.visible=false;return}
+ marker.visible=true;marker.position.set(cx(t.i),.12,cz(t.j));tip(describe(t.i,t.j));
+});
+cvs.addEventListener('pointerdown',e=>{
+ if(!S||S.phase!=='build'||e.button!==0)return;
+ const t=tileAt(e);if(t)place(t.i,t.j);
+});
+function fresh(){
+ S={phase:'build',money:8000,day:1,dayT:0,grid:new Map(),tool:'pen:compy',fence:0,kills:0,hp:100,ammo:40,
+    yaw:0,pitch:0,px:0,pz:0,dinos:[],solids:[],gateOpen:false,t:0,rerollT:0,caches:new Set(),won:false};
+ buildWorld();buildUI();resize();camBuild();hud();
+ $('fps').hidden=true;$('top').hidden=false;$('dock').hidden=false;
+ tip('Click a tile to build. Hidden threat grows with every exciting dinosaur.');
+}
+function showOv(title,text,detail,btn,fn){
+ $('ov').hidden=false;$('ov').querySelector('h1').textContent=title;
+ $('ovt').textContent=text;$('ovd').textContent=detail;$('ovb').textContent=btn;$('ovb').onclick=fn;
+ if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
+}
+
+/* ---------- escape phase ---------- */
+const P={x:0,z:0};let gun=null,mouseDown=false,dragging=false,flashT=0;
+const locked=()=>document.pointerLockElement===cvs;
+function toast(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(m._t);m._t=setTimeout(()=>{m.style.opacity=0},2400)}
+function chanceFor(c,mult){
+ const o=S.o;let b=FENCE[c.fence].br;
+ if(c.fence===2)b=.08+.7*(1-o.pr);
+ b+=SP[c.sp].th*.02;b*=(1-Math.min(.6,o.guards*.07));
+ return Math.min(.95,b*mult);
+}
+function rebuildSolids(){
+ const s=[{x:0,z:-HALF+3,hx:3,hz:2}];
+ const H={pen:2,gen:1.3,guard:.9,bunker:1.5};
+ for(const c of S.grid.values()){
+  if(c.type==='road')continue;
+  if(c.type==='pen'&&c.open)continue;
+  const h=H[c.type];s.push({x:cx(c.i),z:cz(c.j),hx:h,hz:h});
+ }
+ S.solids=s;
+}
+function collide(o,r){
+ for(const s of S.solids){
+  const nx=Math.max(s.x-s.hx,Math.min(o.x,s.x+s.hx)),nz=Math.max(s.z-s.hz,Math.min(o.z,s.z+s.hz));
+  const dx=o.x-nx,dz=o.z-nz,d2=dx*dx+dz*dz;
+  if(d2<r*r){
+   if(d2>1e-6){const d=Math.sqrt(d2),k=(r-d)/d;o.x+=dx*k;o.z+=dz*k}else o.x=s.x+s.hx+r;
+  }
+ }
+ const lim=HALF-1,gap=S.gateOpen&&Math.abs(o.x)<2.4;
+ o.x=Math.max(-lim,Math.min(lim,o.x));
+ o.z=Math.max(-lim,Math.min(gap?HALF+8:lim,o.z));
+}
+function breach(c){
+ if(c.open)return;
+ c.open=true;c.mesh.remove(c.fenceG);c.mesh.remove(c.dinoG);
+ const sp=SP[c.sp];
+ for(let q=0;q<sp.cnt;q++){
+  const m=makeDino(c.sp);world.add(m);
+  S.dinos.push({k:c.sp,sp,mesh:m,x:cx(c.i)+(Math.random()-.5)*2,z:cz(c.j)+(Math.random()-.5)*2,
+   hp:sp.hp,cd:Math.random()+.5,id:S.dinos.length,dead:0,flank:Math.random()<.5?1:-1});
+ }
+ rebuildSolids();toast('BREACH: '+sp.n.toUpperCase());
+}
+function startEscape(){
+ S.phase='escape';S.hp=100;S.ammo=40;S.t=0;S.rerollT=0;S.gateOpen=false;S.kills=0;S.dinos=[];S.caches=new Set();
+ S.o=stats();rebuildSolids();
+ const pens=S.o.pens.slice().sort((a,b)=>SP[b.sp].th-SP[a.sp].th);
+ pens.forEach((c,n)=>{if(n===0||Math.random()<chanceFor(c,1))breach(c)});
+ P.x=0;P.z=-HALF+10;S.yaw=0;S.pitch=0;
+ cam.rotation.order='YXZ';
+ gun=new THREE.Group();gun.add(box(.12,.14,.75,0x22262b,0,0,0));gun.add(box(.08,.2,.14,0x22262b,0,-.14,.2));
+ const mf=box(.18,.18,.12,0xffd23a,0,0,-.45,0xffaa00);mf.visible=false;gun.add(mf);gun.mf=mf;
+ gun.position.set(.26,-.24,-.55);cam.add(gun);
+ scene.background=new THREE.Color(0x1b2230);scene.fog=new THREE.FogExp2(0x1b2230,.014);
+ hemi.intensity=.55;sun.intensity=.4;
+ $('fps').hidden=false;$('top').hidden=true;$('dock').hidden=true;$('tip').textContent='';
+ hudF();
+}
+function hudF(){
+ $('hpT').textContent=Math.max(0,Math.ceil(S.hp));$('hpB').style.width=Math.max(0,S.hp)+'%';
+ $('amT').textContent=S.ammo;
+ $('alive').textContent=S.dinos.filter(d=>!d.dead).length+' hostile';
+}
+function hurt(n){S.hp-=n;$('vig').style.opacity=1;setTimeout(()=>{$('vig').style.opacity=0},180);hudF();if(S.hp<=0)end(false)}
+function shoot(){
+ if(S.fireCd>0||S.ammo<=0)return;
+ S.ammo--;S.fireCd=.16;flashT=.05;gun.mf.visible=true;gun.position.z=-.48;
+ const dir=new THREE.Vector3();cam.getWorldDirection(dir);
+ let best=null,bt=1e9;
+ for(const d of S.dinos){
+  if(d.dead)continue;
+  const wx=d.x-cam.position.x,wy=d.sp.sz*1-cam.position.y,wz=d.z-cam.position.z;
+  const t=wx*dir.x+wy*dir.y+wz*dir.z;
+  if(t<0||t>90||t>=bt)continue;
+  const ex=wx-dir.x*t,ey=wy-dir.y*t,ez=wz-dir.z*t;
+  if(Math.sqrt(ex*ex+ey*ey+ez*ez)<d.sp.sz*.85+.35){best=d;bt=t}
+ }
+ if(best){
+  best.hp-=18;
+  if(best.hp<=0){best.dead=1;best.deadT=0;S.kills++}
+ }
+ hudF();
+}
+function interact(){
+ if(S.gateOpen||Math.hypot(P.x,P.z-(-HALF+3))>7){return}
+ S.gateOpen=true;world.gate.material.color.set(0x5fd18a);world.gate.position.y=7;
+ for(const c of S.o.pens)if(!c.open&&Math.random()<chanceFor(c,1.6))breach(c);
+ toast('GATE OPEN. ALARM TRIPPED. RUN SOUTH.');
+}
+function end(win){
+ if(S.phase==='over')return;
+ S.phase='over';if(gun){cam.remove(gun);gun=null}
+ $('fps').hidden=true;
+ const o=S.o,bre=S.dinos.length?new Set(S.dinos.map(d=>d.k)).size:0;
+ const pay=Math.round(S.money+(win?3000+S.kills*100:0));
+ const t=win?'Escaped':'Eaten';
+ const txt=win?('You cleared the gate with '+fmt(pay)+' in the bank. Excitement '+o.ex+', threat '+o.th+', '+S.kills+' kills.'):('The park you built ate you. Excitement '+o.ex+', threat '+o.th+', '+S.kills+' kills before the end.');
+ const det=win?'Greedy parks pay more and fight harder. Try a bigger roster with weaker fences.':'Electric fences need generators, guards cut breaches, bunkers heal, roads speed the run. Spend on them.';
+ showOv(t,txt,det,'Build a new park',()=>{$('ov').hidden=true;fresh()});
+}
+function updateEscape(dt){
+ S.fireCd=Math.max(0,(S.fireCd||0)-dt);
+ if(flashT>0){flashT-=dt;if(flashT<=0)gun.mf.visible=false}
+ gun.position.z+=(-.55-gun.position.z)*Math.min(1,dt*18);
+ if(keys.ArrowLeft)S.yaw+=1.9*dt;if(keys.ArrowRight)S.yaw-=1.9*dt;
+ const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+ const sy=Math.sin(S.yaw),cy=Math.cos(S.yaw);
+ let mx=-sy*f+cy*r,mz=-cy*f-sy*r;const ml=Math.hypot(mx,mz);
+ if(ml>0){
+  const cell=S.grid.get(Math.floor((P.x+HALF)/T)+','+Math.floor((P.z+HALF)/T));
+  const sp=((keys.ShiftLeft||keys.ShiftRight)?11:8)*(cell&&cell.type==='road'?1.35:1);
+  P.x+=mx/ml*sp*dt;P.z+=mz/ml*sp*dt;
+ }
+ collide(P,.55);
+ cam.position.set(P.x,1.7+(ml>0?Math.sin(S.t*10)*.05:0),P.z);cam.rotation.set(S.pitch,S.yaw,0);
+ if((mouseDown&&locked())||keys.Space)shoot();
+ S.rerollT+=dt;
+ if(S.rerollT>20){S.rerollT=0;for(const c of S.o.pens)if(!c.open&&Math.random()<chanceFor(c,.5))breach(c)}
+ for(const c of S.grid.values()){
+  const d=Math.hypot(P.x-cx(c.i),P.z-cz(c.j));
+  if(c.type==='bunker'&&d<5.5&&S.hp<100){S.hp=Math.min(100,S.hp+8*dt);hudF()}
+  if(c.type==='guard'&&d<4&&!S.caches.has(c.i+','+c.j)){S.caches.add(c.i+','+c.j);S.ammo+=25;toast('AMMO CACHE +25');hudF()}
+ }
+ for(const d of S.dinos){
+  if(d.dead){
+   d.deadT+=dt;d.mesh.rotation.z=Math.min(1.5,d.deadT*4);d.mesh.position.y=-Math.min(1.2,d.deadT*.5);
+   if(d.deadT>3&&d.mesh.parent){world.remove(d.mesh)}
+   continue;
+  }
+  const dx=P.x-d.x,dz=P.z-d.z,dist=Math.hypot(dx,dz)||.01;
+  let tx=P.x,tz=P.z;
+  if(d.k==='raptor'&&dist>10){tx=P.x+(-dz/dist)*9*d.flank;tz=P.z+(dx/dist)*9*d.flank}
+  const ax=tx-d.x,az=tz-d.z,al=Math.hypot(ax,az)||1;
+  const spd=d.sp.sp*(1+S.o.th*.004)*(dist>60?.4:1);
+  d.x+=ax/al*spd*dt;d.z+=az/al*spd*dt;collide(d,d.sp.sz*.6+.3);
+  d.mesh.rotation.y=Math.atan2(ax,az);
+  d.mesh.position.set(d.x,Math.abs(Math.sin(S.t*8+d.id))*.12*d.sp.sz,d.z);
+  d.cd-=dt;
+  if(dist<d.sp.sz*1.4+1.5&&d.cd<=0){hurt(d.sp.dmg);d.cd=.9}
+ }
+ if(S.phase!=='escape')return;
+ const tgt=S.gateOpen?{x:0,z:HALF}:{x:0,z:-HALF+3};
+ const dd=Math.round(Math.hypot(P.x-tgt.x,P.z-tgt.z));
+ $('obj').textContent=S.gateOpen?('Run to the main gate, south. '+dd+' m'):('Reach the control room (north) and press E. '+dd+' m');
+ if(S.gateOpen&&P.z>HALF-.4)end(true);
+}
+document.addEventListener('keydown',e=>{
+ keys[e.code]=true;
+ if(S&&S.phase==='escape'){
+  if(e.code==='KeyE')interact();
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+ }
+});
+document.addEventListener('keyup',e=>{keys[e.code]=false});
+document.addEventListener('mousemove',e=>{
+ if(!S||S.phase!=='escape')return;
+ if(locked()||dragging){S.yaw-=e.movementX*.0025;S.pitch=Math.max(-1.3,Math.min(1.3,S.pitch-e.movementY*.0025))}
+});
+cvs.addEventListener('mousedown',e=>{
+ if(!S||S.phase!=='escape'||e.button!==0)return;
+ mouseDown=true;
+ if(!locked()){dragging=true;try{const p=cvs.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(x){}}
+});
+addEventListener('mouseup',()=>{mouseDown=false;dragging=false});
+
+/* ---------- flow ---------- */
+$('go').onclick=()=>{
+ const o=stats();
+ if(!o.pens.length){tip('Build at least one dinosaur pen first.');return}
+ const pw=o.elec?(' Power covers '+Math.min(o.cap,o.elec)+' of '+o.elec+' electric pens.'):'';
+ showOv('Gates open','Park threat is '+o.th+' across '+o.pens.length+' pens, with '+o.guards+' guards on duty.'+pw+' Something is going to get out.',
+  'WASD move, mouse look (click to capture), click or Space to fire, Shift to run, E at the control room. Arrow keys also steer. Desktop recommended.','Enter the park',()=>{
+   $('ov').hidden=true;startEscape();try{const p=cvs.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(x){}
+  });
+};
+let last=performance.now();
+function loop(now){
+ requestAnimationFrame(loop);
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!S)return;
+ S.t+=dt;
+ if(S.phase==='build'){
+  S.dayT+=dt;
+  if(S.dayT>4){S.dayT=0;S.day++;S.money+=Math.max(0,stats().inc);hud()}
+  for(const c of S.grid.values())if(c.dinoG)c.dinoG.position.y=Math.sin(S.t*2+c.i)*.03;
+ }else if(S.phase==='escape')updateEscape(dt);
+ R.render(scene,cam);
+}
+fresh();
+showOv('Park Breach','Build a dinosaur park that earns money. Every exciting species also adds hidden threat. When you open the gates, the park you built tries to eat you.',
+ 'Pick a tool, click the grid, upgrade fences, add power and guards, then open the gates when you dare.','Start building',()=>{$('ov').hidden=true});
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>
