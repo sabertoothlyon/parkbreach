@@ -609,7 +609,7 @@ function breach(c,hunt){
  {const dx=cx(c.i)-P.x,dz=cz(c.j)-P.z,ds=Math.hypot(dx,dz)||1;AU.crash((dx*Math.cos(S.yaw)-dz*Math.sin(S.yaw))/ds,Math.pow(Math.max(.15,1-ds/110),1.2))}rebuildSolids();toast('FENCE DOWN: '+sp.n.toUpperCase());
 }
 function startEscape(){
- Object.assign(S,{phase:'escape',hp:100,t:0,rerollT:0,caches:new Set(),shake:0,noise:0,obj:0,jeepT:0,heliEta:50,heliLand:0,board:0,heliCalled:false});
+ Object.assign(S,{killer:null,phase:'escape',hp:100,t:0,rerollT:0,caches:new Set(),shake:0,noise:0,obj:0,jeepT:0,heliEta:50,heliLand:0,board:0,heliCalled:false});
  rebuildSolids();
  S.pwr=0;S.powerOn=false;S.canDelivered=false;
  {const spots=[[1,3],[G-2,6],[1,G-4],[G/2,G/2],[G-4,G-9],[8,6],[15,8],[3,14],[10,18],[16,4],[G/2,5],[6,G-8],[30,30],[35,15],[12,35],[28,22],[22,38],[38,34]].filter(a=>!S.grid.has(a[0]+','+a[1])&&!reserved(a[0],a[1]));
@@ -626,20 +626,38 @@ function startEscape(){
  $('hk').textContent=TOUCH?'Tap the numbered chips to switch weapons. Buttons: RELOAD, FLARE (distracts predators), NVG.':'Look: click to capture the mouse, or drag; arrow keys also turn. Click fires. 1-6 weapons (found in caches) · R reload · F flare · N night vision';
  setTimeout(()=>{$('hk').textContent=''},16000);
 }
-function hurt(n){if(S.phase!=='escape')return;S.hp-=n;
+function hurt(n,k){if(S.phase!=='escape')return;if(k)S.killer=k;S.hp-=n;
  if(S.can&&S.can.state==='carried'&&n>=20){S.can.state='ground';S.can.x=P.x;S.can.z=P.z;S.can.cd=1.5;S.can.mesh.position.set(P.x,0,P.z);S.can.mesh.visible=true;toast('CANISTER DROPPED. GO BACK FOR IT.')}
 AU.hurt();S.shake=.25;$('vig').style.opacity=1;setTimeout(()=>{$('vig').style.opacity=0},180);hudF();if(S.hp<=0)end(false)}
 function interact(){}
+/* ---------- separate endings, one per killer, in the spirit of the novels' deaths ---------- */
+const ENDINGS={
+ compy:['Death by a Thousand Bites','You twisted an ankle in the wet grass and went down. The compys did not rush. They chirped, circled, and took their time, the way scavengers do when the meal cannot leave.'],
+ gally:['Trampled by the Herd','The Gallimimus herd broke around you like startled birds, then closed. You went down under a hundred hammering feet. Nobody blames a herd.'],
+ dilo:['Blinded in the Rain','The spit hit your eyes first, a burning you could not wipe away. Blind in the storm, you stumbled toward the sound of the fence and found the Dilophosaurus instead.'],
+ ptero:['Taken from Above','You never looked up. The Pteranodon folded its wings and dropped through the rain, and the ground left your feet.'],
+ stego:['The Tail Swing','You crowded the Stegosaurus, and it answered the only way it could. One swing of the spiked tail, and the night went quiet.'],
+ raptor:['Hunted by the Pack','You were only ever tracking one raptor. The others had flanked you minutes ago, patient and silent, already in the grass behind you.'],
+ trike:['Gored Against the Fence','The Triceratops lowered its head and charged, and the horns pinned you to the rails you had paid for.'],
+ carno:['Ambush Predator','The Carnotaurus was faster than any of your notes said, and it came out of the rain sideways. You saw the horns, and nothing after that.'],
+ brachio:['Underfoot','The Brachiosaurus was only trying to get away from the noise. You were in the way of a very large foot.'],
+ trex:['The King','The ground shook before the sound reached you. You ran, and the Tyrannosaurus covered the distance anyway, the fence you built standing open behind it.'],
+ spino:['Apex Predator','You counted on your fences and your weapons. The Spinosaurus went through both. You were the easiest thing it hunted all night.'],
+ self:['Hoist by Your Own Rocket','The LAW did exactly what it was built to do, and you were standing closer than the manual recommends.'],
+ none:['Eaten','The park you built ate you.']
+};
+function endFor(k){return ENDINGS[k]||ENDINGS.none}
+
 function end(win){
  if(S.phase==='over')return;
  S.phase='over';cleanupGear();
  $('fps').hidden=true;$('tc').hidden=true;
  const o=S.o,bonus=(win&&S.canDelivered?5000:0)+(win&&S.powerOn?1500:0),pay=Math.round(S.money+(win?3000+S.kills*100+bonus:0));
  if(S.can&&S.can.mesh)world.remove(S.can.mesh);
- const txt=win?('The helicopter lifted off with you aboard. Park excitement was '+o.ex+', threat '+o.th+', and you made '+S.kills+' kills. Your bankroll: '+fmt(pay)+'. '+(S.canDelivered?'Embryos recovered (+$5,000). ':'Embryos left behind. ')+(S.powerOn?'Power restored (+$1,500).':'Power never restored.')):('The park you built ate you. Excitement '+o.ex+', threat '+o.th+', '+S.kills+' kills before the end.');
+ const txt=win?('The helicopter lifted off with you aboard. Park excitement was '+o.ex+', threat '+o.th+', and you made '+S.kills+' kills. Your bankroll: '+fmt(pay)+'. '+(S.canDelivered?'Embryos recovered (+$5,000). ':'Embryos left behind. ')+(S.powerOn?'Power restored (+$1,500).':'Power never restored.')):(endFor(S.killer)[1]+' Excitement '+o.ex+', threat '+o.th+', '+S.kills+' kills before the end.');
  const det=win?'The more thrilling your park, the worse the storm night. Try a bigger roster with weaker fences, or play it safe.':'Electric fences need generators, guards cut fence failures, bunkers heal, roads speed the run. The storm hits somewhere between day 24 and day 32, with only rumor and weather reports to warn you. Watch for rattling fences.';
  if(S.beacon){world.remove(S.beacon);S.beacon=null}
- showOv(win?'Evacuated':'Eaten',txt,det,'Build a new park',()=>{$('ov').hidden=true;fresh()});
+ showOv(win?(S.canDelivered&&S.powerOn?'Clean Getaway':S.canDelivered?'Embryos Saved':S.powerOn?'Lights On, Hands Empty':'Evacuated'):endFor(S.killer)[0],txt,det,'Build a new park',()=>{$('ov').hidden=true;fresh()});
 }
 
 /* ---------- dinosaur AI: awareness, pack tactics, telegraphed attacks ---------- */
@@ -652,7 +670,7 @@ function steer(d,tx,tz,spd,dt){
  d.x+=Math.sin(d.h)*d.v*dt;d.z+=Math.cos(d.h)*d.v*dt;
 }
 function strike(d,reach,dmg){
- if(Math.hypot(P.x-d.x,P.z-d.z)<reach){hurt(dmg);spark(P.x,1.2,P.z,6,0xd02020)}
+ if(Math.hypot(P.x-d.x,P.z-d.z)<reach){hurt(dmg,d.k);spark(P.x,1.2,P.z,6,0xd02020)}
 }
 function aiPtero(d,dt){
  const sp=d.sp,dx=P.x-d.x,dz=P.z-d.z,dist=Math.hypot(dx,dz)||.01;
@@ -669,7 +687,7 @@ function aiPtero(d,dt){
   if(d.tm<=0){d.st='dive';AUdino(d,'screech')}
  }else if(d.st==='dive'){
   steer(d,P.x,P.z,sp.sp*1.4,dt);d.y+=(1.5-d.y)*Math.min(1,dt*2.2);
-  if(dist<2.2){hurt(sp.dmg);spark(P.x,1.4,P.z,4,0xd02020);d.st='recover';d.tm=1.6}
+  if(dist<2.2){hurt(sp.dmg,d.k);spark(P.x,1.4,P.z,4,0xd02020);d.st='recover';d.tm=1.6}
  }else if(d.st==='recover'){
   d.y+=(12-d.y)*Math.min(1,dt*2);steer(d,d.x+Math.sin(d.h)*10,d.z+Math.cos(d.h)*10,sp.sp,dt);
  }
@@ -709,7 +727,7 @@ function aiDino(d,dt){
  case'flee':{
   const jit=d.k==='gally'?Math.sin(S.t*3+d.id*2)*6:0;
   steer(d,d.x-dx/dist*20-dz/dist*jit,d.z-dz/dist*20+dx/dist*jit,spd,dt);
-  if(dist<sp.sz*1.2+1&&d.cd<=0){hurt(sp.dmg);d.cd=1;spark(P.x,1.2,P.z,4,0xd02020)}
+  if(dist<sp.sz*1.2+1&&d.cd<=0){hurt(sp.dmg,d.k);d.cd=1;spark(P.x,1.2,P.z,4,0xd02020)}
   break}
  case'stalk':{
   const b=Math.atan2(-dx,-dz)+d.side*.9,r=Math.max(9,Math.min(14,dist));
@@ -729,7 +747,7 @@ function aiDino(d,dt){
   d.v*=.9;steer(d,P.x,P.z,dist<7?-spd*.6:0,dt);
   if(d.tm<=0){
    spark(d.x+Math.sin(d.h)*1.2,1.2,d.z+Math.cos(d.h)*1.2,4,0x9aff4a);AUdino(d,'hiss');
-   if(Math.random()<.65&&dist<16){hurt(sp.dmg);spark(P.x,1.4,P.z,6,0x9aff4a)}
+   if(Math.random()<.65&&dist<16){hurt(sp.dmg,d.k);spark(P.x,1.4,P.z,6,0x9aff4a)}
    d.st='recover';d.tm=1.8;d.hitDone=true;
   }
   break;
@@ -1163,8 +1181,8 @@ function mkGunModel(id){
  g.traverse(o=>{o.castShadow=false});g.mf=mf;g.base=base;return g;
 }
 function initGear(){
- S.have={carbine:true};S.wp={};for(const w of W)S.wp[w.id]={mag:0,res:0};
- S.wp.carbine={mag:12,res:36};S.w=0;S.reloadT=0;S.reloading=false;
+ S.have={carbine:true,spas:true,marlin:true};S.wp={};for(const w of W)S.wp[w.id]={mag:0,res:0};
+ S.wp.carbine={mag:12,res:36};S.wp.spas={mag:8,res:16};S.wp.marlin={mag:6,res:12};S.w=0;S.reloadT=0;S.reloading=false;
  S.flares=2;S.flareList=[];S.flareCd=0;S.nvg=false;S.nvgT=120;S.rockets=[];S.expl=[];
  S.flareLights=[0,1].map(()=>{const l=new THREE.PointLight(0xff7a33,0,32,1.6);l.position.set(0,-50,0);scene.add(l);return l});
  gunSet(0);buildChips();setNVG(false,true);spawnPk();
@@ -1311,7 +1329,7 @@ function explode(x,y,z){
   const dd=Math.hypot(d.x-x,d.z-z),R=7+d.sp.sz*.5;
   if(dd<R)damageDino(d,300*(1-dd/R*.65),'blast');
  }
- const dp=Math.hypot(P.x-x,P.z-z);if(dp<5)hurt(Math.round(45*(1-dp/5)+5));
+ const dp=Math.hypot(P.x-x,P.z-z);if(dp<5)hurt(Math.round(45*(1-dp/5)+5),'self');
 }
 function updateProj(dt){
  for(const r of S.rockets){
