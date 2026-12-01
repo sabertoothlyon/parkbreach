@@ -20,6 +20,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #hint{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:74px;display:flex;flex-direction:column;gap:6px;max-width:min(340px,calc(100% - 32px));pointer-events:none}
 #tip{padding:6px 10px;background:rgba(19,32,26,.9);border:1px solid var(--line);color:var(--dim);font-size:12px}
 #fc{padding:7px 10px;background:rgba(19,32,26,.95);border:1px solid var(--line);border-left:4px solid var(--ice);font-size:12px;line-height:1.35}
+#tk{padding:7px 10px;background:rgba(19,32,26,.95);border:1px solid var(--line);border-left:4px solid var(--dim);font-size:12px;line-height:1.35}#tk.s1{border-left-color:var(--acc)}
 #fc.s1{border-left-color:var(--acc)}#fc.s2{border-left-color:var(--bad)}
 #rn{position:absolute;inset:0;pointer-events:none}
 #fl{position:absolute;inset:0;background:#dfe9ff;opacity:0;pointer-events:none}
@@ -92,7 +93,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div class="st"><small>Power</small><b id="sP">0/0</b></div>
 <div class="st"><small>Guards</small><b id="sG">0</b></div>
 </div>
-<div id="hint"><div id="fc" hidden></div><div id="tip">Click a tile to build.</div></div>
+<div id="hint"><div id="fc" hidden></div><div id="tk" hidden></div><div id="tip">Click a tile to build.</div></div>
 <div id="dock">
 <div class="row scroll" id="tools"></div>
 <div class="row"><span class="lbl">Fence</span><span class="row" id="fences"></span><span class="row"><button class="fz" id="rl" aria-label="Rotate view left">Turn ◀</button><button class="fz" id="rr" aria-label="Rotate view right">Turn ▶</button></span><button id="go">Speed x1</button></div>
@@ -115,7 +116,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 (function(){
 'use strict';
 const TOUCH=matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches;
-const G=24,T=4,HALF=G*T/2;
+const G=42,T=4,HALF=G*T/2;
 const SP={
  compy:{n:'Compsognathus',cost:300,ex:3,th:1,sp:5.6,hp:22,dmg:4,sz:.6,cnt:4,wu:.25,col:0x9acd5a},
  gally:{n:'Gallimimus',cost:600,ex:5,th:1,sp:9,hp:40,dmg:5,sz:.85,cnt:5,wu:0,passive:1,ai:'herd',col:0xb8a05a},
@@ -170,7 +171,7 @@ scene.add(cam);
 const hemi=new THREE.HemisphereLight(0xcfe8ff,0x2b3a22,.95);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d0,.9);sun.position.set(30,70,20);sun.castShadow=true;
 sun.shadow.mapSize.set(TOUCH?1024:2048,TOUCH?1024:2048);
-{const s=sun.shadow.camera;s.left=-78;s.right=78;s.top=78;s.bottom=-78;s.near=10;s.far=240}
+{const s=sun.shadow.camera;s.left=-112;s.right=112;s.top=112;s.bottom=-112;s.near=10;s.far=320}
 scene.add(sun);
 let world=null;
 function mat(c,e){return new THREE.MeshLambertMaterial({color:c,flatShading:true,emissive:e||0x000000})}
@@ -459,7 +460,7 @@ function camBuild(){
  cam.position.set(BC.tx+Math.sin(BC.rot)*BC.dist*.68,BC.dist*.74,BC.tz+Math.cos(BC.rot)*BC.dist*.68);cam.lookAt(BC.tx,0,BC.tz);
 }
 function camClamp(){
- BC.dist=Math.max(26,Math.min(190,BC.dist));
+ BC.dist=Math.max(26,Math.min(270,BC.dist));
  BC.tx=Math.max(-HALF,Math.min(HALF,BC.tx));BC.tz=Math.max(-HALF,Math.min(HALF+10,BC.tz));
  camBuild();
 }
@@ -493,7 +494,7 @@ function place(i,j){
  }else if(t==='fence'){
   if(!c||c.type!=='pen'||c.fence===S.fence)return;
   if(S.money<costOf(t)){tip('Not enough funds.');return}
-  S.money-=costOf(t);c.fence=S.fence;world.remove(c.mesh);c.mesh=mkTile(c,i,j);world.add(c.mesh);
+  S.money-=costOf(t);c.fence=S.fence;c.rattle=false;world.remove(c.mesh);c.mesh=mkTile(c,i,j);world.add(c.mesh);
  }else{
   if(c){tip('Tile occupied.');return}
   if(S.money<costOf(t)){tip('Not enough funds.');return}
@@ -550,10 +551,10 @@ function pend(e){
 cvs.addEventListener('pointerup',pend);cvs.addEventListener('pointercancel',pend);
 function fresh(){
  S={phase:'build',money:10000,day:1,dayT:0,grid:new Map(),tool:'pen:compy',fence:0,kills:0,hp:100,ammo:40,
-    yaw:0,pitch:0,dinos:[],solids:[],gateOpen:false,t:0,rerollT:0,caches:new Set(),fireCd:0,noise:0,speed:1,H:9+Math.floor(Math.random()*4),rain:0,flash:0,wx:0,obj:0};
- BC.tx=0;BC.tz=4;BC.rot=0;BC.rotT=0;BC.dist=TOUCH?150:125;
+    yaw:0,pitch:0,dinos:[],solids:[],gateOpen:false,t:0,rerollT:0,caches:new Set(),fireCd:0,noise:0,speed:1,H:24+Math.floor(Math.random()*9),rain:0,flash:0,wx:0,obj:0};
+ BC.tx=0;BC.tz=4;BC.rot=0;BC.rotT=0;BC.dist=TOUCH?200:170;
  buildWorld();buildUI();resize();lighting(false);camClamp();hud();
- $('go').textContent='Speed x1';AU.setRain(0);$('fc').hidden=true;$('hint').hidden=false;$('fade').style.opacity=0;
+ $('go').textContent='Speed x1';AU.setRain(0);$('fc').hidden=true;$('tk').hidden=true;planEvents();$('hint').hidden=false;$('fade').style.opacity=0;
  $('fps').hidden=true;$('tc').hidden=true;$('top').hidden=false;$('dock').hidden=false;
  tip(TOUCH?'Tap a tile to build. Drag to pan, pinch to zoom, twist two fingers to rotate.':'Click a tile to build. Drag to pan, wheel to zoom, right-drag or Q/E to rotate.');
 }
@@ -611,7 +612,7 @@ function startEscape(){
  Object.assign(S,{phase:'escape',hp:100,t:0,rerollT:0,caches:new Set(),shake:0,noise:0,obj:0,jeepT:0,heliEta:50,heliLand:0,board:0,heliCalled:false});
  rebuildSolids();
  S.pwr=0;S.powerOn=false;S.canDelivered=false;
- {const spots=[[1,3],[G-2,6],[1,G-4],[G/2,G/2],[G-4,G-9],[8,6],[15,8],[3,14],[10,18],[16,4],[G/2,5],[6,G-8]].filter(a=>!S.grid.has(a[0]+','+a[1])&&!reserved(a[0],a[1]));
+ {const spots=[[1,3],[G-2,6],[1,G-4],[G/2,G/2],[G-4,G-9],[8,6],[15,8],[3,14],[10,18],[16,4],[G/2,5],[6,G-8],[30,30],[35,15],[12,35],[28,22],[22,38],[38,34]].filter(a=>!S.grid.has(a[0]+','+a[1])&&!reserved(a[0],a[1]));
   const sp=spots[Math.floor(Math.random()*spots.length)]||[8,8];
   S.can={state:'ground',x:cx(sp[0]),z:cz(sp[1]),cd:0,mesh:mkCan()};S.can.mesh.position.set(S.can.x,0,S.can.z);world.add(S.can.mesh)}
  P.x=0;P.z=-HALF+10;S.yaw=Math.PI;S.pitch=0;cam.rotation.order='YXZ';
@@ -636,7 +637,7 @@ function end(win){
  const o=S.o,bonus=(win&&S.canDelivered?5000:0)+(win&&S.powerOn?1500:0),pay=Math.round(S.money+(win?3000+S.kills*100+bonus:0));
  if(S.can&&S.can.mesh)world.remove(S.can.mesh);
  const txt=win?('The helicopter lifted off with you aboard. Park excitement was '+o.ex+', threat '+o.th+', and you made '+S.kills+' kills. Your bankroll: '+fmt(pay)+'. '+(S.canDelivered?'Embryos recovered (+$5,000). ':'Embryos left behind. ')+(S.powerOn?'Power restored (+$1,500).':'Power never restored.')):('The park you built ate you. Excitement '+o.ex+', threat '+o.th+', '+S.kills+' kills before the end.');
- const det=win?'The more thrilling your park, the worse the storm night. Try a bigger roster with weaker fences, or play it safe.':'Electric fences need generators, guards cut fence failures, bunkers heal, roads speed the run. The storm hits between day 9 and day 12.';
+ const det=win?'The more thrilling your park, the worse the storm night. Try a bigger roster with weaker fences, or play it safe.':'Electric fences need generators, guards cut fence failures, bunkers heal, roads speed the run. The storm hits somewhere between day 24 and day 32, with only rumor and weather reports to warn you. Watch for rattling fences.';
  if(S.beacon){world.remove(S.beacon);S.beacon=null}
  showOv(win?'Evacuated':'Eaten',txt,det,'Build a new park',()=>{$('ov').hidden=true;fresh()});
 }
@@ -808,6 +809,7 @@ function drawRadar(){
  const mk=(x,z,col)=>{const m=pt(x,z),l2=Math.hypot(m[0],m[1]),k2=l2>R2-8?(R2-8)/l2:1;rc.fillStyle=col;rc.fillRect(c+m[0]*k2-3,c+m[1]*k2-3,6,6)};
  if(!S.powerOn)mk(LM.power.x,LM.power.z,'#ffe14a');
  if(S.can.state==='ground'&&Math.hypot(P.x-S.can.x,P.z-S.can.z)<45)mk(S.can.x,S.can.z,'#ff5ad1');
+ for(const p of S.pk||[])if(Math.hypot(P.x-p.x,P.z-p.z)<50)mk(p.x,p.z,{nv:'#39ff6a',fl:'#ff3a2a',rk:'#9aaa5a',am:'#f0c040'}[p.k]);
  for(const d of S.dinos){
   if(d.dead)continue;
   const[x,y]=pt(d.x,d.z);if(Math.hypot(x,y)>R2)continue;
@@ -959,8 +961,11 @@ $('rl').onclick=()=>{BC.rotT-=Math.PI/4};$('rr').onclick=()=>{BC.rotT+=Math.PI/4
 
 /* ---------- weather: forecasts, hidden storm, blackout, rain ---------- */
 function forecastFor(day,H){
- if(day===2)return{t:'Weather service: a tropical depression is forming far south-east of the island. No threat expected.',s:0};
- if(day===H-5)return{t:'Tropical storm Mele is strengthening and moving toward the island chain.',s:1};
+ if(day===3)return{t:'Weather service: calm seas and clear skies. The season outlook is routine.',s:0};
+ if(day===H-14)return{t:'Weather service: a cluster of showers is organizing far south-east of the island chain. No threat expected.',s:0};
+ if(day===H-9)return{t:'Weather service: a tropical depression has formed. Long-range models disagree on its track.',s:0};
+ if(day===H-6)return{t:'Tropical storm Mele has formed and is moving toward the island chain.',s:1};
+ if(day===H-5)return{t:'Mele is strengthening. Models are split between a northern and a southern pass.',s:1};
  if(day===H-3)return{t:'Forecast update: most models now take the storm north of the island, like the last one. The park stays open.',s:0};
  if(day===H-2)return{t:'Mele is now a hurricane. Staff are asked to secure loose equipment. The track still favors a northern pass.',s:1};
  if(day===H-1)return{t:'Outer bands are reaching the coast and winds are picking up. The eye is still expected to pass north.',s:2};
@@ -970,6 +975,7 @@ function postForecast(m){const e=$('fc');e.textContent=m.t;e.className='s'+m.s;e
 function nextDay(){
  S.day++;S.money+=Math.max(0,stats().inc);hud();
  const m=forecastFor(S.day,S.H);if(m)postForecast(m);
+ const ev=S.ev&&S.ev[S.day];if(ev&&S.day<S.H)runEvent(ev);
  if(S.day>=S.H)beginStorm();
 }
 function beginStorm(){
@@ -980,12 +986,12 @@ function beginStorm(){
  lighting(true);S.rain=.9;lightning();
  $('dock').hidden=true;$('hint').hidden=true;$('top').hidden=false;
  toast('POWER LOST ACROSS THE PARK');
- const e=$('fc');e.textContent='';e.hidden=true;
+ const e=$('fc');e.textContent='';e.hidden=true;$('tk').hidden=true;
 }
 function stormUpdate(dt){
  S.stormT+=dt;
  S.flashCd-=dt;if(S.flashCd<=0){lightning();S.flashCd=1.2+Math.random()*2.2;S.shake=.15}
- BC.rot+=(0-BC.rot)*dt*.9;BC.rotT=BC.rot;BC.tx+=(0-BC.tx)*dt*.9;BC.tz+=(2-BC.tz)*dt*.9;BC.dist+=(150-BC.dist)*dt*.9;camClamp();
+ BC.rot+=(0-BC.rot)*dt*.9;BC.rotT=BC.rot;BC.tx+=(0-BC.tx)*dt*.9;BC.tz+=(2-BC.tz)*dt*.9;BC.dist+=(235-BC.dist)*dt*.9;camClamp();
  if(S.nextCollapse>0&&S.stormT>=S.nextCollapse){
   const c=S.queue.shift();
   if(!c)S.nextCollapse=-1;
@@ -1012,6 +1018,38 @@ function rainDraw(){
   rx.stroke();
  }
  $('fl').style.opacity=S.flash*.5;S.flash=Math.max(0,S.flash-.06);
+}
+
+/* ---------- hidden build-phase events: flavor, red herrings and real warnings ---------- */
+function planEvents(){
+ const H=S.H,ev={},put=(d,k)=>{while(ev[d])d++;ev[d]=k};
+ put(5,'vip');put(8,'sick');put(H-13,'power');put(H-11,'inspect');put(H-10,'embryo');put(H-8,'weak');put(H-7,'staff');put(H-4,'weak');
+ for(let d=11;d<H-14;d+=3+Math.floor(Math.random()*3))put(d,Math.random()<.5?'vip':'sick');
+ S.ev=ev;
+}
+function postTicker(t,s){const e=$('tk');e.textContent=t;e.className='s'+(s||0);e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>{e.hidden=true},16000)}
+function weakPen(){
+ let best=null,bs=0;
+ for(const c of S.grid.values()){
+  if(c.type!=='pen'||SP[c.sp].th<2||c.fence===2)continue;
+  const sc=SP[c.sp].th*(FENCE[c.fence].br+.1)*(.6+Math.random()*.8)*(c.rattle?.15:1);
+  if(sc>bs){bs=sc;best=c}
+ }
+ return best;
+}
+function runEvent(k){
+ const o=stats(),pens=[...S.grid.values()].filter(q=>q.type==='pen');
+ if(k==='vip'){if(o.ex>0){const b=Math.round(o.ex*60);S.money+=b;hud();postTicker('A VIP tour group paid a premium today: +'+fmt(b)+'.',0)}}
+ else if(k==='sick'){if(pens.length){const p=pens[Math.floor(Math.random()*pens.length)];postTicker('Vet visit: the '+SP[p.sp].n+' skipped a meal. Checked out fine, probably nothing.',0)}}
+ else if(k==='inspect'){
+  const bad=pens.filter(c=>c.fence===0&&SP[c.sp].th>=5);
+  if(bad.length){const f=Math.min(S.money,bad.length*300);S.money-=f;hud();postTicker('Safety inspector fined the park '+fmt(f)+' for wooden fences on dangerous animals.',1)}
+  else postTicker('Safety inspection passed.',0);
+ }
+ else if(k==='power')postTicker('Maintenance: the substation breaker panel is overdue for replacement. Work order filed for after the season.',1);
+ else if(k==='embryo')postTicker('Security: a contractor left the east dock early with a cooler. Embryo inventory is being re-counted.',1);
+ else if(k==='staff')postTicker('Night shift: the animals are pacing and will not settle. Keepers blame the humidity.',1);
+ else if(k==='weak'){const c=weakPen();if(c){c.rattle=true;postTicker('Keeper report: the '+SP[c.sp].n+' in pen '+c.i+','+c.j+' keeps testing the '+FENCE[c.fence].n.toLowerCase()+' fence. The rails are rattling.',1)}}
 }
 
 /* ---------- synthesized audio: weapons, roars, thunder, rain, rotor ---------- */
@@ -1129,7 +1167,7 @@ function initGear(){
  S.wp.carbine={mag:12,res:36};S.w=0;S.reloadT=0;S.reloading=false;
  S.flares=2;S.flareList=[];S.flareCd=0;S.nvg=false;S.nvgT=120;S.rockets=[];S.expl=[];
  S.flareLights=[0,1].map(()=>{const l=new THREE.PointLight(0xff7a33,0,32,1.6);l.position.set(0,-50,0);scene.add(l);return l});
- gunSet(0);buildChips();setNVG(false,true);
+ gunSet(0);buildChips();setNVG(false,true);spawnPk();
 }
 function gunSet(i){
  if(gun)cam.remove(gun);
@@ -1141,6 +1179,7 @@ function cycleW(dir){let i=S.w;for(let n=0;n<W.length;n++){i=(i+dir+W.length)%W.
 function grant(id,mag,res){
  const first=!S.have[id];S.have[id]=true;const p=S.wp[id];
  if(first){p.mag=mag;p.res=res}else p.res+=res+mag;
+ if(id==='law'&&S.lawBank){p.res+=S.lawBank;S.lawBank=0}
  buildChips();
 }
 function addAmmo(id,n){if(S.have[id])S.wp[id].res+=n}
@@ -1306,16 +1345,39 @@ function updateGear(dt){
   S.nvgT-=dt;S.hudT=(S.hudT||0)+dt;if(S.hudT>1){S.hudT=0;hudF()}
   if(S.nvgT<=0){S.nvgT=0;setNVG(false);toast('NVG BATTERY DEAD');hudF()}
  }
- updateFlares(dt);updateProj(dt);
+ pkTick(dt);updateFlares(dt);updateProj(dt);
 }
 function cleanupGear(){
  setNVG(false,true);
+ for(const p of S.pk||[])world.remove(p.m);S.pk=[];
  for(const l of S.flareLights||[])scene.remove(l);S.flareLights=[];
  for(const f of S.flareList||[])world.remove(f.m);S.flareList=[];
  for(const r of S.rockets||[])world.remove(r.m);S.rockets=[];
  for(const e of S.expl||[])world.remove(e.m);S.expl=[];
  AU.setRotor(0);if(gun){cam.remove(gun);gun=null}
  $('wsl').innerHTML='';
+}
+
+/* ---------- ground pickups: night vision packs, flares, rockets, ammo crates ---------- */
+function spawnPk(){
+ S.pk=[];const kinds=[],add=(k,n)=>{for(let q=0;q<n;q++)kinds.push(k)};add('nv',5);add('fl',6);add('rk',3);add('am',8);
+ for(const k of kinds){
+  let i,j,n=0;do{i=1+Math.floor(Math.random()*(G-2));j=2+Math.floor(Math.random()*(G-4))}while((S.grid.has(i+','+j)||reserved(i,j))&&n++<40);
+  const col={nv:0x39ff6a,fl:0xff3a2a,rk:0x6a7a3a,am:0xf0c040}[k],x=cx(i)+(Math.random()-.5)*2,z=cz(j)+(Math.random()-.5)*2;
+  const m=box(.5,.5,.5,col,x,.5,z,col);world.add(m);S.pk.push({k,m,x,z});
+ }
+}
+function pkTick(dt){
+ for(let q=S.pk.length-1;q>=0;q--){
+  const p=S.pk[q];p.m.rotation.y+=dt*2;p.m.position.y=.55+Math.sin(S.t*3+q)*.08;
+  if(Math.hypot(P.x-p.x,P.z-p.z)>=2)continue;
+  world.remove(p.m);S.pk.splice(q,1);
+  if(p.k==='nv'){S.nvgT+=45;toast('NIGHT VISION BATTERY +45 S. N TO TOGGLE.')}
+  else if(p.k==='fl'){S.flares+=2;toast('FLARES +2. F TO THROW.')}
+  else if(p.k==='rk'){if(S.have.law){addAmmo('law',1);toast('LAW ROCKET +1')}else{S.lawBank=(S.lawBank||0)+1;toast('LAW ROCKET BANKED. THE LAUNCHER IS AT THE VISITOR CENTER.')}}
+  else{addAmmo('carbine',8);addAmmo('spas',4);addAmmo('marlin',3);addAmmo('tranq',3);addAmmo('prod',2);toast('AMMO CRATE')}
+  AU.click();hudF();
+ }
 }
 
 /* ---------- flow ---------- */
@@ -1331,7 +1393,8 @@ function loop(now){
   if(S.dayT>9){S.dayT=0;nextDay()}
   if(S.phase==='build')applyWeather();
   for(const c of S.grid.values()){
-   if(c.dinoG)c.dinoG.children.forEach((m,q)=>{const r=m.rig;if(!r)return;r.tail.forEach((t,i)=>{t.rotation.y=Math.sin(S.t*1.4+q-i)*.25});r.head.rotation.y=Math.sin(S.t*.8+q*2+c.i)*.4});
+   if(c.dinoG)c.dinoG.children.forEach((m,q)=>{const r=m.rig;if(!r)return;r.tail.forEach((t,i)=>{t.rotation.y=Math.sin(S.t*(1.4+S.wx*3)+q-i)*(.25+S.wx*.2)});r.head.rotation.y=Math.sin(S.t*(.8+S.wx*2.2)+q*2+c.i)*(.4+S.wx*.5)});
+   if(c.rattle&&c.fenceG){c.fenceG.position.x=Math.sin(S.t*38+c.i*3)*.05*(.5+S.wx);c.fenceG.position.z=Math.cos(S.t*31+c.j)*.04*(.5+S.wx)}
   }
   BC.rot+=(BC.rotT-BC.rot)*Math.min(1,dt*8);camBuild();
  }else if(S.phase==='storm')stormUpdate(dt);
