@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Mele Island Park</title>
+<title>Isla Nublar Park</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik:wght@400;500;600&display=swap">
 <style>
@@ -109,7 +109,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div id="tc" hidden><div class="zone" id="zl"></div><div class="zone" id="zr"></div><div id="stick"><i></i></div>
 <button class="tb" id="bF" aria-label="Fire">FIRE</button><button class="tb" id="bR" aria-label="Reload">RELOAD</button><button class="tb" id="bFl" aria-label="Flare">FLARE</button><button class="tb" id="bN" aria-label="Night vision">NVG</button><button class="tb" id="bE" aria-label="Open gate" hidden>OPEN</button></div>
 <button id="snd" aria-label="Toggle sound">Sound on</button>
-<div id="ov"><div class="card"><h1>Mele Island Park</h1><p id="ovt"></p><p class="d" id="ovd"></p><button id="ovb">Start building</button></div></div>
+<div id="ov"><div class="card"><h1>Isla Nublar Park</h1><p id="ovt"></p><p class="d" id="ovd"></p><button id="ovb">Start building</button></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -153,6 +153,8 @@ const TOOLS=[
  {id:'pen:spino',l:'Spinosaurus',s:'EX 24 · apex'},
  {id:'road',l:'Road',cost:50,s:'Faster escape'},{id:'gen',l:'Generator',cost:600,s:'Powers 4 electric pens'},
  {id:'track',l:'Tour track',cost:90,s:'Guide rail, lay a loop'},{id:'explorer',l:'Ford Explorer',cost:1800,s:'Runs the track, tour income'},
+ {id:'water',l:'Lake',cost:80,s:'Scenery, pens beside it earn more'},{id:'hill',l:'Hill',cost:60,s:'Scenery, blocks sight and movement'},
+ {id:'shop',l:'Gift shop',cost:700,s:'Income, crowds add pen noise'},{id:'cafe',l:'Cafe',cost:500,s:'Income, crowds add pen noise'},{id:'hotel',l:'Hotel',cost:1800,s:'More visitors, noisy'},{id:'lab',l:'Lab',cost:2500,s:'Embryo worth $12,000, heavy'},
  {id:'guard',l:'Guard post',cost:350,s:'Fewer breaches, ammo'},{id:'bunker',l:'Bunker',cost:500,s:'Heals you later'},
  {id:'fence',l:'Upgrade fence',cost:0,s:'Applies selected fence'},{id:'erase',l:'Demolish',cost:0,s:'Refund half'}
 ];
@@ -198,6 +200,7 @@ function mkPen(c,i,j){
  g.add(box(.1,1.3,.1,0x3a3a3a,T/2-.5,.65,T/2+.15));g.add(box(.9,.5,.08,sp.col,T/2-.5,1.25,T/2+.15));
  const dg=new THREE.Group(),n=Math.min(sp.cnt,TOUCH?2:3),sc=Math.min(1,.95/sp.sz)*(sp.cnt>1?.8:1);
  for(let q=0;q<n;q++){const d=makeDino(c.sp,sp.sz*sc);d.position.set((q-(n-1)/2)*.9,.1,(q%2?.5:-.4));d.rotation.y=q*1.3;dg.add(d)}
+ for(let q=0;q<(c.extra||0);q++){const d=makeDino(c.sp,sp.sz*.45);d.position.set((q-1)*.8,.1,.9*(q%2?-1:1));d.rotation.y=q*2.1;dg.add(d)}
  g.add(dg);c.dinoG=dg;
  g.position.set(cx(i),0,cz(j));return g;
 }
@@ -205,7 +208,13 @@ function mkTile(c,i,j){
  if(c.type==='pen')return mkPen(c,i,j);
  if(c.type==='track'){const t=mkTrack(c,i,j);t.position.set(cx(i),0,cz(j));return t}
  const g=new THREE.Group();
- if(c.type==='road'){g.add(box(T,.08,T,0x3a3d3f,0,.04,0));g.add(box(.2,.09,1.4,0xd8c24a,0,.05,0))}
+ if(c.type==='road'){g.add(box(T,.08,T,0x3a3d3f,0,.04,0))}
+ if(c.type==='water'){g.add(box(T+.02,.12,T+.02,0x1d5a82,0,.06,0,0x02101a));const sh=box(T*.6,.02,T*.35,0x4a93bd,(Math.random()-.5)*.8,.13,(Math.random()-.5)*.8,0x000000);sh.castShadow=false;g.add(sh)}
+ if(c.type==='hill'){c.h=c.h||2.4+Math.random()*1.6;const m=new THREE.Mesh(new THREE.ConeGeometry(T*.95,c.h,7),mat(0x3f7a35));m.position.y=c.h/2;m.rotation.y=Math.random()*6;m.castShadow=m.receiveShadow=true;g.add(m);const m2=new THREE.Mesh(new THREE.ConeGeometry(T*.4,c.h*.5,6),mat(0x6b756c));m2.position.set(0,c.h*.78,0);m2.castShadow=true;g.add(m2)}
+ if(c.type==='shop'){g.add(box(2.6,1.7,2.2,0xc9a06a,0,.85,0));g.add(box(2.9,.14,1.1,0xd8503a,0,1.75,1.3));g.add(box(2.9,.14,1.1,0xf2ead2,.3,1.76,1.3));g.add(box(1.2,.9,.06,0x1c2c36,0,1,1.12,0x0e2230));g.add(box(1.8,.4,.08,0xf0a22e,0,2.1,1.1,0x553300))}
+ if(c.type==='cafe'){g.add(box(2.2,1.4,2,0xe8dcc0,0,.7,-.4));g.add(box(2.7,.2,2.5,0x7a4a2a,0,1.5,-.4));g.add(box(1.3,.8,.06,0x1c2c36,0,.9,.62,0x0e2230));for(const x of[-1,1]){g.add(box(.6,.5,.6,0x6b4a2a,x*.8,.25,1.3));g.add(box(.08,1,.08,0x444,x*.8,.9,1.3));g.add(box(1.1,.08,1.1,x>0?0xe5533d:0x39a0d0,x*.8,1.45,1.3))}}
+ if(c.type==='hotel'){g.add(box(3.1,3.8,3.1,0xd8cdb0,0,1.9,0));g.add(box(3.4,.3,3.4,0x8a3b2a,0,3.95,0));for(let r=0;r<3;r++)for(let q=-1;q<=1;q++)g.add(box(.5,.6,.06,0xffe9a0,q*.9,1+r*1.1,1.58,0x998844));g.add(box(1,1.1,.1,0x3a2a1c,0,.55,1.58))}
+ if(c.type==='lab'){g.add(box(3.1,1.8,3.1,0xe4eaee,0,.9,0));const d=new THREE.Mesh(new THREE.SphereGeometry(1.15,10,6,0,6.283,0,1.571),mat(0x8fd3ff,0x14485c));d.position.set(0,1.8,0);d.castShadow=true;g.add(d);g.add(box(.9,.26,.06,0xd03030,0,1,1.57,0x601010));g.add(box(.26,.9,.06,0xd03030,0,1,1.57,0x601010))}
  if(c.type==='gen'){g.add(box(2.4,2,2.4,0x6b6f4a,0,1,0));g.add(box(.5,1.2,.5,0x333333,.7,2.5,.7));c.lamp=box(.6,.3,.6,0xffd23a,-.6,2.1,-.6,0x886600);g.add(c.lamp)}
  if(c.type==='guard'){g.add(box(1.5,3,1.5,0x4a5a6b,0,1.5,0));g.add(box(2.2,.4,2.2,0x2d3640,0,3.2,0));g.add(box(1.7,.5,1.7,0x6b7b8c,0,3.55,0));g.add(box(1.2,.35,.1,0xffe9a0,0,2.6,.78,0x998844))}
  if(c.type==='bunker'){g.add(box(3,1.4,3,0x5a6156,0,.7,0));g.add(box(1,1,.2,0x1e221c,0,.55,1.55));g.add(box(3.2,.2,3.2,0x434a40,0,1.5,0));g.add(box(.3,.3,.1,0x5fd18a,.9,1.0,1.55,0x1a6a3a))}
@@ -285,6 +294,29 @@ const LM={
  power:{i0:G-3,i1:G-2,j0:G/2-1,j1:G/2,r:5.5}
 };
 for(const k in LM){const l=LM[k];l.x=bcx(l.i0,l.i1);l.z=bcx(l.j0,l.j1)}
+const LMDEF=JSON.parse(JSON.stringify(LM));
+function rollLandmarks(){
+ const sz={tree:[2,2],jeep:[2,2],visitor:[3,2],pad:[3,3],power:[2,2]},R={tree:5,jeep:4.5,visitor:7.5,pad:7,power:5.5},order=['tree','jeep','visitor','pad','power'],chain={jeep:'tree',visitor:'jeep',pad:'visitor'};
+ for(let att=0;att<300;att++){
+  const got={};let ok=true;
+  for(const k of order){
+   const w=sz[k][0],h=sz[k][1];let done=false;
+   for(let n=0;n<120&&!done;n++){
+    const i0=2+Math.floor(Math.random()*(G-4-w)),j0=3+Math.floor(Math.random()*(G-6-h)),i1=i0+w-1,j1=j0+h-1;
+    if(i1>=G/2-3&&i0<=G/2+2&&(j0<=5||j1>=G-5))continue;
+    const c=[(i0+i1)/2,(j0+j1)/2];
+    if(k==='tree'){const d=Math.hypot(c[0]-(G/2-.5),c[1]-2);if(d<14||d>34)continue}
+    let good=true;
+    for(const q in got){const l=got[q],d=Math.hypot(c[0]-(l.i0+l.i1)/2,c[1]-(l.j0+l.j1)/2);if(d<11){good=false;break}if(chain[k]===q&&d>33){good=false;break}}
+    if(!good)continue;
+    got[k]={i0,i1,j0,j1,r:R[k]};done=true;
+   }
+   if(!done){ok=false;break}
+  }
+  if(ok){for(const k in got){const l=got[k];l.x=bcx(l.i0,l.i1);l.z=bcx(l.j0,l.j1);LM[k]=l}return}
+ }
+ for(const k in LMDEF)LM[k]=Object.assign({},LMDEF[k]);
+}
 const inLM=(i,j)=>{for(const k in LM){const l=LM[k];if(i>=l.i0&&i<=l.i1&&j>=l.j0&&j<=l.j1)return true}return false};
 function signTex(txt){
  const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
@@ -412,14 +444,19 @@ let S=null,marker=null;
 const keys={};
 const BC={tx:0,tz:4,dist:78,rot:0,rotT:0};
 function stats(){
- const o={ex:0,th:0,gens:0,guards:0,roads:0,elec:0,pens:[]};
+ const o={ex:0,th:0,gens:0,guards:0,roads:0,elec:0,pens:[],shops:0,cafes:0,hotels:0,labs:0},vis=[];
  for(const c of S.grid.values()){
-  if(c.type==='pen'){o.ex+=SP[c.sp].ex;o.th+=SP[c.sp].th;o.pens.push(c);if(c.fence===2)o.elec++}
+  if(c.type==='pen'){const sp=SP[c.sp],x=c.extra||0;o.ex+=sp.ex+Math.ceil(sp.ex/3)*x;o.th+=sp.th+Math.ceil(sp.th/2)*x;o.pens.push(c);if(c.fence===2)o.elec++}
   else if(c.type==='gen')o.gens++;else if(c.type==='guard')o.guards++;else if(c.type==='road')o.roads++;
+  else if(c.type==='shop'){o.shops++;vis.push(c)}else if(c.type==='cafe'){o.cafes++;vis.push(c)}else if(c.type==='hotel'){o.hotels++;vis.push(c)}else if(c.type==='lab')o.labs++;
  }
+ o.lab=o.labs;
+ for(const c of o.pens){let w=0,h=0,n=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const q=S.grid.get((c.i+a)+','+(c.j+b));if(q&&q.type==='water')w=1;if(q&&q.type==='hill')h=1}o.ex+=w*2+h;for(const v of vis)if(Math.abs(v.i-c.i)<=2&&Math.abs(v.j-c.j)<=2)n++;c.crowd=n}
  o.cap=o.gens*4;o.pr=o.elec?Math.min(1,o.cap/o.elec):1;
  o.tour=tourStats();
- o.inc=o.ex*30*(1+Math.min(.5,o.roads*.02))-o.guards*20-o.gens*30+o.tour.rev-o.tour.upkeep;
+ o.vis=Math.round(o.ex*20*(1+Math.min(.3,o.hotels*.1+(o.shops+o.cafes)*.02)));
+ o.shop=(o.ex>0?o.shops*(150+o.ex*4)+o.cafes*(100+o.ex*3)+o.hotels*(400+o.ex*8):0)-o.shops*20-o.cafes*15-o.hotels*80-o.labs*60;
+ o.inc=o.ex*30*(1+Math.min(.5,o.roads*.02))-o.guards*20-o.gens*30+o.tour.rev-o.tour.upkeep+o.shop;
  return o;
 }
 function costOf(t){
@@ -427,11 +464,11 @@ function costOf(t){
  if(t==='fence')return FENCE[S.fence].cost;
  return TOOLS.find(q=>q.id===t).cost||0;
 }
-function costOfCell(c){return c.type==='pen'?SP[c.sp].cost+FENCE[c.fence].cost:TOOLS.find(q=>q.id===c.type).cost}
+function costOfCell(c){if(c.nat)return 0;return c.type==='pen'?SP[c.sp].cost+FENCE[c.fence].cost:TOOLS.find(q=>q.id===c.type).cost}
 function tip(t){$('tip').textContent=t}
 function hud(){
  const o=stats();
- $('sM').textContent=fmt(S.money);$('sD').textContent=S.day;$('sE').textContent=o.ex;$('sT').textContent=(o.ex*20).toLocaleString();
+ $('sM').textContent=fmt(S.money);$('sD').textContent=S.day;$('sE').textContent=o.ex;$('sT').textContent=o.vis.toLocaleString();
  $('sI').textContent=fmt(o.inc);$('sP').textContent=o.elec?(Math.min(o.cap,o.elec)+'/'+o.elec):'n/a';$('sG').textContent=o.guards;
  $('sP').style.color=o.elec&&o.pr<1?'var(--bad)':'';
  document.querySelectorAll('.tool').forEach(b=>{b.querySelector('span').textContent=fmt(costOf(b.dataset.id))+'  '+b.dataset.s;b.classList.toggle('on',b.dataset.id===S.tool)});
@@ -458,6 +495,30 @@ function buildWorld(){
  world.add(box(6.4,.4,4.4,0x3a444b,0,3.2,-HALF+3));
  scenery(world);mkLandmarks(world);
  marker=box(T-.2,.15,T-.2,0xf0a22e,0,.12,0);marker.castShadow=false;marker.material.transparent=true;marker.material.opacity=.55;world.add(marker);
+}
+function genTerrain(){
+ const nearLM=(i,j)=>{for(const k in LM){const l=LM[k];if(i>=l.i0-2&&i<=l.i1+2&&j>=l.j0-2&&j<=l.j1+2)return true}return false};
+ const ok=(i,j)=>i>=1&&j>=3&&i<=G-2&&j<=G-4&&!reserved(i,j)&&!nearLM(i,j)&&!S.grid.has(i+','+j)&&!(Math.abs(i-(G/2-.5))<=3&&(j<=6||j>=G-6));
+ const add=(t,i,j)=>{const c={i,j,type:t,nat:true};c.mesh=mkTile(c,i,j);world.add(c.mesh);S.grid.set(i+','+j,c)};
+ const nl=1+Math.floor(Math.random()*2);
+ for(let n=0;n<nl;n++){
+  let seed=null;
+  for(let t=0;t<80&&!seed;t++){const i=3+Math.floor(Math.random()*(G-6)),j=5+Math.floor(Math.random()*(G-10));if(ok(i,j))seed=[i,j]}
+  if(!seed)continue;
+  const size=7+Math.floor(Math.random()*10),cells=[seed];add('water',seed[0],seed[1]);
+  for(let t=0;t<160&&cells.length<size;t++){
+   const b=cells[Math.floor(Math.random()*cells.length)],d=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(Math.random()*4)],i=b[0]+d[0],j=b[1]+d[1];
+   if(ok(i,j)){add('water',i,j);cells.push([i,j])}
+  }
+ }
+ const nh=5+Math.floor(Math.random()*5);
+ for(let n=0;n<nh;n++){
+  let seed=null;
+  for(let t=0;t<80&&!seed;t++){const i=2+Math.floor(Math.random()*(G-4)),j=4+Math.floor(Math.random()*(G-8));if(ok(i,j))seed=[i,j]}
+  if(!seed)continue;
+  add('hill',seed[0],seed[1]);
+  for(let t=0;t<2;t++){if(Math.random()<.65){const d=[[1,0],[-1,0],[0,1],[0,-1]][Math.floor(Math.random()*4)],i=seed[0]+d[0],j=seed[1]+d[1];if(ok(i,j))add('hill',i,j)}}
+ }
 }
 function camBuild(){
  cam.position.set(BC.tx+Math.sin(BC.rot)*BC.dist*.68,BC.dist*.74,BC.tz+Math.cos(BC.rot)*BC.dist*.68);cam.lookAt(BC.tx,0,BC.tz);
@@ -521,8 +582,9 @@ function describe(i,j){
  const c=S.grid.get(i+','+j);
  if(reserved(i,j)){const N={tree:'Banyan tree',jeep:'Tour jeep',visitor:'Visitor center',pad:'Helipad',power:'Substation'};for(const k in LM){const l=LM[k];if(i>=l.i0&&i<=l.i1&&j>=l.j0&&j<=l.j1)return N[k]+' (reserved).'}return 'Control room (reserved).'}
  if(!c)return 'Empty tile ('+i+','+j+').';
- if(c.type==='pen'){const s=SP[c.sp];return s.n+' pen, '+FENCE[c.fence].n+' fence. Excitement '+s.ex+'.'}
+ if(c.type==='pen'){const s=SP[c.sp];return s.n+' pen, '+FENCE[c.fence].n+' fence. Excitement '+s.ex+'.'+(c.crowd?' Crowd noise '+c.crowd+' raises breach risk.':'')+(c.extra?' '+c.extra+' hatchling'+(c.extra>1?'s':'')+'.':'')}
  if(c.type==='track'){const t=tourStats(),e=explorerAt(i,j);return (e?'Tour track with an Explorer. ':'Tour track. ')+t.exps+' Explorer'+(t.exps===1?'':'s')+' running, tours net '+fmt(t.rev-t.upkeep)+'/day. Pens beside the track are a bit more likely to breach.'}
+ if(c.type==='water'||c.type==='hill')return (c.nat?'Natural ':'')+(c.type==='water'?'lake':'hill')+'. Pens beside it are more scenic.'+(c.type==='water'?' Wading slows you down.':' It blocks movement and sight.');
  return TOOLS.find(q=>q.id===c.type).l+'.';
 }
 function explorerAt(i,j){return S.exps.find(e=>e.mv&&e.p>=.5?(e.i+e.mv[0]===i&&e.j+e.mv[1]===j):(e.i===i&&e.j===j))}
@@ -567,7 +629,7 @@ function fresh(){
  S={phase:'build',money:10000,day:1,dayT:0,grid:new Map(),tool:'pen:compy',fence:0,kills:0,hp:100,ammo:40,
     yaw:0,pitch:0,dinos:[],solids:[],gateOpen:false,t:0,rerollT:0,caches:new Set(),fireCd:0,noise:0,speed:1,exps:[],H:24+Math.floor(Math.random()*9),rain:0,flash:0,wx:0,obj:0};
  BC.tx=0;BC.tz=4;BC.rot=0;BC.rotT=0;BC.dist=TOUCH?200:170;
- buildWorld();buildUI();resize();lighting(false);camClamp();hud();
+ rollLandmarks();buildWorld();genTerrain();buildUI();resize();lighting(false);camClamp();hud();
  $('go').textContent='Speed x1';AU.setRain(0);$('fc').hidden=true;$('tk').hidden=true;planEvents();$('hint').hidden=false;$('fade').style.opacity=0;
  $('fps').hidden=true;$('tc').hidden=true;$('top').hidden=false;$('dock').hidden=false;
  tip(TOUCH?'Tap a tile to build. Drag to pan, pinch to zoom, twist two fingers to rotate.':'Click a tile to build. Drag to pan, wheel to zoom, right-drag or Q/E to rotate.');
@@ -586,14 +648,14 @@ function chanceFor(c,mult){
  if(c.sp==='ptero')return Math.min(.95,.6*mult);
  const o=S.o;let b=FENCE[c.fence].br;
  if(c.fence===2)b=.08+.7*(1-o.pr);
- b+=SP[c.sp].th*.02;b*=(1-Math.min(.6,o.guards*.07));if(c.touring)b*=1.2;
+ b+=SP[c.sp].th*.02+Math.min(.2,(c.crowd||0)*.04)+(c.learned&&c.fence<2?.1:0);b*=(1-Math.min(.6,o.guards*.07));if(c.touring)b*=1.2;
  return Math.min(.95,b*mult);
 }
 function rebuildSolids(){
- const s=[{x:0,z:-HALF+3,hx:3.2,hz:2.2},{x:LM.tree.x,z:LM.tree.z,hx:1.2,hz:1.2},{x:LM.visitor.x,z:LM.visitor.z,hx:5.8,hz:3.2},{x:LM.power.x-1,z:LM.power.z,hx:2.2,hz:1.5}],H={pen:2,gen:1.3,guard:.9,bunker:1.5};
+ const s=[{x:0,z:-HALF+3,hx:3.2,hz:2.2},{x:LM.tree.x,z:LM.tree.z,hx:1.2,hz:1.2},{x:LM.visitor.x,z:LM.visitor.z,hx:5.8,hz:3.2},{x:LM.power.x-1,z:LM.power.z,hx:2.2,hz:1.5}],H={pen:2,gen:1.3,guard:.9,bunker:1.5,hill:1.9};
  if(!(S.obj>=2))s.push({x:LM.jeep.x,z:LM.jeep.z,hx:2.1,hz:1.3});
  for(const c of S.grid.values()){
-  if(c.type==='road'||c.type==='track'||(c.type==='pen'&&c.open))continue;
+  if(c.type==='road'||c.type==='track'||c.type==='water'||(c.type==='pen'&&c.open))continue;
   const h=H[c.type];s.push({x:cx(c.i),z:cz(c.j),hx:h,hz:h});
  }
 
@@ -614,7 +676,7 @@ function breach(c,hunt){
  if(c.open)return;
  c.open=true;c.mesh.remove(c.fenceG);c.mesh.remove(c.dinoG);
  const sp=SP[c.sp];
- for(let q=0;q<sp.cnt;q++){
+ for(let q=0;q<sp.cnt+(c.extra||0);q++){
   const m=makeDino(c.sp);world.add(m);
   const x=cx(c.i)+(Math.random()-.5)*2,z=cz(c.j)+(Math.random()-.5)*2;
   S.dinos.push({k:c.sp,sp,mesh:m,x,z,hx:cx(c.i),hz:cz(c.j),h:Math.random()*6.28,hp:sp.hp,
@@ -628,8 +690,7 @@ function startEscape(){
  Object.assign(S,{phase:'escape',hp:100,t:0,rerollT:0,caches:new Set(),shake:0,noise:0,obj:0,jeepT:0,heliEta:50,heliLand:0,board:0,heliCalled:false});
  rebuildSolids();
  S.pwr=0;S.powerOn=false;S.canDelivered=false;
- {const spots=[[1,3],[G-2,6],[1,G-4],[G/2,G/2],[G-4,G-9],[8,6],[15,8],[3,14],[10,18],[16,4],[G/2,5],[6,G-8],[30,30],[35,15],[12,35],[28,22],[22,38],[38,34]].filter(a=>!S.grid.has(a[0]+','+a[1])&&!reserved(a[0],a[1]));
-  const sp=spots[Math.floor(Math.random()*spots.length)]||[8,8];
+ {let sp=null;for(let t=0;t<300&&!sp;t++){const i=1+Math.floor(Math.random()*(G-2)),j=3+Math.floor(Math.random()*(G-6));if(!S.grid.has(i+','+j)&&!reserved(i,j)&&Math.hypot(i-G/2,j-2)>14)sp=[i,j]}sp=sp||[8,8];
   S.can={state:'ground',x:cx(sp[0]),z:cz(sp[1]),cd:0,mesh:mkCan()};S.can.mesh.position.set(S.can.x,0,S.can.z);world.add(S.can.mesh)}
  P.x=0;P.z=-HALF+10;S.yaw=Math.PI;S.pitch=0;cam.rotation.order='YXZ';
  lighting(true);S.fireCd=0;initGear();
@@ -790,10 +851,10 @@ function end(win){
  if(S.phase==='over')return;
  S.phase='over';const id=pickEnding(win);cleanupGear();
  $('fps').hidden=true;$('tc').hidden=true;
- const o=S.o,bonus=(win&&S.canDelivered?5000:0)+(win&&S.powerOn?1500:0),pay=Math.round(S.money+(win?3000+S.kills*100+bonus:0));
+ const o=S.o,bonus=(win&&S.canDelivered?(o.lab?12000:5000):0)+(win&&S.powerOn?1500:0),pay=Math.round(S.money+(win?3000+S.kills*100+bonus:0));
  if(S.can&&S.can.mesh)world.remove(S.can.mesh);
  const found=saveEnd(id),total=Object.keys(ENDS).length;
- const st='Excitement '+o.ex+', threat '+o.th+', '+S.kills+' kills.'+(win?' Bankroll '+fmt(pay)+'. '+(S.canDelivered?'Embryos recovered (+$5,000). ':'Embryos left behind. ')+(S.powerOn?'Power restored (+$1,500).':'Power never restored.'):'');
+ const st='Excitement '+o.ex+', threat '+o.th+', '+S.kills+' kills.'+(win?' Bankroll '+fmt(pay)+'. '+(S.canDelivered?'Embryos recovered (+'+fmt(o.lab?12000:5000)+'). ':'Embryos left behind. ')+(S.powerOn?'Power restored (+$1,500).':'Power never restored.'):'');
  const det='Endings found '+found.length+' of '+total+': '+found.map(k=>ENDS[k][0]).join(', ')+'. '+(win?'Bigger rosters and weaker fences make the night worse. Hold back, go loud, or carry the canister to change the ending.':'Electric fences need generators, guards cut failures, bunkers heal. The storm arrives between day 24 and day 32. Watch for rattling fences.');
  if(S.beacon){world.remove(S.beacon);S.beacon=null}
  showOv('Ending: '+ENDS[id][0],ENDS[id][1]+' '+st,det,'Build a new park',()=>{$('ov').hidden=true;fresh()});
@@ -994,7 +1055,7 @@ function sideObjs(dt){
   if(c.cd<=0&&dc<2.2){c.state='carried';c.mesh.visible=false;toast('EMBRYO CANISTER RECOVERED. TAKE IT TO THE HELICOPTER.')}
   else lines.push(dc<45?'Optional: stolen embryo canister (shaving cream can) pinging, '+Math.round(dc)+' m.':'Optional: find the stolen embryo canister, a shaving cream can. It pings within 45 m.');
  }
- if(c.state==='carried')lines.push('Embryo canister secured. A heavy hit can knock it loose. Bring it to the helipad.');
+ if(c.state==='carried'){if(S.o.lab)S.noise=Math.max(S.noise,.7);lines.push('Embryo canister secured'+(S.o.lab?' (lab grade, heavy and loud, worth $12,000)':'')+'. A heavy hit can knock it loose. Bring it to the helipad.')}
  $('side').textContent=lines.join('\n');
 }
 function objectives(dt){
@@ -1033,7 +1094,7 @@ function updateEscape(dt){
  const mx=-sy*f+cy*r,mz=-cy*f-sy*r,ml=Math.hypot(mx,mz);
  if(ml>.05){
   const cell=S.grid.get(Math.floor((P.x+HALF)/T)+','+Math.floor((P.z+HALF)/T));
-  const sp=(run?11:8)*(cell&&(cell.type==='road'||cell.type==='track')?1.35:1)*(S.jeepT>0?1.8:1)*Math.min(1,ml);
+  const sp=(run?11:8)*(cell&&(cell.type==='road'||cell.type==='track')?1.35:(cell&&cell.type==='water'?.5:1))*(S.jeepT>0?1.8:1)*(S.can&&S.can.state==='carried'&&S.o.lab?.85:1)*Math.min(1,ml);
   P.x+=mx/ml*sp*dt;P.z+=mz/ml*sp*dt;
  }
  collide(P,.55);
@@ -1119,6 +1180,7 @@ $('rl').onclick=()=>{BC.rotT-=Math.PI/4};$('rr').onclick=()=>{BC.rotT+=Math.PI/4
 /* ---------- weather: forecasts, hidden storm, blackout, rain ---------- */
 function forecastFor(day,H){
  if(day===3)return{t:'Weather service: calm seas and clear skies. The season outlook is routine.',s:0};
+ if(day===H-13)return{t:'Weather service: falling pressure is making wildlife restless. Park teams are advised to check perimeter fences.',s:1};
  if(day===H-14)return{t:'Weather service: a cluster of showers is organizing far south-east of the island chain. No threat expected.',s:0};
  if(day===H-9)return{t:'Weather service: a tropical depression has formed. Long-range models disagree on its track.',s:0};
  if(day===H-6)return{t:'Tropical storm Mele has formed and is moving toward the island chain.',s:1};
@@ -1132,6 +1194,7 @@ function postForecast(m){const e=$('fc');e.textContent=m.t;e.className='s'+m.s;e
 function nextDay(){
  S.day++;S.money+=Math.max(0,stats().inc);hud();
  const m=forecastFor(S.day,S.H);if(m)postForecast(m);
+ if(S.day>=8&&S.day<S.H)hatchCheck();
  const ev=S.ev&&S.ev[S.day];if(ev&&S.day<S.H)runEvent(ev);
  if(S.day>=S.H)beginStorm();
 }
@@ -1179,9 +1242,20 @@ function rainDraw(){
 }
 
 /* ---------- hidden build-phase events: flavor, red herrings and real warnings ---------- */
+function hatchCheck(){
+ const pens=[...S.grid.values()].filter(c=>c.type==='pen');
+ if(pens.length<3)return;
+ const kinds=new Set(pens.map(c=>c.sp)).size,p=Math.min(.3,.02*kinds+.012*pens.length);
+ if(Math.random()>p)return;
+ const cand=pens.filter(c=>(c.extra||0)<3),c=cand[Math.floor(Math.random()*cand.length)];
+ if(!c)return;
+ c.extra=(c.extra||0)+1;
+ if(c.dinoG){const sp=SP[c.sp],d=makeDino(c.sp,sp.sz*.45);d.position.set((Math.random()-.5)*1.6,.1,(Math.random()-.5)*1.4);d.rotation.y=Math.random()*6;c.dinoG.add(d)}
+ postTicker('Surprise: a '+SP[c.sp].n+' hatchling appeared in pen '+c.i+','+c.j+'. Nobody planned it, and it adds to the headcount.',1);hud();
+}
 function planEvents(){
  const H=S.H,ev={},put=(d,k)=>{while(ev[d])d++;ev[d]=k};
- put(5,'vip');put(8,'sick');put(H-13,'power');put(H-11,'inspect');put(H-10,'embryo');put(H-8,'weak');put(H-7,'staff');put(H-4,'weak');
+ put(5,'vip');put(8,'sick');put(H-13,'power');put(H-12,'raptor');put(H-11,'inspect');put(H-10,'embryo');put(H-8,'weak');put(H-7,'staff');put(H-4,'weak');
  for(let d=11;d<H-14;d+=3+Math.floor(Math.random()*3))put(d,Math.random()<.5?'vip':'sick');
  S.ev=ev;
 }
@@ -1203,6 +1277,12 @@ function runEvent(k){
   const bad=pens.filter(c=>c.fence===0&&SP[c.sp].th>=5);
   if(bad.length){const f=Math.min(S.money,bad.length*300);S.money-=f;hud();postTicker('Safety inspector fined the park '+fmt(f)+' for wooden fences on dangerous animals.',1)}
   else postTicker('Safety inspection passed.',0);
+ }
+ else if(k==='raptor'){
+  const rp=pens.filter(q=>q.sp==='raptor').sort((a,b)=>a.fence-b.fence)[0];
+  if(rp){rp.learned=true;if(rp.fence===0){const f=Math.min(S.money,500);S.money-=f;hud();rp.rattle=true;postTicker('The raptor pack probed the wooden fence at pen '+rp.i+','+rp.j+' all night and found the weak rail. Repairs cost '+fmt(f)+'. They will remember it.',1)}
+   else if(rp.fence===1){rp.rattle=true;postTicker('The raptors tested the reinforced fence at pen '+rp.i+','+rp.j+' in a coordinated pattern. It held, for now.',1)}
+   else postTicker('The raptors touched the electric fence once and have left it alone since. Smart animals.',0)}
  }
  else if(k==='power')postTicker('Maintenance: the substation breaker panel is overdue for replacement. Work order filed for after the season.',1);
  else if(k==='embryo')postTicker('Security: a contractor left the east dock early with a cooler. Embryo inventory is being re-counted.',1);
@@ -1565,7 +1645,7 @@ if(S.phase!=='build'&&S.exps.length)tourHazards();
 $('snd').onclick=()=>{AU.init();$('snd').textContent=AU.toggle()?'Sound off':'Sound on'};
 addEventListener('pointerdown',()=>AU.init(),{once:true});addEventListener('keydown',()=>AU.init(),{once:true});
 fresh();
-showOv('Mele Island Park','Opening season starts now. Build enclosures, add power and security, and fill the park with animals people will pay to see. Keep an eye on the forecast.',
+showOv('Isla Nublar Park','Opening season starts now. Build enclosures, add power and security, and fill the park with animals people will pay to see. Keep an eye on the forecast.',
  TOUCH?'Tap to build, drag to pan, pinch to zoom.':'Pick a tool, click the grid, drag or use the wheel to move the camera.','Start building',()=>{$('ov').hidden=true});
 requestAnimationFrame(loop);
 })();
