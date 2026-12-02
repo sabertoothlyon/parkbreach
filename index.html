@@ -152,6 +152,7 @@ const TOOLS=[
  {id:'pen:brachio',l:'Brachiosaurus',s:'EX 16 · gentle giant'},{id:'pen:trex',l:'Tyrannosaurus',s:'EX 20 · apex'},
  {id:'pen:spino',l:'Spinosaurus',s:'EX 24 · apex'},
  {id:'road',l:'Road',cost:50,s:'Faster escape'},{id:'gen',l:'Generator',cost:600,s:'Powers 4 electric pens'},
+ {id:'track',l:'Tour track',cost:90,s:'Guide rail, lay a loop'},{id:'explorer',l:'Ford Explorer',cost:1800,s:'Runs the track, tour income'},
  {id:'guard',l:'Guard post',cost:350,s:'Fewer breaches, ammo'},{id:'bunker',l:'Bunker',cost:500,s:'Heals you later'},
  {id:'fence',l:'Upgrade fence',cost:0,s:'Applies selected fence'},{id:'erase',l:'Demolish',cost:0,s:'Refund half'}
 ];
@@ -202,6 +203,7 @@ function mkPen(c,i,j){
 }
 function mkTile(c,i,j){
  if(c.type==='pen')return mkPen(c,i,j);
+ if(c.type==='track'){const t=mkTrack(c,i,j);t.position.set(cx(i),0,cz(j));return t}
  const g=new THREE.Group();
  if(c.type==='road'){g.add(box(T,.08,T,0x3a3d3f,0,.04,0));g.add(box(.2,.09,1.4,0xd8c24a,0,.05,0))}
  if(c.type==='gen'){g.add(box(2.4,2,2.4,0x6b6f4a,0,1,0));g.add(box(.5,1.2,.5,0x333333,.7,2.5,.7));c.lamp=box(.6,.3,.6,0xffd23a,-.6,2.1,-.6,0x886600);g.add(c.lamp)}
@@ -416,7 +418,8 @@ function stats(){
   else if(c.type==='gen')o.gens++;else if(c.type==='guard')o.guards++;else if(c.type==='road')o.roads++;
  }
  o.cap=o.gens*4;o.pr=o.elec?Math.min(1,o.cap/o.elec):1;
- o.inc=o.ex*30*(1+Math.min(.5,o.roads*.02))-o.guards*20-o.gens*30;
+ o.tour=tourStats();
+ o.inc=o.ex*30*(1+Math.min(.5,o.roads*.02))-o.guards*20-o.gens*30+o.tour.rev-o.tour.upkeep;
  return o;
 }
 function costOf(t){
@@ -489,8 +492,16 @@ function tileAt(cxp,cyp){
 function place(i,j){
  if(reserved(i,j)){tip('Reserved for the control room and the main gate.');return}
  const k=i+','+j,c=S.grid.get(k),t=S.tool;
+ if(t==='explorer'){
+  if(!c||c.type!=='track'){tip('Place the Explorer on a Tour track tile.');return}
+  if(explorerAt(i,j)){tip('An Explorer is already here.');return}
+  if(S.exps.length>=8){tip('The depot only has 8 Explorers.');return}
+  if(S.money<costOf(t)){tip('Not enough funds.');return}
+  S.money-=costOf(t);addExplorer(i,j);tip('Explorer on the track. It needs 2 or more connected tiles to run, and about 1 per 4 tiles of track.');hud();return;
+ }
  if(t==='erase'){
-  if(!c)return;S.money+=Math.round(costOfCell(c)/2);world.remove(c.mesh);S.grid.delete(k);
+  if(!c)return;
+  if(c.type==='track'){const e=explorerAt(i,j);if(e){world.remove(e.mesh);S.exps.splice(S.exps.indexOf(e),1);S.money+=900;hud();return}}S.money+=Math.round(costOfCell(c)/2);world.remove(c.mesh);S.grid.delete(k);
  }else if(t==='fence'){
   if(!c||c.type!=='pen'||c.fence===S.fence)return;
   if(S.money<costOf(t)){tip('Not enough funds.');return}
@@ -503,6 +514,7 @@ function place(i,j){
   if(n[0]==='pen'){nc.sp=n[1];nc.fence=S.fence}
   nc.mesh=mkTile(nc,i,j);world.add(nc.mesh);S.grid.set(k,nc);
  }
+ retrackAround(i,j);
  hud();
 }
 function describe(i,j){
@@ -510,8 +522,10 @@ function describe(i,j){
  if(reserved(i,j)){const N={tree:'Banyan tree',jeep:'Tour jeep',visitor:'Visitor center',pad:'Helipad',power:'Substation'};for(const k in LM){const l=LM[k];if(i>=l.i0&&i<=l.i1&&j>=l.j0&&j<=l.j1)return N[k]+' (reserved).'}return 'Control room (reserved).'}
  if(!c)return 'Empty tile ('+i+','+j+').';
  if(c.type==='pen'){const s=SP[c.sp];return s.n+' pen, '+FENCE[c.fence].n+' fence. Excitement '+s.ex+'.'}
+ if(c.type==='track'){const t=tourStats(),e=explorerAt(i,j);return (e?'Tour track with an Explorer. ':'Tour track. ')+t.exps+' Explorer'+(t.exps===1?'':'s')+' running, tours net '+fmt(t.rev-t.upkeep)+'/day. Pens beside the track are a bit more likely to breach.'}
  return TOOLS.find(q=>q.id===c.type).l+'.';
 }
+function explorerAt(i,j){return S.exps.find(e=>e.mv&&e.p>=.5?(e.i+e.mv[0]===i&&e.j+e.mv[1]===j):(e.i===i&&e.j===j))}
 /* builder pointer handling: tap builds, drag pans, pinch or wheel zooms */
 const ptr=new Map();let pinch0=0,dist0=0,moved=false,pang=0;
 cvs.addEventListener('contextmenu',e=>e.preventDefault());
@@ -551,7 +565,7 @@ function pend(e){
 cvs.addEventListener('pointerup',pend);cvs.addEventListener('pointercancel',pend);
 function fresh(){
  S={phase:'build',money:10000,day:1,dayT:0,grid:new Map(),tool:'pen:compy',fence:0,kills:0,hp:100,ammo:40,
-    yaw:0,pitch:0,dinos:[],solids:[],gateOpen:false,t:0,rerollT:0,caches:new Set(),fireCd:0,noise:0,speed:1,H:24+Math.floor(Math.random()*9),rain:0,flash:0,wx:0,obj:0};
+    yaw:0,pitch:0,dinos:[],solids:[],gateOpen:false,t:0,rerollT:0,caches:new Set(),fireCd:0,noise:0,speed:1,exps:[],H:24+Math.floor(Math.random()*9),rain:0,flash:0,wx:0,obj:0};
  BC.tx=0;BC.tz=4;BC.rot=0;BC.rotT=0;BC.dist=TOUCH?200:170;
  buildWorld();buildUI();resize();lighting(false);camClamp();hud();
  $('go').textContent='Speed x1';AU.setRain(0);$('fc').hidden=true;$('tk').hidden=true;planEvents();$('hint').hidden=false;$('fade').style.opacity=0;
@@ -572,16 +586,18 @@ function chanceFor(c,mult){
  if(c.sp==='ptero')return Math.min(.95,.6*mult);
  const o=S.o;let b=FENCE[c.fence].br;
  if(c.fence===2)b=.08+.7*(1-o.pr);
- b+=SP[c.sp].th*.02;b*=(1-Math.min(.6,o.guards*.07));
+ b+=SP[c.sp].th*.02;b*=(1-Math.min(.6,o.guards*.07));if(c.touring)b*=1.2;
  return Math.min(.95,b*mult);
 }
 function rebuildSolids(){
  const s=[{x:0,z:-HALF+3,hx:3.2,hz:2.2},{x:LM.tree.x,z:LM.tree.z,hx:1.2,hz:1.2},{x:LM.visitor.x,z:LM.visitor.z,hx:5.8,hz:3.2},{x:LM.power.x-1,z:LM.power.z,hx:2.2,hz:1.5}],H={pen:2,gen:1.3,guard:.9,bunker:1.5};
  if(!(S.obj>=2))s.push({x:LM.jeep.x,z:LM.jeep.z,hx:2.1,hz:1.3});
  for(const c of S.grid.values()){
-  if(c.type==='road'||(c.type==='pen'&&c.open))continue;
+  if(c.type==='road'||c.type==='track'||(c.type==='pen'&&c.open))continue;
   const h=H[c.type];s.push({x:cx(c.i),z:cz(c.j),hx:h,hz:h});
  }
+
+ for(const e of S.exps){const q=e.mesh.position,al=Math.abs(Math.sin(e.mesh.rotation.y))>.7;s.push({x:q.x,z:q.z,hx:al?1.9:1,hz:al?1:1.9})}
  S.solids=s;
 }
 function collide(o,r){
@@ -630,6 +646,94 @@ function hurt(n){if(S.phase!=='escape')return;S.hp-=n;
  if(S.can&&S.can.state==='carried'&&n>=20){S.can.state='ground';S.can.x=P.x;S.can.z=P.z;S.can.cd=1.5;S.can.mesh.position.set(P.x,0,P.z);S.can.mesh.visible=true;toast('CANISTER DROPPED. GO BACK FOR IT.')}
 AU.hurt();S.shake=.25;$('vig').style.opacity=1;setTimeout(()=>{$('vig').style.opacity=0},180);hudF();if(S.hp<=0)end(false)}
 function interact(){}
+/* ---------- Explorer tour: guide-rail track, self-driving Ford Explorers ---------- */
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+const isTrack=(i,j)=>{const c=S.grid.get(i+','+j);return !!c&&c.type==='track'};
+function mkTrack(c,i,j){
+ const g=new THREE.Group(),bed=0x4a4a42,rail=0x7fe0ff;c.rail=[];
+ const addR=(w,d,x,z)=>{const r=box(w,.07,d,rail,x,.11,z,0x1a7a8a);r.castShadow=false;c.rail.push(r);g.add(r)};
+ g.add(box(2.4,.08,2.4,bed,0,.04,0));addR(.2,.2,0,0);
+ for(const[dx,dz]of DIRS)if(isTrack(i+dx,j+dz)){
+  if(dx)g.add(box(T/2,.08,2.4,bed,dx*T/4,.04,0)),addR(T/2,.2,dx*T/4,0);
+  else g.add(box(2.4,.08,T/2,bed,0,.04,dz*T/4)),addR(.2,T/2,0,dz*T/4);
+ }
+ return g;
+}
+function retrackAround(i,j){
+ for(const[a,b]of[[0,0],...DIRS]){const c=S.grid.get((i+a)+','+(j+b));
+  if(c&&c.type==='track'){world.remove(c.mesh);c.mesh=mkTrack(c,c.i,c.j);c.mesh.position.set(cx(c.i),0,cz(c.j));world.add(c.mesh)}}
+}
+function mkExplorer(){
+ const g=new THREE.Group(),body=0x2b7a5c,trim=0xe2b53a,glass=0x16242c;
+ const b=(w,h,d,c,x,y,z,e)=>{const m=box(w,h,d,c,x,y,z,e);g.add(m);return m};
+ b(1.7,.7,3.5,body,0,.78,0);                 // lower body
+ b(1.62,.12,3.52,trim,0,.62,0);              // stripe
+ b(1.6,.62,2.0,body,0,1.42,-.25);            // cabin
+ b(1.64,.46,1.9,glass,0,1.46,-.25);          // windows
+ b(1.62,.1,2.1,body,0,1.76,-.25);            // roof
+ b(1.2,.08,.12,0x3a3f44,0,1.86,-.6);b(1.2,.08,.12,0x3a3f44,0,1.86,.1); // roof rack
+ b(1.0,.12,.16,0xe5533d,0,1.9,.62,0x661a10); // light bar
+ b(.9,.5,.04,glass,0,1.2,.82);               // windshield
+ b(.4,.14,.06,0x0e1316,0,.7,1.76);           // grille
+ for(const sx of[-1,1]){
+  b(.28,.18,.06,0xfff2c0,sx*.58,.86,1.77,0xfff2b0);
+  for(const sz of[-1.15,1.15])b(.26,.62,.62,0x15171a,sx*.86,.36,sz);
+ }
+ g.haz=[];for(const sx of[-1,1]){const h=b(.2,.18,.06,0xff8a00,sx*.62,.88,-1.77,0x000000);g.haz.push(h)}
+ g.scale.setScalar(1.05);
+ return g;
+}
+function addExplorer(i,j){
+ const m=mkExplorer();m.position.set(cx(i),0,cz(j));world.add(m);
+ const e={i,j,dx:0,dz:0,p:0,mv:null,mesh:m,view:false,h:0};S.exps.push(e);return e;
+}
+function pickNext(e){
+ const opts=DIRS.filter(d=>isTrack(e.i+d[0],e.j+d[1]));
+ if(!opts.length)return null;
+ const fwd=opts.filter(d=>!(d[0]===-e.dx&&d[1]===-e.dz));
+ if(!fwd.length)return opts[0];
+ const st=fwd.find(d=>d[0]===e.dx&&d[1]===e.dz);
+ return(st&&Math.random()<.75)?st:fwd[Math.floor(Math.random()*fwd.length)];
+}
+function penNear(i,j){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=S.grid.get((i+a)+','+(j+b));if(c&&c.type==='pen')return true}return false}
+function tourUpdate(dt){
+ for(const e of S.exps){
+  if(!e.mv){e.mv=pickNext(e);e.p=0}
+  if(e.mv&&!isTrack(e.i+e.mv[0],e.j+e.mv[1]))e.mv=null;
+  let x=cx(e.i),z=cz(e.j);
+  if(e.mv){
+   e.p+=dt*S.speed*(e.view?1.6:5)/T;
+   if(e.p>=1){e.i+=e.mv[0];e.j+=e.mv[1];e.dx=e.mv[0];e.dz=e.mv[1];e.p=0;e.view=penNear(e.i,e.j);e.mv=pickNext(e);x=cx(e.i);z=cz(e.j)}
+   else{x=cx(e.i)+e.mv[0]*T*e.p;z=cz(e.j)+e.mv[1]*T*e.p}
+  }
+  if(e.mv){let df=Math.atan2(e.mv[0],e.mv[1])-e.h;while(df>Math.PI)df-=6.2832;while(df<-Math.PI)df+=6.2832;e.h+=df*Math.min(1,dt*7)}
+  e.mesh.position.set(x,Math.sin(S.t*9+e.i)*.015,z);e.mesh.rotation.y=e.h;
+ }
+}
+function tourHazards(){
+ const on=Math.sin(S.t*6)>0;
+ for(const e of S.exps)for(const h of e.mesh.haz)h.material.emissive.setHex(on?0xff8a00:0);
+}
+function tourStats(){
+ const out={track:0,exps:S.exps.length,rev:0,upkeep:0,eff:0,ex:0},seen=new Set();
+ for(const c of S.grid.values())if(c.type==='pen')c.touring=false;
+ for(const c of S.grid.values()){
+  if(c.type!=='track')continue;out.track++;
+  const k0=c.i+','+c.j;if(seen.has(k0))continue;
+  const comp=new Set([k0]),q=[c];seen.add(k0);
+  while(q.length){const a=q.pop();for(const d of DIRS){const k=(a.i+d[0])+','+(a.j+d[1]),b=S.grid.get(k);if(b&&b.type==='track'&&!seen.has(k)){seen.add(k);comp.add(k);q.push(b)}}}
+  const pens=new Set();
+  for(const k of comp){const a=S.grid.get(k);for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const b=S.grid.get((a.i+di)+','+(a.j+dj));if(b&&b.type==='pen')pens.add(b)}}
+  let ex=0;pens.forEach(pn=>ex+=SP[pn.sp].ex);
+  const n=S.exps.filter(e=>comp.has(e.i+','+e.j)).length;
+  const eff=comp.size<2?0:Math.min(n,Math.ceil(comp.size/4));
+  if(eff>0)pens.forEach(pn=>pn.touring=true);
+  out.rev+=ex*eff*40;out.eff+=eff;out.ex+=ex;
+ }
+ out.upkeep=out.track*3+out.exps*40;
+ return out;
+}
+
 const ENDS={
  worker:['The Unnamed Worker','You fell in the first moments, like the maintenance worker the park never named. The incident report is one line long.'],
  nedry:['The Nedry','Venom in your eyes and the embryo canister in your hands. A Dilophosaurus finished what greed started.'],
@@ -649,6 +753,8 @@ const ENDS={
  grant:['The Grant','Not a single kill. You walked out of a park full of predators and left every one of them alive.'],
  muldoon:['The Muldoon','Ten kills or more. You hunted the hunters, and the island will remember who held the gun.'],
  courier:['The Courier','You delivered the embryos. Whoever wanted them will pay well, and ask no questions.'],
+
+ stranded:['The Tour Group','The rail died with the power, and the Explorer was never going anywhere. Glass is not much of a door against something that size.'],
  gennaro:['The Gennaro','You survived, and the lawyers are already circling. Someone will have to explain this.']
 };
 function pickEnding(win){
@@ -668,6 +774,7 @@ function pickEnding(win){
  if(carry&&(k==='trex'||k==='spino'))return'dodgson';
  if(!S.powerOn&&dd(LM.power)<LM.power.r+3)return'arnold';
  if(Math.hypot(P.x,P.z+HALF-3)<14)return'wu';
+ if(['trex','spino','dilo','carno','raptor'].includes(k)&&S.exps.some(e=>Math.hypot(e.mesh.position.x-P.x,e.mesh.position.z-P.z)<9))return'stranded';
  if(k==='compy')return'hammond';
  if(k==='carno')return'diego';
  if(k==='trex'||k==='spino')return(S.jeepT>0||S.obj>=2)?'regis':'baselton';
@@ -926,7 +1033,7 @@ function updateEscape(dt){
  const mx=-sy*f+cy*r,mz=-cy*f-sy*r,ml=Math.hypot(mx,mz);
  if(ml>.05){
   const cell=S.grid.get(Math.floor((P.x+HALF)/T)+','+Math.floor((P.z+HALF)/T));
-  const sp=(run?11:8)*(cell&&cell.type==='road'?1.35:1)*(S.jeepT>0?1.8:1)*Math.min(1,ml);
+  const sp=(run?11:8)*(cell&&(cell.type==='road'||cell.type==='track')?1.35:1)*(S.jeepT>0?1.8:1)*Math.min(1,ml);
   P.x+=mx/ml*sp*dt;P.z+=mz/ml*sp*dt;
  }
  collide(P,.55);
@@ -1033,6 +1140,7 @@ function beginStorm(){
  S.o=stats();S.queue=S.o.pens.slice().sort((a,b)=>SP[b.sp].th-SP[a.sp].th);
  P.x=0;P.z=-HALF+10;rebuildSolids();
  for(const c of S.o.pens)if(c.fence===2)c.fenceG.traverse(o=>{if(o.material&&o.userData.em)o.material.emissive.setHex(0)});
+ for(const c of S.grid.values())if(c.type==='track'&&c.rail)c.rail.forEach(m=>m.material.emissive.setHex(0));
  lighting(true);S.rain=.9;lightning();
  $('dock').hidden=true;$('hint').hidden=true;$('top').hidden=false;
  toast('POWER LOST ACROSS THE PARK');
@@ -1446,9 +1554,11 @@ function loop(now){
    if(c.dinoG)c.dinoG.children.forEach((m,q)=>{const r=m.rig;if(!r)return;r.tail.forEach((t,i)=>{t.rotation.y=Math.sin(S.t*(1.4+S.wx*3)+q-i)*(.25+S.wx*.2)});r.head.rotation.y=Math.sin(S.t*(.8+S.wx*2.2)+q*2+c.i)*(.4+S.wx*.5)});
    if(c.rattle&&c.fenceG){c.fenceG.position.x=Math.sin(S.t*38+c.i*3)*.05*(.5+S.wx);c.fenceG.position.z=Math.cos(S.t*31+c.j)*.04*(.5+S.wx)}
   }
+  tourUpdate(dt);
   BC.rot+=(BC.rotT-BC.rot)*Math.min(1,dt*8);camBuild();
  }else if(S.phase==='storm')stormUpdate(dt);
  else if(S.phase==='escape')updateEscape(dt);
+if(S.phase!=='build'&&S.exps.length)tourHazards();
  rainDraw();AU.setRain(Math.min(1,S.rain||0));
  R.render(scene,cam);
 }
