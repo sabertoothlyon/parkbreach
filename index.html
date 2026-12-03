@@ -196,7 +196,7 @@ const DM={
  compy:{bl:1.6,bh:.6,bw:.45,lh:1,lw:.14,nl:.7,nu:.7,hl:.5,hh:.34,hw:.3,tl:1.8,arm:.35,st:4,col:0x9acd5a,belly:0xe2eeb0,stripe:0x3b6a22},
  gally:{bl:1.5,bh:.5,bw:.4,lh:1.1,lw:.13,nl:1,nu:.5,hl:.55,hh:.25,hw:.25,tl:1.9,arm:.3,st:3,col:0xb8a05a,belly:0xeedfa8,stripe:0x7a5a2a},
  dilo:{bl:1.8,bh:.75,bw:.55,lh:.95,lw:.2,nl:.8,nu:.55,hl:.75,hh:.4,hw:.38,tl:1.9,arm:.45,st:5,crest:1,col:0xc9923a,belly:0xf0dca0,stripe:0x5a3a14},
- stego:{quad:1,bl:2.2,bh:1,bw:.9,lh:.6,lw:.26,nl:.5,nu:-.15,hl:.5,hh:.3,hw:.3,tl:1.8,arm:0,st:5,plates:1,col:0x6f8a4a,belly:0xd2d09a,stripe:0x3b4f2a},
+ stego:{quad:1,fl:.78,bl:2.2,bh:1,bw:.9,lh:.6,lw:.26,nl:.5,nu:-.15,hl:.5,hh:.3,hw:.3,tl:1.8,arm:0,st:5,plates:1,col:0x6f8a4a,belly:0xd2d09a,stripe:0x3b4f2a},
  kentro:{quad:1,bl:2.0,bh:.9,bw:.8,lh:.55,lw:.23,nl:.45,nu:-.12,hl:.48,hh:.28,hw:.28,tl:1.9,arm:0,st:5,plates:1,ankylo:1,col:0x8a5a3a,belly:0xdcc9a0,stripe:0x4a2a18},
  raptor:{bl:1.6,bh:.6,bw:.45,lh:1.05,lw:.17,nl:.75,nu:.5,hl:.7,hh:.3,hw:.28,tl:2,arm:.6,st:6,claw:1,col:0xa63a2a,belly:0xe6c8a8,stripe:0x1d1b1b},
  troodon:{bl:1.5,bh:.55,bw:.42,lh:1.1,lw:.15,nl:.75,nu:.55,hl:.65,hh:.28,hw:.26,tl:1.9,arm:.55,st:5,claw:1,col:0x4a5240,belly:0xc8d0b0,stripe:0x22261e},
@@ -843,11 +843,13 @@ function makeDino(k,s){
  if(p.plates)for(const sx of[-1,1]){
   const ts=new THREE.Mesh(new THREE.ConeGeometry(.05*z,.58*z,5),mat(0xf2ead2,0,1));
   ts.rotation.z=-sx*1.1;ts.rotation.x=-.5;ts.position.set(sx*.18*z,.12*z,-len*.75);par.add(ts);
+  const t2=new THREE.Mesh(new THREE.ConeGeometry(.045*z,.46*z,5),mat(0xf2ead2,0,1));
+  t2.rotation.z=-sx*1.0;t2.rotation.x=-.4;t2.position.set(sx*.14*z,.1*z,-len*.35);par.add(t2);
  }
  /* Anatomical legs: digitigrade biped (thigh/shin/metatarsus/toes) or columnar quad limbs */
  const lh=p.lh*z,lw=p.lw*z;
  const leg=(sx,zp,front)=>{
-  const lg=new THREE.Group();lg.position.set(sx*rx*.86,hip,zp);g.add(lg);
+  const lg=new THREE.Group();const fs=(front&&p.fl)?p.fl:0;lg.position.set(sx*rx*.86,fs?hip*fs:hip,zp);if(fs)lg.scale.y=fs;g.add(lg);
   const col=p.col,pad=shade(p.belly,.85);
   if(p.quad){
    /* columnar legs: thick tapering column with slight knee, wide padded foot */
@@ -887,6 +889,7 @@ function makeDino(k,s){
  };
  for(const sx of[-1,1])leg(sx,-bl*.04,0);
  if(p.quad)for(const sx of[-1,1])leg(sx,bl*.36,1);
+ if(p.quad&&p.fl)body.rotation.x=Math.atan(hip*(1-p.fl)/(bl*.4));
  if(p.arm>0)for(const sx of[-1,1]){
   const al=p.arm*z,a=new THREE.Group();a.position.set(sx*rx*.82,cy*.75,bl*.36);a.rotation.x=.75;body.add(a);
   a.add(limb(.065*z,.048*z,al*.55,p.col,0,0,al*.26,Math.PI/2,0,6));
@@ -1540,6 +1543,54 @@ function animDino(d,dt){
  if(d.roar&&st==='windup')r.head.rotation.x=nu*.9-.5;
  m.position.set(d.x,0,d.z);m.rotation.y=d.h;
 }
+/* ---------- infighting: loose animals hunt and fight each other as well as the player ---------- */
+function foeOf(a,b){
+ if(b.dead||b===a||b.k===a.k||b.k==='sab'||b.sp.water||b.sp.fly)return false;
+ const A=a.sp,B=b.sp;
+ if(B.passive)return !A.passive&&A.th>=3;                 // meat-eaters hunt herbivores
+ if(A.passive)return false;
+ if(A.apex&&B.apex)return true;                           // apex predators contest the island
+ return A.hp>=B.hp*.9&&A.th>=3;                            // a stronger predator runs down a weaker one
+}
+function dinoFight(d,dt){
+ const A=d.sp,pd=Math.hypot(P.x-d.x,P.z-d.z);
+ if(d.k==='sab'||A.water||A.fly)return false;
+ // prey under attack runs from the attacker
+ if(d.runT>0){
+  d.runT-=dt;const a=d.runFrom;
+  if(a&&!a.dead&&pd>10){const dx=d.x-a.x,dz=d.z-a.z,l=Math.hypot(dx,dz)||1;steer(d,d.x+dx/l*20,d.z+dz/l*20,A.sp*1.1,dt);d.aggro=false;return true}
+ }
+ if(d.fcd>0)d.fcd-=dt;
+ if(d.fgt&&(d.st==='strike'||d.st==='recover')){d.tm-=dt;if(d.tm<=0){if(d.st==='strike'){d.st='recover';d.tm=(A.rec||.8)}else{d.st='idle';d.fgt=false}}return true}
+ if(pd<16)return false;                                   // the player always takes priority at close range
+ d.fscan=(d.fscan||0)-dt;
+ if(d.fscan<=0){
+  d.fscan=.6;let best=null,bd=(A.apex?36:26);
+  for(const o of S.dinos){if(!foeOf(d,o))continue;const q=Math.hypot(o.x-d.x,o.z-d.z);if(q<bd){bd=q;best=o}}
+  if(best&&d.aggro&&bd>pd*.7)best=null;                   // already hunting the player and he is closer
+  d.ft=best;
+ }
+ const b=d.ft;if(!b||b.dead){d.ft=null;return false}
+ const dx=b.x-d.x,dz=b.z-d.z,dist=Math.hypot(dx,dz)||.01,reach=(A.sz+b.sp.sz)*.85+1.3;
+ if(dist>reach){steer(d,b.x,b.z,A.sp*.85,dt);return true}
+ // in range: face and bite
+ d.h=Math.atan2(dx,dz);d.v*=.6;
+ if(!(d.fcd>0)){
+  d.fcd=(A.rec||.8)+.6+Math.random()*.5;d.st='strike';d.fgt=true;d.tm=A.sd||.25;
+  const dmg=A.dmg*(.4+Math.random()*.25);b.hp-=dmg;spark(b.x,b.sp.sz*.9,b.z,5,0xd02020);
+  if(pd<70){AUdino(d,A.apex?'roar':undefined);S.noise=Math.max(S.noise||0,.3)}
+  if(b.hp<=0){
+   b.dead=1;b.st='dead';b.deadT=0;AUdino(b,'die');d.ft=null;
+   S.fk=(S.fk||0)+1;if(S.fk<=5)S.bf.push('a '+A.n+' killed a '+b.sp.n+' loose in the park');
+   if(pd<80)toast('A '+A.n.toUpperCase()+' KILLED A '+b.sp.n.toUpperCase()+'.');
+  }else{
+   if(b.sp.passive&&b.sp.sz<A.sz*.75&&!(b.sp.hp>=150&&b.sp.dmg>=18)){b.runFrom=d;b.runT=4}
+   else if(!b.ft||b.ft.dead){b.ft=d;b.fscan=.6}
+   if(b.st==='idle'||b.st==='flee')b.fcd=Math.min(b.fcd||0,.3);
+  }
+ }
+ return true;
+}
 function updateDinos(dt){
  for(const d of S.dinos){
   if(d.dead){
@@ -1551,7 +1602,7 @@ function updateDinos(dt){
   }
   if(d.k==='sab'){aiSab(d,dt);continue}
   if(d.sp.water){aiMosa(d,dt);animMosa(d,dt);continue}
-  aiDino(d,dt);
+  if(!((d.st!=='sleep'&&d.st!=='stun'&&!d.sp.fly)&&dinoFight(d,dt)))aiDino(d,dt);
   if(!d.sp.fly){
    for(const o of S.dinos){
     if(o===d||o.dead||o.sp.fly)continue;
@@ -2902,5 +2953,6 @@ showOv('Chaos Park',
 requestAnimationFrame(tick);
 })();
 </script>
+
 
 </body></html>
