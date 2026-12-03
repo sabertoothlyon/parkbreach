@@ -1082,7 +1082,7 @@ function fresh(){
 }
 function showOv(title,text,detail,btn,fn){
  $('ov').hidden=false;$('ov').querySelector('h1').textContent=title;
- $('hs').hidden=true;$('ovt').style.whiteSpace='';$('ovh').hidden=false;$('ovt').textContent=text;$('ovd').textContent=detail;$('ovb').textContent=btn;$('ovb').onclick=()=>{AU.init();fn()};
+ $('hs').hidden=true;$('ovt').style.whiteSpace='';$('ovh').hidden=false;$('ovh').textContent='High scores';$('ovh').onclick=hsToggle;$('ovt').textContent=text;$('ovd').textContent=detail;$('ovb').textContent=btn;$('ovb').onclick=()=>{AU.init();fn()};
  if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
 }
 
@@ -2694,7 +2694,8 @@ function hsRender(hl){
   let l=null;try{l=JSON.parse(x.value)}catch(e){}if(!Array.isArray(l)){$('hsm').textContent='That text is not an exported score list.';return}
   const n=hsMerge(l);hsRender(-1);$('hsm').textContent='Imported '+n+' new score'+(n===1?'':'s')+'.'};
 }
-$('ovh').onclick=()=>{if(!$('hs').hidden)$('hs').hidden=true;else hsRender(-1)};
+function hsToggle(){if(!$('hs').hidden)$('hs').hidden=true;else hsRender(-1)}
+$('ovh').onclick=hsToggle;
 
 /* ---------- contracts and park rating: orders from outside parties ---------- */
 const CT_PARTY=['Hammond Foundation','InGen Board','Masrani Global','Lockwood Trust','Biosyn Genetics','Ministry of Tourism','Wu Genetics Lab','Costa Rican Consulate'];
@@ -2800,34 +2801,36 @@ const TUT=[
  {t:'Take a contract',p:'Open the Contracts panel and accept an offer. Finishing orders earns cash and raises your park rating.',ok:()=>S.ct&&(S.ct.active.length>0||S.ct.done>0)},
  {t:'Let time run',p:'Press Speed to fast-forward. Income arrives every day. Keep expanding, and read the news ticker.',ok:()=>S.day>=2}
 ];
-function tutInit(){S.tut={i:0,on:!tutSeen('b'),fin:0};tutRender()}
+function tutInit(){S.tut={i:0,on:true,fin:0};tutRender()}
 function tutRender(){
  const el=$('tut');if(!S.tut||!S.tut.on||S.phase!=='build'){el.hidden=true;return}
  el.hidden=false;el.style.bottom=($('dock').offsetHeight+12)+'px';
  if(S.tut.fin){el.innerHTML='<div class="th"><span>TUTORIAL COMPLETE</span></div><p>The park is yours. Build big, build safe, and watch your rating.</p>';return}
  const s=TUT[S.tut.i];
  el.innerHTML='<div class="th"><span>GETTING STARTED '+(S.tut.i+1)+'/'+TUT.length+'</span><button id="tX">Skip</button></div><b>'+esc(s.t)+'</b><p>'+esc(s.p)+'</p><div class="tb"><i style="width:'+Math.round(S.tut.i/TUT.length*100)+'%"></i></div>';
- $('tX').onclick=()=>{S.tut.on=false;tutMark('b');tutRender()};
+ $('tX').onclick=()=>{S.tut.on=false;tutRender()};
 }
 function tutCheck(o){
  if(!S.tut||!S.tut.on||S.tut.fin||S.phase!=='build')return;
  let moved=false;
  while(S.tut.i<TUT.length&&TUT[S.tut.i].ok(o)){S.tut.i++;moved=true;AU.click()}
- if(S.tut.i>=TUT.length){S.tut.fin=1;tutMark('b');tutRender();setTimeout(()=>{if(S.tut){S.tut.on=false;tutRender()}},6000)}
+ if(S.tut.i>=TUT.length){S.tut.fin=1;tutRender();setTimeout(()=>{if(S.tut){S.tut.on=false;tutRender()}},6000)}
  else if(moved)tutRender();
 }
 {const el=document.createElement('div');el.id='tut';el.hidden=true;$('app').appendChild(el)}
 function escTutorial(){
- if(tutSeen('e'))return;
  S.hold=true;
+ const go=()=>{$('ov').hidden=true;S.hold=false;toast('GET TO THE TREE.')};
  const keysTxt=TOUCH?'Left thumb moves, right thumb looks. FIRE, RELOAD, FLARE, NVG, BAIT and DRIVE buttons sit at the screen edge. Tap the numbered chips to switch weapons.':'Move: WASD or arrows. Look: click to capture the mouse. Fire: click. Weapons: 1 to 6 (found in caches). R reload, F flare, N night vision, B goat bait, E interact or ride a stranded Explorer.';
+ const p2=()=>{
+  showOv('Controls',keysTxt,'Optional: restore power at the substation, recover the stolen canister (the radar pings within 45 m), and rescue stranded guests. What you built decides what got loose.','Move out',go);
+  $('ovh').hidden=true;
+ };
  showOv('The storm has hit',
   'The power is out and the fences are failing. You are on foot inside the park.\n\nGOAL: reach the banyan tree and use its radio, then the jeep, then the visitor center, then hold the helipad.\n\nSURVIVE: tranquilizers put animals to sleep, shotguns and rifles hurt them, flares pull predators away. Pick up health, ammo and night vision on the way.',
-  keysTxt+' Optional: restore power at the substation, recover the stolen canister (the radar pings within 45 m), and rescue stranded guests. What you built decides what got loose.',
-  'Move out',()=>{$('ov').hidden=true;S.hold=false;tutMark('e');toast('GET TO THE TREE.')});
- $('ovt').style.whiteSpace='pre-line';$('ovh').hidden=true;
+  'This briefing appears every run. Skip it any time.','Next',p2);
+ $('ovt').style.whiteSpace='pre-line';$('ovh').textContent='Skip briefing';$('ovh').onclick=go;
 }
-
 /* ---------- boot ---------- */
 fresh();
 showOv('Chaos Park',
