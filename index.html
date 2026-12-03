@@ -29,6 +29,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #dock{position:absolute;left:0;right:0;bottom:0;padding:8px max(16px,env(safe-area-inset-left,0px)) 10px max(16px,env(safe-area-inset-right,0px));background:linear-gradient(rgba(19,32,26,.88),var(--panel));border-top:1px solid var(--line);display:grid;gap:8px}
 .row{display:flex;gap:6px;align-items:center;min-width:0}
 .scroll{overflow-x:auto;padding-bottom:4px}
+.cat,.sub{flex:0 0 auto;padding:5px 12px;background:#0f1a14;border:1px solid var(--line);font-size:12px;letter-spacing:.06em;text-transform:uppercase}.sub{padding:3px 10px;text-transform:none;font-size:12px;color:var(--dim)}.cat.on,.sub.on{border-color:var(--acc);color:var(--acc)}#rsr{margin-left:auto;align-self:center;font-size:11px;color:var(--dim);white-space:nowrap}#tools{flex-wrap:wrap;max-height:116px;overflow-y:auto;overflow-x:hidden}.tool.lock{opacity:.42}
 .tool{flex:0 0 auto;min-width:108px;text-align:left;padding:6px 9px;background:#0f1a14;border:1px solid var(--line)}
 .tool b{display:block;font-weight:500;font-size:13px}.tool span{display:block;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
 .tool.on{border-color:var(--acc);background:#22301f}
@@ -83,7 +84,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #bE[hidden]{display:none}
 #sDl{font-size:11px;color:var(--dim);max-width:min(420px,70vw);line-height:1.3;margin-top:2px}
 #tut{position:absolute;left:max(16px,env(safe-area-inset-left,0px));width:min(320px,calc(100% - 32px));padding:8px 10px;background:rgba(10,16,12,.88);border:1px solid var(--acc);font-size:12px;z-index:3}#tut[hidden]{display:none}#tut .th{display:flex;justify-content:space-between;align-items:center;font:400 15px/1 var(--disp);letter-spacing:.08em;color:var(--acc)}#tut b{display:block;margin-top:6px;font-size:14px}#tut p{margin:3px 0 6px}#tut button{padding:2px 8px;background:transparent;border:1px solid var(--line);color:var(--dim);font:11px var(--ui)}#tut .tb{height:3px;background:var(--line)}#tut .tb i{display:block;height:100%;background:var(--acc)}
-#ctr{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:182px;width:262px;max-height:calc(100% - 320px);overflow:auto;background:rgba(10,16,12,.82);border:1px solid var(--line);font-size:12px;z-index:3}#ctr[hidden]{display:none}#ctr .ch{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 8px;font:400 16px/1 var(--disp);letter-spacing:.08em;cursor:pointer;color:var(--acc)}#ctr .cn{background:var(--acc);color:#1a1204;padding:1px 6px;font:12px var(--ui)}#ctr .cc{padding:6px 8px;border-top:1px solid var(--line)}#ctr .cc.act{border-left:3px solid var(--ok)}#ctr b{display:block}#ctr small{color:var(--dim)}#ctr p{margin:3px 0}#ctr .cp{color:var(--ok)}#ctr .cm{color:var(--dim);font-size:11px;margin-top:2px}#ctr .cnote{padding:6px 8px;border-top:1px solid var(--line);color:var(--acc)}#ctr .cb{display:flex;gap:6px;margin-top:5px}#ctr button{padding:4px 10px;background:transparent;border:1px solid var(--line);color:var(--fg);font:12px var(--ui)}#ctr .cf{padding:6px 8px;border-top:1px solid var(--line)}@media (pointer:coarse){#ctr{top:150px;width:min(250px,calc(100% - 32px));font-size:11px}}
+#ctr{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:182px;width:262px;max-height:calc(100% - 470px);overflow:auto;background:rgba(10,16,12,.82);border:1px solid var(--line);font-size:12px;z-index:3}#ctr[hidden]{display:none}#ctr .ch{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 8px;font:400 16px/1 var(--disp);letter-spacing:.08em;cursor:pointer;color:var(--acc)}#ctr .cn{background:var(--acc);color:#1a1204;padding:1px 6px;font:12px var(--ui)}#ctr .cc{padding:6px 8px;border-top:1px solid var(--line)}#ctr .cc.act{border-left:3px solid var(--ok)}#ctr b{display:block}#ctr small{color:var(--dim)}#ctr p{margin:3px 0}#ctr .cp{color:var(--ok)}#ctr .cm{color:var(--dim);font-size:11px;margin-top:2px}#ctr .cnote{padding:6px 8px;border-top:1px solid var(--line);color:var(--acc)}#ctr .cb{display:flex;gap:6px;margin-top:5px}#ctr button{padding:4px 10px;background:transparent;border:1px solid var(--line);color:var(--fg);font:12px var(--ui)}#ctr .cf{padding:6px 8px;border-top:1px solid var(--line)}@media (pointer:coarse){#ctr{top:150px;width:min(250px,calc(100% - 32px));font-size:11px}}
 #tally{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:150px;width:158px;padding:6px 8px;background:rgba(10,16,12,.72);border:1px solid var(--line);font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}
 #tally[hidden]{display:none}
 #tally .th{display:flex;justify-content:space-between;font:400 15px/1 var(--disp);letter-spacing:.06em;margin-bottom:4px}
@@ -113,7 +114,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div id="rideBar" hidden><span id="rideTxt"></span><button id="rideX">Exit ride</button></div>
 <div id="hint"><div id="fc" hidden></div><div id="tk" hidden></div><div id="tip">Click a tile to build.</div></div>
 <div id="dock">
-<div class="row scroll" id="tools"></div>
+<div class="row scroll" id="cats"></div><div class="row scroll" id="subs"></div>
+<div class="row" id="tools"></div>
 <div class="row"><span class="lbl">Fence</span><span class="row" id="fences"></span><span class="row"><button class="fz" id="rl" aria-label="Rotate view left">Turn ◀</button><button class="fz" id="rr" aria-label="Rotate view right">Turn ▶</button></span><button id="go">Speed x1</button></div>
 </div>
 <div id="fps" hidden>
@@ -268,7 +270,7 @@ const TOOLS=[
  {id:'gyro',l:'Gyrosphere',cost:1400,s:'Runs the track, tour income'},{id:'ride',l:'Ride along',cost:0,s:'Click a tour vehicle, drag to look'},
  {id:'water',l:'Lake',cost:80,s:'Scenery, pens beside it earn more'},{id:'hill',l:'Hill',cost:60,s:'Scenery, pens beside it earn more'},
  {id:'shop',l:'Gift shop',cost:700,s:'Income, crowds add pen noise'},{id:'cafe',l:'Cafe',cost:500,s:'Income, crowds add pen noise'},
- {id:'hotel',l:'Hotel',cost:1800,s:'More visitors, noisy'},{id:'lab',l:'Lab',cost:2500,s:'Embryo worth $12,000, heavy'},
+ {id:'hotel',l:'Hotel',cost:1800,s:'More visitors, noisy'},{id:'lab',l:'Lab',cost:2500,s:'Research: unlocks creature tiers. Heavy'},
  {id:'guard',l:'Guard post',cost:350,s:'Fewer fence failures'},{id:'bunker',l:'Bunker',cost:500,s:'Staff shelter'},
  {id:'fence',l:'Upgrade fence',cost:0,s:'Applies selected fence'},{id:'erase',l:'Demolish',cost:0,s:'Refund half'}
 ];
@@ -940,11 +942,14 @@ function hud(){
  $('sP').textContent=o.elec?(Math.min(o.cap,o.elec)+'/'+o.elec):'n/a';$('sG').textContent=o.guards;
  $('sP').style.color=o.elec&&o.pr<1?'var(--bad)':'';
  document.querySelectorAll('.tool').forEach(b=>{b.querySelector('span').textContent=fmt(costOf(b.dataset.id))+'  '+b.dataset.s;b.classList.toggle('on',b.dataset.id===S.tool)});
+ menuState();
  document.querySelectorAll('.fz').forEach(b=>b.classList.toggle('on',+b.dataset.f===S.fence));
 }
 function buildUI(){
  const tl=$('tools');tl.innerHTML='';
- for(const t of TOOLS){const b=document.createElement('button');b.className='tool';b.dataset.id=t.id;b.dataset.s=t.id.startsWith('pen:')?t.s+' · '+PNAME[PSZ[t.id.slice(4)]||'s']+' pen':t.s;b.innerHTML='<b>'+t.l+'</b><span></span>';b.onclick=()=>{S.tool=t.id;hud()};tl.appendChild(b)}
+ const isCr=t=>!!specKey(t.id),crs=TOOLS.filter(isCr).sort((a,b)=>SP[specKey(a.id)].cost-SP[specKey(b.id)].cost),oth=TOOLS.filter(t=>!isCr(t));
+ for(const t of crs.concat(oth)){const b=document.createElement('button');b.className='tool';b.dataset.id=t.id;b.dataset.s=t.id.startsWith('pen:')?t.s+' · '+PNAME[PSZ[t.id.slice(4)]||'s']+' pen':t.s;b.innerHTML='<b>'+t.l+'</b><span></span>';b.onclick=()=>{if(techLocked(t.id)){tip(techMsg(t.id));return}S.tool=t.id;hud()};tl.appendChild(b)}
+ applyMenu();
  const fl=$('fences');fl.innerHTML='';
  FENCE.forEach((f,n)=>{const b=document.createElement('button');b.className='fz';b.dataset.f=n;b.textContent=f.n+' '+fmt(f.cost);b.onclick=()=>{S.fence=n;hud()};fl.appendChild(b)});
 }
@@ -1022,6 +1027,7 @@ function place(i,j){
  if(S.tool==='ride'){const r=vehicleNear(i,j);if(!r){tip('No tour vehicle near that tile. Place an Explorer or a Gyrosphere, then click it.');return}startRide(r);return}
  if(reserved(i,j)){tip('Reserved for the control room and the main gate.');return}
  const k=i+','+j,t=S.tool;let c=S.grid.get(k);if(c&&c.type==='penpart')c=c.a;
+ if(techLocked(t)){tip(techMsg(t));return}
  if(t.startsWith('pen:'))return placePen(i,j,t.slice(4));
  if(t==='explorer'){
   if(!c||c.type!=='track'){tip('Place the Explorer on a Tour track tile.');return}
@@ -2833,10 +2839,10 @@ function ctMake(o,rng){
  const kinds=['sp','count','mosa','tour','ex','vis','power','shop','guard','inc'];
  for(let tries=0;tries<30;tries++){
   const k=kinds[Math.floor(rng()*kinds.length)];let c=null;
-  if(k==='sp'){const have=new Set(o.pens.map(p=>p.sp)),cand=TOOLS.filter(t=>t.id.startsWith('pen:')&&!have.has(t.id.slice(4))&&SP[t.id.slice(4)]&&SP[t.id.slice(4)].cost<=Math.max(4000,S.money*.8));
+  if(k==='sp'){const have=new Set(o.pens.map(p=>p.sp)),cand=TOOLS.filter(t=>t.id.startsWith('pen:')&&!have.has(t.id.slice(4))&&SP[t.id.slice(4)]&&SP[t.id.slice(4)].cost<=Math.max(4000,S.money*.8)&&!techLocked(t.id));
    if(cand.length){const sp=cand[Math.floor(rng()*cand.length)].id.slice(4),cost=SP[sp].cost;c={kind:'sp',arg:sp,title:'Stock '+an(SP[sp].n),desc:'Build '+an(SP[sp].n)+' pen.',reward:Math.round(cost*1.3/100)*100,rep:5+Math.min(6,Math.floor(cost/1500)),dur:10}}}
   else if(k==='count'){const t=dinoCount(o)+3+Math.floor(rng()*3);c={kind:'count',arg:t,title:'Fill the park',desc:'House '+t+' animals in total.',reward:2200,rep:5,dur:10}}
-  else if(k==='mosa'){if(!(o.mosas>0))c={kind:'mosa',arg:0,title:'The lagoon deal',desc:'Build a lake with a Mosasaurus or Tylosaurus in it.',reward:5000,rep:8,dur:14}}
+  else if(k==='mosa'){if(!(o.mosas>0)&&!techLocked('mosa'))c={kind:'mosa',arg:0,title:'The lagoon deal',desc:'Build a lake with a Mosasaurus or Tylosaurus in it.',reward:5000,rep:8,dur:14}}
   else if(k==='tour'){c={kind:'tour',arg:3,title:'Tour the paddocks',desc:'Run a tour past 3 pens.',reward:3500,rep:7,dur:12};if(touringPens(o)>=3)c=null}
   else if(k==='ex'){const t=o.ex+12+Math.floor(rng()*10);c={kind:'ex',arg:t,title:'Raise the thrills',desc:'Reach excitement '+t+'.',reward:3000,rep:6,dur:10}}
   else if(k==='vis'){const t=Math.round((o.vis+300+rng()*300)/100)*100;c={kind:'vis',arg:t,title:'Pack the gates',desc:'Reach '+t.toLocaleString()+' visitors per day.',reward:2600,rep:6,dur:11}}
@@ -2907,10 +2913,10 @@ function ctRender(){
 function tutSeen(k){try{return !!(JSON.parse(localStorage.getItem('mele_tut')||'{}')[k])}catch(e){return false}}
 function tutMark(k){try{const o=JSON.parse(localStorage.getItem('mele_tut')||'{}');o[k]=1;localStorage.setItem('mele_tut',JSON.stringify(o))}catch(e){}}
 const TUT=[
- {t:'Build your first pen',p:'Pick Compsognathus in the dock below, then click an empty tile. Animals draw visitors, and visitors pay.',ok:o=>o.pens.length>=1},
+ {t:'Build your first pen',p:'Open the Creatures tab, pick Compsognathus under Small hunters, then click an empty tile. Animals draw visitors, and visitors pay.',ok:o=>o.pens.length>=1},
  {t:'Strengthen the fence',p:'Choose a fence type in the Fence row, then click your pen. Stronger fences hold bigger animals.',ok:o=>o.pens.some(c=>c.fence>=1)},
- {t:'Open a gift shop',p:'Shops and cafes beside pens earn extra money, but crowds add noise that unsettles the animals.',ok:o=>o.shops+o.cafes>0},
- {t:'Lay a tour',p:'Build 2 or more Tour track tiles beside a pen, then place a Ford Explorer or a Gyrosphere on the track. Tours pay for every pen they pass.',ok:o=>S.exps.length>0&&o.tour&&o.tour.track>=2},
+ {t:'Open a gift shop',p:'Open the Park tab and build a gift shop or cafe beside a pen. They earn extra money, but crowds add noise that unsettles the animals.',ok:o=>o.shops+o.cafes>0},
+ {t:'Lay a tour',p:'Open the Tours tab. Build 2 or more Tour track tiles beside a pen, then place a Ford Explorer or a Gyrosphere on the track. Tours pay for every pen they pass.',ok:o=>S.exps.length>0&&o.tour&&o.tour.track>=2},
  {t:'Take a contract',p:'Open the Contracts panel and accept an offer. Finishing orders earns cash and raises your park rating.',ok:()=>S.ct&&(S.ct.active.length>0||S.ct.done>0)},
  {t:'Let time run',p:'Press Speed to fast-forward. Income arrives every day. Keep expanding, and read the news ticker.',ok:()=>S.day>=2}
 ];
@@ -2944,6 +2950,57 @@ function escTutorial(){
   'This briefing appears every run. Skip it any time.','Next',p2);
  $('ovt').style.whiteSpace='pre-line';$('ovh').textContent='Skip briefing';$('ovh').onclick=go;
 }
+/* ---------- nested build menu and research tiers ---------- */
+const HYB=['spinoc','scorp','indora','distor','mutodon','indom'];
+const SUBS={
+ 'Small hunters':['compy','proco','dilo','procera','mono','herrera','troodon','raptor'],
+ 'Large hunters':['metria','bary','carno','allo','trex','carch','giga','spino'],
+ 'Small herbivores':['micro','nano','lystro','hypsi','dryo','gally','hadro','maia'],
+ 'Horned & armored':['kentro','stego','euo','ankylo','nasuto','sino','trike','styraco'],
+ 'Giants':['niger','apato','brachio','dread'],
+ 'Flyers':['dimorpho','ptero','quetzal'],
+ 'Marine':['mosa','tylo'],
+ 'Hybrids':HYB
+};
+const CATS=[
+ {id:'creatures',l:'Creatures',subs:Object.keys(SUBS)},
+ {id:'tours',l:'Tours',ids:['road','track','explorer','gyro','ride']},
+ {id:'park',l:'Park',ids:['shop','cafe','hotel','lab']},
+ {id:'nature',l:'Scenery',ids:['water','hill']},
+ {id:'safety',l:'Power & security',ids:['gen','guard','bunker']},
+ {id:'tools',l:'Tools',ids:['fence','erase']}
+];
+const UI={cat:'creatures',sub:'Small hunters'};
+const specKey=id=>id.startsWith('pen:')?id.slice(4):((id==='mosa'||id==='tylo')?id:null);
+function subOf(id){const k=specKey(id);if(!k)return null;for(const s in SUBS)if(SUBS[s].includes(k))return s;return 'Small herbivores'}
+function tierOf(id){const k=specKey(id);if(!k||!SP[k])return 0;if(HYB.includes(k))return 3;const c=SP[k].cost;return c<=1500?0:(c<=2600?1:2)}
+function labCount(){let n=0;for(const c of S.grid.values())if(c.type==='lab')n++;return n}
+function labTier(){return Math.min(3,labCount())}
+function techLocked(id){return tierOf(id)>labTier()}
+function techMsg(id){const need=tierOf(id),have=labCount(),k=specKey(id);return 'Locked. '+(SP[k]?SP[k].n:'This creature')+' needs '+need+' research lab'+(need>1?'s':'')+' (you have '+have+'). Build a Lab in the Park tab.'}
+function applyMenu(){
+ const cb=$('cats'),sb=$('subs'),cat=CATS.find(c=>c.id===UI.cat)||CATS[0];
+ cb.innerHTML='';for(const c of CATS){const b=document.createElement('button');b.className='cat'+(c.id===UI.cat?' on':'');b.textContent=c.l;b.onclick=()=>{UI.cat=c.id;if(c.subs&&!c.subs.includes(UI.sub))UI.sub=c.subs[0];applyMenu()};cb.appendChild(b)}
+ sb.innerHTML='';sb.hidden=!cat.subs;
+ if(cat.subs){
+  for(const s of cat.subs){const b=document.createElement('button');b.className='sub'+(s===UI.sub?' on':'');b.textContent=s;b.onclick=()=>{UI.sub=s;applyMenu()};sb.appendChild(b)}
+  const r=document.createElement('span');r.id='rsr';sb.appendChild(r);
+ }
+ document.querySelectorAll('.tool').forEach(b=>{
+  const id=b.dataset.id;let show;
+  if(cat.subs)show=subOf(id)===UI.sub;else show=cat.ids.includes(id);
+  b.hidden=!show;
+ });
+ menuState();
+}
+function menuState(){
+ const r=$('rsr');if(r){const n=labCount();r.textContent='Research: '+n+' lab'+(n===1?'':'s')+' · tier '+Math.min(3,n)+' of 3'}
+ document.querySelectorAll('.tool').forEach(b=>{
+  const lk=techLocked(b.dataset.id);b.classList.toggle('lock',lk);
+  if(lk)b.querySelector('span').textContent='Needs '+tierOf(b.dataset.id)+' research lab'+(tierOf(b.dataset.id)>1?'s':'');
+ });
+}
+
 /* ---------- boot ---------- */
 fresh();
 showOv('Chaos Park',
