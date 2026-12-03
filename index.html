@@ -177,12 +177,12 @@ const SP={
  scorp:{n:'Scorpios Rex',cost:5600,ex:27,th:16,sp:8.6,hp:220,dmg:32,sz:1.4,cnt:1,wu:.25,wd:7,lunge:18,sd:.24,rec:.7,stalk:1,smart:1,rage:1,col:0x2b2927},
  indora:{n:'Indoraptor',cost:6500,ex:30,th:17,sp:9.2,hp:280,dmg:36,sz:1.5,cnt:1,wu:.3,wd:7,lunge:18,sd:.26,rec:.7,stalk:1,smart:1,col:0x1d1d22},
  spinoc:{n:'Spinoceratops',cost:5200,ex:26,th:11,sp:6.4,hp:340,dmg:34,sz:1.85,cnt:1,wu:.75,passive:0,wd:13,lunge:14,sd:.6,rec:1.3,col:0x3d7d74},
- distor:{n:'Distortus Rex',cost:8000,ex:34,th:20,sp:6.8,hp:540,dmg:44,sz:2.6,cnt:1,wu:.5,lunge:10,sd:.22,rec:.9,apex:1,rage:1,col:0x7d8540},
+ distor:{n:'Distortus Rex',cost:8000,ex:34,th:20,sp:6.8,hp:540,dmg:44,sz:3.0,cnt:1,wu:.5,lunge:10,sd:.22,rec:.9,apex:1,rage:1,col:0x7d8540},
  indom:{n:'Indominus Rex',cost:9000,ex:38,th:22,sp:7.4,hp:620,dmg:48,sz:2.8,cnt:1,wu:.5,lunge:12,sd:.2,rec:.9,apex:1,smart:1,col:0xe0dccf}
 };
 /* pen footprint by animal size: small 1x1, medium 2x1, large 2x2 tiles */
-const PSZ={compy:'s',dilo:'s',ptero:'s',dimorpho:'s',nano:'s',dryo:'s',micro:'s',lystro:'s',hypsi:'s',proco:'s',procera:'s',gally:'l',raptor:'l',troodon:'l',stego:'l',kentro:'l',trike:'l',sino:'l',nasuto:'l',carno:'l',allo:'l',bary:'l',metria:'l',herrera:'l',mono:'l',hadro:'l',maia:'l',euo:'l',ankylo:'l',styraco:'l',niger:'l',quetzal:'l',scorp:'l',indora:'l',spinoc:'l',brachio:'l',dread:'l',apato:'l',trex:'l',giga:'l',carch:'l',spino:'l',distor:'l',indom:'l'};
-const PDIM={s:[1,1],m:[2,1],l:[2,2]},PNAME={s:'small',m:'medium',l:'large'};
+const PSZ={compy:'s',dilo:'s',ptero:'s',dimorpho:'s',nano:'s',dryo:'s',micro:'s',lystro:'s',hypsi:'s',proco:'s',procera:'s',gally:'l',raptor:'l',troodon:'l',stego:'l',kentro:'l',trike:'l',sino:'l',nasuto:'l',carno:'l',allo:'l',bary:'l',metria:'l',herrera:'l',mono:'l',hadro:'l',maia:'l',euo:'l',ankylo:'l',styraco:'l',niger:'l',quetzal:'l',scorp:'l',indora:'l',spinoc:'l',brachio:'l',dread:'l',apato:'l',trex:'l',giga:'l',carch:'l',spino:'l',distor:'x',indom:'l'};
+const PDIM={s:[1,1],m:[2,1],l:[2,2],x:[3,3]},PNAME={s:'small',m:'medium',l:'large',x:'huge'};
 const pdim=k=>PDIM[PSZ[k]||'s'];
 const pcx=c=>-HALF+(c.i+.5)*T+((c.w||1)-1)*T/2, pcz=c=>-HALF+(c.j+.5)*T+((c.d||1)-1)*T/2;
 const penOf=q=>q?(q.type==='pen'?q:(q.type==='penpart'?q.a:null)):null;
@@ -227,7 +227,7 @@ const DM={
  scorp:{bl:1.65,bh:.65,bw:.48,lh:1.02,lw:.18,nl:.7,nu:.45,hl:.75,hh:.38,hw:.36,tl:2.1,arm:.85,st:6,claw:1,spines:1,col:0x2b2927,belly:0x524c48,stripe:0x8a2e22},
  indora:{bl:1.7,bh:.6,bw:.42,lh:1.15,lw:.17,nl:.8,nu:.5,hl:.8,hh:.32,hw:.3,tl:2.3,arm:.95,st:7,claw:1,spines:1,col:0x1d1d22,belly:0x3c3c44,stripe:0xd4a02a},
  spinoc:{quad:1,bl:2.1,bh:1.0,bw:.95,lh:.72,lw:.3,nl:.4,nu:-.08,hl:.8,hh:.5,hw:.46,tl:1.6,arm:0,st:5,frill:1,sail:1,nasal:.8,col:0x3d7d74,belly:0xc4dcd6,stripe:0x1b3d38},
- distor:{bl:1.9,bh:.95,bw:.75,lh:.8,lw:.26,nl:.55,nu:.35,hl:1.05,hh:.55,hw:.5,tl:1.9,arm:.25,st:6,spines:1,col:0x7d8540,belly:0xc9c58f,stripe:0x1d2015},
+ distor:{bl:1.9,bh:.95,bw:.75,lh:1.07,lw:.26,nl:.55,nu:-.45,hl:1.05,hh:.55,hw:.5,tl:1.9,arm:.25,st:6,spines:1,col:0x7d8540,belly:0xc9c58f,stripe:0x1d2015},
  indom:{bl:2.2,bh:1,bw:.75,lh:.95,lw:.27,nl:.6,nu:.35,hl:1.1,hh:.55,hw:.5,tl:2.3,arm:.55,st:7,claw:1,spines:1,col:0xe0dccf,belly:0xf4f0e6,stripe:0x70706a}
 };
 const FENCE=[{n:'Wooden',cost:100,br:.55,col:0x8a6a3a},{n:'Reinforced',cost:400,br:.28,col:0x9aa5ad},{n:'Electric',cost:900,br:.08,col:0x39d0ff}];
@@ -594,7 +594,72 @@ function makePtero(k,s){
  }
  g.rig=rig;return g;
 }
+/* ---------- Distortus Rex: humped, long-armed, four-limbed hybrid with a jagged ridge ---------- */
+function makeDistor(z){
+ const k=z*.55,g=new THREE.Group(),rig={legs:[],tail:[]},H0=1.95;
+ const M=c=>mat(c),hide=M(0x7d8540),hl=M(0x959b50),hd=M(0x4f5a32),bel=M(0xb5b283),cl=M(0x242b22),spm=M(0x1d2015),mouth=M(0x301e1b),tooth=M(0xe9e1c3);
+ const eye=new THREE.MeshLambertMaterial({color:0xe6b43a,emissive:0x6b3500,flatShading:true});
+ const P=(x,y,zz)=>[zz*k,(y-H0)*k,-x*k];
+ const ell=(par,m,pos,sc,seg)=>{const e=new THREE.Mesh(new THREE.SphereGeometry(1,seg||8,6),m);e.position.set(pos[0],pos[1],pos[2]);e.scale.set(sc[2]*k,sc[1]*k,sc[0]*k);e.castShadow=true;par.add(e);return e};
+ const link=(par,m,a,b,r1,r2,sd)=>{
+  const A=new THREE.Vector3(a[0],a[1],a[2]),B=new THREE.Vector3(b[0],b[1],b[2]),dir=B.clone().sub(A);
+  const me=new THREE.Mesh(new THREE.CylinderGeometry(r2*k,r1*k,dir.length(),sd||7,1),m);
+  me.position.copy(A.clone().add(B).multiplyScalar(.5));me.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());
+  me.castShadow=true;par.add(me);return me;
+ };
+ const cone=(par,m,r,h,pos,rx,rz)=>{const c=new THREE.Mesh(new THREE.ConeGeometry(r*k,h*k,5),m);c.position.set(pos[0],pos[1],pos[2]);c.rotation.x=rx||0;c.rotation.z=rz||0;c.castShadow=true;par.add(c);return c};
+ // torso
+ const body=new THREE.Group();body.position.y=H0*k;g.add(body);rig.body=body;
+ ell(body,hide,P(0,2.48,0),[2.15,1.23,.91],10);ell(body,hl,P(-.7,2.94,0),[1.28,.92,.88],9);
+ ell(body,hide,P(1.25,2.38,0),[1.12,.86,.78],9);ell(body,bel,P(.05,1.82,0),[1.48,.47,.76],9);
+ ell(body,hd,P(-1.38,2.38,0),[.68,.82,.76],8);ell(body,hide,P(2.15,2.28,0),[.68,.48,.58],8);
+ // jagged dorsal ridge
+ for(let i=0;i<19;i++){const x=-1.55+i*.34,y=3.57-Math.max(0,x-1)*.15,h=.18+(Math.sin(i*2.1)+1)*.12;cone(body,spm,.13,h,P(x,y+h*.36,0),i<7?-.13:.12)}
+ // flank plates
+ for(const sg of[-1,1])for(let i=0;i<8;i++){const x=-1.35+i*.43,y=2.45+Math.sin(i*.65)*.22,e=ell(body,hd,P(x,y,sg*.78),[.19,.29,.055],6);e.rotation.x=-.35}
+ // neck and head (neck rest pose points down, matching the hunched stance)
+ const neck=new THREE.Group();neck.position.set(...P(-1.15,2.7,0));neck.rotation.x=.45;body.add(neck);rig.neck=neck;
+ link(neck,hide,[0,0,0],[0,0,1.13*k],.68,.52,8);
+ const head=new THREE.Group();head.position.z=1.13*k;head.rotation.x=-.405;neck.add(head);rig.head=head;
+ const HP=(lat,y,fwd)=>[lat*k,y*k,fwd*k];
+ ell(head,hl,HP(0,0,.05),[.83,.57,.62],9);ell(head,hide,HP(0,-.14,.51),[.88,.43,.56],9);ell(head,hd,HP(0,-.27,.75),[.72,.27,.53],8);
+ for(const sg of[-1,1]){
+  ell(head,hd,HP(sg*.48,.25,.33),[.46,.28,.18],7);ell(head,hl,HP(sg*.49,.17,.58),[.19,.14,.09],6);
+  ell(head,eye,HP(sg*.565,.18,.63),[.075,.075,.035],6);ell(head,hide,HP(sg*.48,-.26,.2),[.42,.36,.16],7);
+  for(let i=0;i<5;i++)cone(head,tooth,.055,.19,HP(sg*.43,-.39,1.07-i*.16),Math.PI);
+ }
+ const jaw=new THREE.Group();jaw.position.set(...HP(0,-.3,.1));head.add(jaw);rig.jaw=jaw;
+ ell(jaw,hd,HP(0,-.1,.65),[.8,.18,.45],8);ell(jaw,mouth,HP(0,.02,.62),[.62,.07,.4],6);
+ for(const sg of[-1,1])for(let i=0;i<5;i++)cone(jaw,tooth,.045,.15,HP(sg*.36,.1,.25+i*.18));
+ // tail: three swaying sections
+ const tp=[[1.65,2.55,0],[2.35,2.22,0],[3.15,1.98,.02],[4,1.91,.04],[4.8,2.03,.05],[5.55,2.23,.08],[6.2,2.3,.1]];
+ const TP=a=>P(a[0],a[1],a[2]);let par=body,org=[0,0,0];
+ for(let sgm=0;sgm<3;sgm++){
+  const i0=sgm*2,o=TP(tp[i0]),t=new THREE.Group();
+  t.position.set(o[0]-org[0],o[1]-org[1],o[2]-org[2]);par.add(t);rig.tail.push(t);
+  for(let i=i0;i<i0+2;i++){const a=TP(tp[i]),b=TP(tp[i+1]);link(t,i<3?hide:hl,[a[0]-o[0],a[1]-o[1],a[2]-o[2]],[b[0]-o[0],b[1]-o[1],b[2]-o[2]],.53-i*.075,.47-i*.075,8)}
+  par=t;org=o;
+ }
+ // limbs: two heavy hind legs, two long forelimbs (leg order: rear pair, then front pair)
+ const limb=(sg,hind)=>{
+  const px=hind?.9:-1.22,py=hind?1.95:2.08,pz=sg*.58;
+  const lg=new THREE.Group();lg.position.set(pz*k,py*k,-px*k);g.add(lg);rig.legs.push(lg);
+  const R=(x,y,zz)=>[(zz-pz)*k,(y-py)*k,-(x-px)*k],zz=pz;
+  if(hind){
+   ell(lg,hide,R(.9,1.95,zz),[.73,.86,.48],8);link(lg,hide,R(.95,1.65,zz),R(1.35,.75,zz+.04),.43,.27,7);
+   ell(lg,hd,R(1.35,.66,zz+.04),[.36,.28,.34],7);ell(lg,hide,R(1.1,.28,zz+.04),[.58,.22,.38],7);
+   for(let q=-1;q<=1;q++)link(lg,cl,R(.78,.22,zz+.04+q*.17),R(.53,.12,zz+.04+q*.18),.095,.025,5);
+  }else{
+   ell(lg,hl,R(-1.22,2.08,zz),[.49,.55,.39],8);link(lg,hide,R(-1.38,1.95,zz),R(-1.8,.91,zz+.06),.31,.22,7);
+   link(lg,hd,R(-1.8,.91,zz+.06),R(-2.12,.34,zz+.08),.22,.17,7);ell(lg,hide,R(-2.12,.28,zz+.08),[.36,.19,.31],7);
+   for(let q=-1;q<=1;q++)link(lg,cl,R(-2.14,.25,zz+.08+q*.13),R(-2.34,.13,zz+.08+q*.14),.07,.018,5);
+  }
+ };
+ limb(-1,true);limb(1,true);limb(-1,false);limb(1,false);
+ g.rig=rig;return g;
+}
 function makeDino(k,s){
+ if(k==='distor')return makeDistor(s||SP[k].sz);
  if(SP[k]&&SP[k].fly)return makePtero(k,s);
  const p=DM[k],z=s||SP[k].sz,g=new THREE.Group(),rig={legs:[],tail:[]};
  const hip=p.lh*z,bl=p.bl*z,bh=p.bh*z,bw=p.bw*z;
