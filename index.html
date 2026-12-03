@@ -51,9 +51,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 160px 40px var(--bad);opacity:0;transition:opacity .25s}
 #ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(6,10,8,.8)}
 #ov[hidden]{display:none}
-.card{max-width:520px;width:100%;padding:22px;background:var(--panel);border:1px solid var(--line)}
+.card{max-width:520px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:22px;background:var(--panel);border:1px solid var(--line)}
 .card h1{margin:0 0 6px;font:400 54px/.95 var(--disp);letter-spacing:.04em;color:var(--acc);text-wrap:balance}
 .card p{margin:8px 0;color:var(--fg);max-width:65ch}.card .d{color:var(--dim);font-size:13px}
+#ovh,#hs button{margin-top:10px;padding:10px 16px;background:transparent;border:1px solid var(--line);color:var(--fg);font:400 20px/1 var(--disp);letter-spacing:.06em}#hs{margin:10px 0}#hs table{width:100%;border-collapse:collapse;font-size:13px}#hs th{text-align:left;color:var(--dim);font-weight:500;padding:3px 6px;border-bottom:1px solid var(--line)}#hs td{padding:4px 6px;border-bottom:1px solid var(--line)}#hs tr.hl td{color:var(--acc);font-weight:600}#hs .hb{display:flex;gap:8px;flex-wrap:wrap}#hs textarea{width:100%;margin-top:8px;background:var(--bg);color:var(--fg);border:1px solid var(--line);font:12px monospace}
 #ovb{margin-top:10px;padding:10px 20px;background:var(--acc);border:0;color:#1a1204;font:400 24px/1 var(--disp);letter-spacing:.06em}
 #rad{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:14px;width:104px;height:104px}
 #tc{position:absolute;inset:0;pointer-events:none;-webkit-user-select:none;user-select:none}
@@ -124,7 +125,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div id="tc" hidden><div class="zone" id="zl"></div><div class="zone" id="zr"></div><div id="stick"><i></i></div>
 <button class="tb" id="bF" aria-label="Fire">FIRE</button><button class="tb" id="bR" aria-label="Reload">RELOAD</button><button class="tb" id="bFl" aria-label="Flare">FLARE</button><button class="tb" id="bN" aria-label="Night vision">NVG</button><button class="tb" id="bB" aria-label="Goat bait">BAIT</button><button class="tb" id="bE" aria-label="Drive the Explorer" hidden>DRIVE</button></div>
 <button id="snd" aria-label="Toggle sound">Sound on</button>
-<div id="ov"><div class="card"><h1>Chaos Park</h1><p id="ovt"></p><p class="d" id="ovd"></p><button id="ovb">Start building</button></div></div>
+<div id="ov"><div class="card"><h1>Chaos Park</h1><p id="ovt"></p><p class="d" id="ovd"></p><div id="hs" hidden></div><button id="ovb">Start building</button> <button id="ovh">High scores</button></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -178,10 +179,11 @@ const SP={
  indora:{n:'Indoraptor',cost:6500,ex:30,th:17,sp:9.2,hp:280,dmg:36,sz:1.5,cnt:1,wu:.3,wd:7,lunge:18,sd:.26,rec:.7,stalk:1,smart:1,col:0x1d1d22},
  spinoc:{n:'Spinoceratops',cost:5200,ex:26,th:11,sp:6.4,hp:340,dmg:34,sz:1.85,cnt:1,wu:.75,passive:0,wd:13,lunge:14,sd:.6,rec:1.3,col:0x3d7d74},
  distor:{n:'Distortus Rex',cost:8000,ex:34,th:20,sp:6.8,hp:540,dmg:44,sz:3.0,cnt:1,wu:.5,lunge:10,sd:.22,rec:.9,apex:1,rage:1,col:0x7d8540},
+ mutodon:{n:'Mutodon',cost:6000,ex:29,th:16,sp:12.5,hp:120,dmg:22,sz:1.25,cnt:1,wu:0,fly:1,smart:1,col:0x4d4a3e},
  indom:{n:'Indominus Rex',cost:9000,ex:38,th:22,sp:7.4,hp:620,dmg:48,sz:2.8,cnt:1,wu:.5,lunge:12,sd:.2,rec:.9,apex:1,smart:1,col:0xe0dccf}
 };
 /* pen footprint by animal size: small 1x1, medium 2x1, large 2x2 tiles */
-const PSZ={compy:'s',dilo:'s',ptero:'s',dimorpho:'s',nano:'s',dryo:'s',micro:'s',lystro:'s',hypsi:'s',proco:'s',procera:'s',gally:'l',raptor:'l',troodon:'l',stego:'l',kentro:'l',trike:'l',sino:'l',nasuto:'l',carno:'l',allo:'l',bary:'l',metria:'l',herrera:'l',mono:'l',hadro:'l',maia:'l',euo:'l',ankylo:'l',styraco:'l',niger:'l',quetzal:'l',scorp:'l',indora:'l',spinoc:'l',brachio:'l',dread:'l',apato:'l',trex:'l',giga:'l',carch:'l',spino:'l',distor:'x',indom:'l'};
+const PSZ={compy:'s',dilo:'s',ptero:'s',dimorpho:'s',nano:'s',dryo:'s',micro:'s',lystro:'s',hypsi:'s',proco:'s',procera:'s',gally:'l',raptor:'l',troodon:'l',stego:'l',kentro:'l',trike:'l',sino:'l',nasuto:'l',carno:'l',allo:'l',bary:'l',metria:'l',herrera:'l',mono:'l',hadro:'l',maia:'l',euo:'l',ankylo:'l',styraco:'l',niger:'l',quetzal:'l',scorp:'l',indora:'l',mutodon:'l',spinoc:'l',brachio:'l',dread:'l',apato:'l',trex:'l',giga:'l',carch:'l',spino:'l',distor:'x',indom:'l'};
 const PDIM={s:[1,1],m:[2,1],l:[2,2],x:[3,3]},PNAME={s:'small',m:'medium',l:'large',x:'huge'};
 const pdim=k=>PDIM[PSZ[k]||'s'];
 const pcx=c=>-HALF+(c.i+.5)*T+((c.w||1)-1)*T/2, pcz=c=>-HALF+(c.j+.5)*T+((c.d||1)-1)*T/2;
@@ -256,10 +258,11 @@ const TOOLS=[
  {id:'pen:giga',l:'Giganotosaurus',s:'EX 23 · giant apex'},{id:'pen:spino',l:'Spinosaurus',s:'EX 24 · sail apex'},
  {id:'pen:spinoc',l:'Spinoceratops',s:'EX 26 · hybrid, horned sail'},{id:'pen:scorp',l:'Scorpios Rex',s:'EX 27 · erratic hybrid'},
  {id:'pen:indora',l:'Indoraptor',s:'EX 30 · hybrid, stalks, opens latches'},{id:'pen:distor',l:'Distortus Rex',s:'EX 34 · hybrid, unstable, enrages'},
+ {id:'pen:mutodon',l:'Mutodon',s:'EX 29 · hybrid, flying raptor-pterosaur'},
  {id:'pen:indom',l:'Indominus Rex',s:'EX 38 · hybrid, smart apex'},
  {id:'road',l:'Road',cost:50,s:'Faster escape'},{id:'gen',l:'Generator',cost:600,s:'Powers 4 electric pens'},
  {id:'track',l:'Tour track',cost:90,s:'Guide rail, lay a loop'},{id:'explorer',l:'Ford Explorer',cost:1800,s:'Runs the track, tour income'},
- {id:'gyro',l:'Gyrosphere',cost:1400,s:'Rolls free on open ground, tour income'},{id:'ride',l:'Ride along',cost:0,s:'Click a tour vehicle, drag to look'},
+ {id:'gyro',l:'Gyrosphere',cost:1400,s:'Runs the track, tour income'},{id:'ride',l:'Ride along',cost:0,s:'Click a tour vehicle, drag to look'},
  {id:'water',l:'Lake',cost:80,s:'Scenery, pens beside it earn more'},{id:'hill',l:'Hill',cost:60,s:'Scenery, blocks sight and movement'},
  {id:'shop',l:'Gift shop',cost:700,s:'Income, crowds add pen noise'},{id:'cafe',l:'Cafe',cost:500,s:'Income, crowds add pen noise'},
  {id:'hotel',l:'Hotel',cost:1800,s:'More visitors, noisy'},{id:'lab',l:'Lab',cost:2500,s:'Embryo worth $12,000, heavy'},
@@ -267,7 +270,7 @@ const TOOLS=[
  {id:'fence',l:'Upgrade fence',cost:0,s:'Applies selected fence'},{id:'erase',l:'Demolish',cost:0,s:'Refund half'}
 ];
 const $=id=>document.getElementById(id);
-const SHORT={compy:'Compy',gally:'Gally',dilo:'Dilo',ptero:'Ptero',quetzal:'Quetzal',dimorpho:'Dimorpho',stego:'Stego',kentro:'Kentro',raptor:'Raptor',troodon:'Troodon',trike:'Trike',sino:'Sino',nasuto:'Nasuto',carno:'Carno',allo:'Allo',bary:'Bary',metria:'Metria',herrera:'Herrera',mono:'Mono',procera:'Procera',brachio:'Brachio',dread:'Dread',niger:'Niger',trex:'T-Rex',giga:'Giga',carch:'Carch',spino:'Spino',mosa:'Mosa',tylo:'Tylo',nano:'Nano',dryo:'Dryo',micro:'Micro',lystro:'Lystro',hypsi:'Hypsi',proco:'Proco',hadro:'Hadro',maia:'Maia',euo:'Euo',ankylo:'Ankylo',styraco:'Styraco',apato:'Apato',scorp:'Scorpios',indora:'Indo-R',spinoc:'Spinoc',distor:'Distortus',indom:'Indominus'};
+const SHORT={compy:'Compy',gally:'Gally',dilo:'Dilo',ptero:'Ptero',quetzal:'Quetzal',dimorpho:'Dimorpho',stego:'Stego',kentro:'Kentro',raptor:'Raptor',troodon:'Troodon',trike:'Trike',sino:'Sino',nasuto:'Nasuto',carno:'Carno',allo:'Allo',bary:'Bary',metria:'Metria',herrera:'Herrera',mono:'Mono',procera:'Procera',brachio:'Brachio',dread:'Dread',niger:'Niger',trex:'T-Rex',giga:'Giga',carch:'Carch',spino:'Spino',mosa:'Mosa',tylo:'Tylo',nano:'Nano',dryo:'Dryo',micro:'Micro',lystro:'Lystro',hypsi:'Hypsi',proco:'Proco',hadro:'Hadro',maia:'Maia',euo:'Euo',ankylo:'Ankylo',styraco:'Styraco',apato:'Apato',scorp:'Scorpios',indora:'Indo-R',spinoc:'Spinoc',distor:'Distortus',indom:'Indominus',mutodon:'Mutodon'};
 const cx=i=>-HALF+(i+.5)*T, cz=j=>-HALF+(j+.5)*T;
 const fmt=n=>'$'+Math.round(n).toLocaleString();
 const reserved=(i,j)=>((i===G/2-1||i===G/2)&&(j<=1||j>=G-1))||inLM(i,j);
@@ -533,7 +536,7 @@ function mkCan(){
 /* ---------- organic rigged dinosaurs: lofted musculature, tapered limbs, skulls & claws ---------- */
 function makePtero(k,s){
  const sp=SP[k]||SP.ptero,z=s||sp.sz,g=new THREE.Group(),rig={legs:[],tail:[],wings:[]},c=sp.col||0x9a6a4a;
- const belly=0xe6d4b4,crestC=k==='quetzal'?0xb8422a:(k==='dimorpho'?0x485842:0xd8503a);
+ const belly=0xe6d4b4,crestC=k==='quetzal'?0xb8422a:(k==='dimorpho'?0x485842:(k==='mutodon'?0x7a5a3a:0xd8503a));
  const body=new THREE.Group();body.position.y=1.1*z;g.add(body);rig.body=body;
  body.add(loft([
   {z:-.58*z,y:0,rx:.06*z,ry:.06*z},
@@ -542,7 +545,12 @@ function makePtero(k,s){
   {z:.52*z,y:.02*z,rx:.14*z,ry:.13*z}
  ],c,10));
  body.add(pod(.16*z,.10*z,.42*z,belly,0,-.08*z,.02*z,8));
- if(k==='dimorpho'){
+ if(k==='mutodon'){
+  body.add(pod(.17*z,.13*z,.36*z,0x2c2a24,0,.1*z,.0,8));
+  for(const sx of[-1,1]){body.add(limb(.075*z,.03*z,.75*z,c,sx*.14*z,-.32*z,.12*z,.5,0,6));body.add(pod(.05*z,.04*z,.12*z,0x1a1a1a,sx*.14*z,-.7*z,.3*z,6));body.add(pod(.02*z,.02*z,.1*z,0x1a1a1a,sx*.17*z,-.66*z,.38*z,5))}
+  for(let q=0;q<4;q++)body.add(pod(.19*z,.012*z,.04*z,0xb8a070,0,.12*z,(-.3+q*.22)*z,6));
+ }
+ if(k==='dimorpho'||k==='mutodon'){
   const t=new THREE.Group();t.position.set(0,0,-.54*z);body.add(t);
   t.add(limb(.04*z,.012*z,1.3*z,c,0,0,-.65*z,Math.PI/2,0,6));
   const vane=new THREE.Mesh(new THREE.CircleGeometry(.16*z,6),mat(crestC,0,1));
@@ -557,7 +565,7 @@ function makePtero(k,s){
   {z:nl,y:.05*z,rx:.08*z,ry:.08*z}
  ],c,8));
  const head=new THREE.Group();head.position.set(0,.05*z,nl);neck.add(head);rig.head=head;
- const bk=(k==='quetzal'?1.25:(k==='dimorpho'?.6:.95))*z,bh2=(k==='dimorpho'?.22:.15)*z;
+ const bk=(k==='quetzal'?1.25:(k==='dimorpho'?.6:(k==='mutodon'?.55:.95)))*z,bh2=(k==='dimorpho'?.22:(k==='mutodon'?.2:.15))*z;
  head.add(pod(.11*z,.11*z,.18*z,c,0,.02*z,.1*z,8));
  head.add(loft([
   {z:.15*z,y:0,rx:.1*z,ry:bh2*.7},
@@ -572,23 +580,24 @@ function makePtero(k,s){
   cr.rotation.x=-Math.PI/2-.25;cr.scale.set(.3,1,1);cr.position.set(0,.14*z,.42*z);head.add(cr);
  }
  for(const sx of[-1,1])head.add(pod(.03*z,.03*z,.03*z,0xffe14a,sx*.1*z,.05*z,.16*z,6));
+ if(k==='mutodon')for(let q=0;q<5;q++)for(const sx of[-1,1])head.add(pod(.012*z,.03*z,.012*z,0xf4f0e0,sx*.05*z,-.04*z,(.25+q*.09)*z,4));
  const jaw=new THREE.Group();jaw.position.set(0,-.04*z,.12*z);head.add(jaw);rig.jaw=jaw;
  jaw.add(loft([
   {z:0,y:0,rx:.08*z,ry:.04*z},
   {z:bk*.6,y:0,rx:.045*z,ry:.03*z},
   {z:bk*.96,y:0,rx:.012*z,ry:.015*z}
  ],belly,6));
- const w1L=(k==='quetzal'?2.0:1.5)*z,w2L=(k==='quetzal'?1.9:1.5)*z;
+ const w1L=(k==='quetzal'?2.0:(k==='mutodon'?1.35:1.5))*z,w2L=(k==='quetzal'?1.9:(k==='mutodon'?1.4:1.5))*z;
  for(const sx of[-1,1]){
   const w=new THREE.Group();w.position.set(sx*.18*z,.08*z,.12*z);body.add(w);
   w.add(limb(.05*z,.035*z,w1L,c,sx*w1L*.5,0,.18*z,0,Math.PI/2,6));
-  const m1=new THREE.Mesh(new THREE.PlaneGeometry(w1L,.65*z),new THREE.MeshLambertMaterial({color:0xb98558,side:THREE.DoubleSide}));
+  const m1=new THREE.Mesh(new THREE.PlaneGeometry(w1L,.65*z),new THREE.MeshLambertMaterial({color:k==='mutodon'?0xc4602a:0xb98558,side:THREE.DoubleSide}));
   m1.rotation.x=-Math.PI/2;m1.position.set(sx*w1L*.5,-.01*z,-.14*z);w.add(m1);
   const w2=new THREE.Group();w2.position.set(sx*w1L,0,.18*z);w.add(w2);
   w2.add(limb(.035*z,.012*z,w2L,c,sx*w2L*.5,0,-.06*z,0,Math.PI/2,6));
   const m2=new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([
    0,0,0, sx*w2L,0,-.12*z, 0,0,-.62*z
-  ],3)),new THREE.MeshLambertMaterial({color:0xa8764b,side:THREE.DoubleSide}));
+  ],3)),new THREE.MeshLambertMaterial({color:k==='mutodon'?0xa84a1e:0xa8764b,side:THREE.DoubleSide}));
   m2.geometry.computeVertexNormals();w2.add(m2);
   rig.wings.push({w,w2,sx});
  }
@@ -689,7 +698,7 @@ function makeDino(k,s){
  if(p.sail){
   const sh=bh*1.35;
   const sm=new THREE.Mesh(new THREE.CylinderGeometry(bl*.32,bl*.42,.07*z,12,1,false,0,Math.PI),new THREE.MeshLambertMaterial({color:0x8a2f2f,flatShading:false,side:THREE.DoubleSide}));
-  sm.rotation.z=Math.PI/2;sm.rotation.y=Math.PI/2;sm.scale.set(1,1,sh/(bl*.38));
+  sm.rotation.z=Math.PI/2;sm.scale.set(sh/(bl*.38),1,1);
   sm.position.set(0,cy+ry*.72,-bl*.04);body.add(sm);
   for(let q=0;q<7;q++){const u=(q+.5)/7,ang=u*Math.PI,sl=sh*Math.sin(ang);body.add(limb(.022*z,.032*z,sl,p.stripe,0,cy+ry*.72+sl*.48,-bl*.04-Math.cos(ang)*bl*.34,0,0,5))}
  }
@@ -952,10 +961,11 @@ function place(i,j){
   S.money-=costOf(t);addExplorer(i,j);tip('Explorer on the track. It needs 2 or more connected tiles to run, and about 1 per 4 tiles of track.');hud();return;
  }
  if(t==='gyro'){
-  if(c&&c.type!=='road'&&c.type!=='track'){tip('Gyrospheres need open ground, a road or a track tile.');return}
-  if(S.gyros.length>=8){tip('The park only has 8 Gyrospheres.');return}
+  if(!c||c.type!=='track'){tip('Place the Gyrosphere on a Tour track tile. It shares the Explorer rail.');return}
+  if(explorerAt(i,j)){tip('A tour vehicle is already here.');return}
+  if(S.exps.length>=8){tip('The depot only has 8 tour vehicles.');return}
   if(S.money<costOf(t)){tip('Not enough funds.');return}
-  S.money-=costOf(t);addGyro(i,j);tip('Gyrosphere out. It roams within about 3 tiles of here and pays for each pen it can see.');hud();return;
+  S.money-=costOf(t);addGyroTrack(i,j);tip('Gyrosphere on the track. It needs 2 or more connected tiles to run, and about 1 vehicle per 4 tiles of track.');hud();return;
  }
  if(t==='mosa'||t==='tylo'){
   const msp=SP[t];
@@ -968,7 +978,7 @@ function place(i,j){
  if(t==='erase'){
   {const g=gyroNear(i,j);if(g){if(S.ride&&S.ride.v===g)exitRide();world.remove(g.mesh);S.gyros.splice(S.gyros.indexOf(g),1);S.money+=700;hud();return}}
   if(!c)return;
-  if(c.type==='track'){const e=explorerAt(i,j);if(e){if(S.ride&&S.ride.v===e)exitRide();world.remove(e.mesh);S.exps.splice(S.exps.indexOf(e),1);S.money+=900;hud();return}}S.money+=Math.round(costOfCell(c)/2);world.remove(c.mesh);S.grid.delete(c.i+','+c.j);if(c.type==='pen')for(let a=0;a<(c.w||1);a++)for(let b=0;b<(c.d||1);b++)S.grid.delete((c.i+a)+','+(c.j+b));
+  if(c.type==='track'){const e=explorerAt(i,j);if(e){if(S.ride&&S.ride.v===e)exitRide();world.remove(e.mesh);S.exps.splice(S.exps.indexOf(e),1);S.money+=e.gyro?700:900;hud();return}}S.money+=Math.round(costOfCell(c)/2);world.remove(c.mesh);S.grid.delete(c.i+','+c.j);if(c.type==='pen')for(let a=0;a<(c.w||1);a++)for(let b=0;b<(c.d||1);b++)S.grid.delete((c.i+a)+','+(c.j+b));
  }else if(t==='fence'){
   if(!c||c.type!=='pen'||c.fence===S.fence)return;
   if(S.money<costOf(t)){tip('Not enough funds.');return}
@@ -1067,7 +1077,7 @@ function fresh(){
 }
 function showOv(title,text,detail,btn,fn){
  $('ov').hidden=false;$('ov').querySelector('h1').textContent=title;
- $('ovt').textContent=text;$('ovd').textContent=detail;$('ovb').textContent=btn;$('ovb').onclick=()=>{AU.init();fn()};
+ $('hs').hidden=true;$('ovt').textContent=text;$('ovd').textContent=detail;$('ovb').textContent=btn;$('ovb').onclick=()=>{AU.init();fn()};
  if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
 }
 
@@ -1093,6 +1103,7 @@ function rebuildSolids(){
  for(const e of S.exps){if(S.drive&&S.drive.e===e)continue;const q=e.mesh.position,al=Math.abs(Math.sin(e.mesh.rotation.y))>.7;s.push({x:q.x,z:q.z,hx:al?1.9:1,hz:al?1:1.9})}
 
  for(const g of S.gyros)s.push({x:g.x,z:g.z,hx:1.5,hz:1.5});
+ if(S.eggSol)for(const q of S.eggSol)s.push(q);
  S.solids=s;
 }
 function collide(o,r){
@@ -1104,7 +1115,7 @@ function collide(o,r){
  const lim=HALF-1,gap=S.gateOpen&&Math.abs(o.x)<2.4;
  o.x=Math.max(-lim,Math.min(lim,o.x));o.z=Math.max(-lim,Math.min(gap?HALF+8:lim,o.z));
 }
-const TURN={compy:7,dilo:4,raptor:5,troodon:5.5,trex:1.7,giga:1.6,carch:1.7,gally:6,stego:2.2,kentro:2.5,trike:2.4,sino:2.4,nasuto:2.4,brachio:1.2,dread:1.1,niger:1.8,carno:4.5,allo:3.5,bary:3.6,metria:3.8,herrera:4.8,mono:4.6,procera:5.0,spino:1.9,ptero:3,quetzal:2.2,dimorpho:4.2,nano:7,dryo:6.5,micro:7,lystro:3.5,hypsi:7,proco:7,hadro:5,maia:5,euo:2,ankylo:1.9,styraco:2.4,apato:1.2,scorp:5.5,indora:5.5,spinoc:2.2,distor:2,indom:2.1};
+const TURN={compy:7,dilo:4,raptor:5,troodon:5.5,trex:1.7,giga:1.6,carch:1.7,gally:6,stego:2.2,kentro:2.5,trike:2.4,sino:2.4,nasuto:2.4,brachio:1.2,dread:1.1,niger:1.8,carno:4.5,allo:3.5,bary:3.6,metria:3.8,herrera:4.8,mono:4.6,procera:5.0,spino:1.9,ptero:3,quetzal:2.2,dimorpho:4.2,nano:7,dryo:6.5,micro:7,lystro:3.5,hypsi:7,proco:7,hadro:5,maia:5,euo:2,ankylo:1.9,styraco:2.4,apato:1.2,scorp:5.5,indora:5.5,spinoc:2.2,distor:2,indom:2.1,mutodon:4.4};
 function breach(c,hunt){
  if(c.open)return;
  c.open=true;c.mesh.remove(c.fenceG);c.mesh.remove(c.dinoG);
@@ -1126,7 +1137,7 @@ function startEscape(){
  {let sp=null;for(let t=0;t<300&&!sp;t++){const i=1+Math.floor(sr()*(G-2)),j=3+Math.floor(sr()*(G-6));if(!S.grid.has(i+','+j)&&!reserved(i,j)&&Math.hypot(i-G/2,j-2)>14)sp=[i,j]}sp=sp||[8,8];
   S.can={state:'ground',x:cx(sp[0]),z:cz(sp[1]),cd:0,mesh:mkCan()};S.can.mesh.position.set(S.can.x,0,S.can.z);world.add(S.can.mesh)}
  P.x=0;P.z=-HALF+10;S.yaw=Math.PI;S.pitch=0;cam.rotation.order='YXZ';
- lighting(true);S.fireCd=0;initGear();spawnJello();bpInit();strandCar();guestInit();spawnMosas();
+ lighting(true);S.fireCd=0;initGear();spawnJello();bpInit();strandCar();guestInit();spawnMosas();eggInit();
  S.beacon=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,70,12,1,true),new THREE.MeshBasicMaterial({color:0x39d0ff,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false,fog:false}));
  S.beacon.position.set(LM.tree.x,35,LM.tree.z);world.add(S.beacon);
  S.rain=.7;
@@ -1178,6 +1189,10 @@ function mkExplorer(){
  g.scale.setScalar(1.05);
  return g;
 }
+function addGyroTrack(i,j){
+ const m=mkGyro();m.haz=[];m.position.set(cx(i),0,cz(j));world.add(m);
+ const e={i,j,dx:0,dz:0,p:0,mv:null,mesh:m,view:false,h:0,gyro:true};S.exps.push(e);return e;
+}
 function addExplorer(i,j){
  const m=mkExplorer();m.position.set(cx(i),0,cz(j));world.add(m);
  const e={i,j,dx:0,dz:0,p:0,mv:null,mesh:m,view:false,h:0};S.exps.push(e);return e;
@@ -1203,6 +1218,7 @@ function tourUpdate(dt){
   }
   if(e.mv){let df=Math.atan2(e.mv[0],e.mv[1])-e.h;while(df>Math.PI)df-=6.2832;while(df<-Math.PI)df+=6.2832;e.h+=df*Math.min(1,dt*7)}
   e.mesh.position.set(x,Math.sin(S.t*9+e.i)*.015,z);e.mesh.rotation.y=e.h;
+  if(e.gyro&&e.mv){const r=dt*S.speed*(e.view?1.6:5)/1.15,gm=e.mesh;gm.shell.rotation.x+=r;gm.ring.rotation.x+=r;gm.ring2.rotation.z-=r}
  }
 }
 function tourHazards(){
@@ -1314,10 +1330,12 @@ function end(win){
  const o=S.o,bonus=(win&&S.canDelivered?(o.lab?12000:5000):0)+(win&&S.powerOn?1500:0)+(win?(S.rescued||0)*600:0),pay=Math.round(S.money+(win?3000+S.kills*100+bonus:0));
  if(S.can&&S.can.mesh)world.remove(S.can.mesh);
  const found=saveEnd(id),total=Object.keys(ENDS).length;
+ const sc=calcScore(win),rank=hsAdd({s:sc.total,d:new Date().toISOString().slice(0,10),e:id,w:win?1:0});
  const st='Excitement '+o.ex+', threat '+o.th+', '+S.kills+' kills.'+(win?' Bankroll '+fmt(pay)+'. '+(S.canDelivered?'Embryos recovered (+'+fmt(o.lab?12000:5000)+'). ':'Embryos left behind. ')+(S.powerOn?'Power restored (+$1,500).':'Power never restored.'):'');
- const det=bfTxt()+'Endings found '+found.length+' of '+total+': '+found.map(k=>ENDS[k][0]).join(', ')+'. '+(win?'Bigger rosters and weaker fences make the night worse. Hold back, go loud, or carry the canister to change the ending.':'Electric fences need generators, guards cut failures, bunkers heal. The storm arrives between day 24 and day 32. Watch for rattling fences.');
+ const det='SCORE '+sc.total.toLocaleString()+' ('+sc.parts.map(x=>x[0]+' '+x[1].toLocaleString()).join(', ')+'). '+(rank>=0?'Rank '+(rank+1)+' on your board. ':'')+bfTxt()+(S.egg?'Easter eggs found '+S.eggs+' of '+S.egg.length+'. ':'')+'Endings found '+found.length+' of '+total+': '+found.map(k=>ENDS[k][0]).join(', ')+'. '+(win?'Bigger rosters and weaker fences make the night worse. Hold back, go loud, or carry the canister to change the ending.':'Electric fences need generators, guards cut failures, bunkers heal. The storm arrives between day 24 and day 32. Watch for rattling fences.');
  if(S.beacon){world.remove(S.beacon);S.beacon=null}
  showOv('Ending: '+ENDS[id][0],ENDS[id][1]+' '+st,det,'Build a new park',()=>{$('ov').hidden=true;fresh()});
+ hsRender(rank);
 }
 
 /* ---------- dinosaur AI: awareness, pack tactics, telegraphed attacks ---------- */
@@ -1824,6 +1842,7 @@ const AU=(()=>{
   bleat(){if(!ctx)return;tone('sawtooth',430,300,.35,.22);later(()=>tone('sawtooth',390,250,.3,.2),280)},
   thump(v){if(!ctx)return;tone('sine',48,26,.45,Math.min(.9,.2+v*.7));noise(.3,'lowpass',200,60,.2+v*.4)},
   click(){if(!ctx)return;noise(.03,'highpass',3000,5000,.2)},
+  farShot(){if(!ctx)return;noise(.35,'lowpass',500,100,.28);tone('sine',70,30,.25,.2)},
   reload(id){if(!ctx)return;noise(.04,'highpass',2500,4000,.25);later(()=>noise(.05,'bandpass',1200,800,.3),180);later(()=>noise(.04,'highpass',3000,5000,.25),id==='law'?1800:600)},
   pump(){if(!ctx)return;noise(.06,'bandpass',800,400,.5);later(()=>noise(.03,'highpass',3000,5000,.2),90)},
   flare(){if(!ctx)return;noise(1.2,'highpass',3500,7000,.3)},
@@ -1848,7 +1867,7 @@ const AU=(()=>{
  };
  return API;
 })();
-const SND={compy:'chirp',gally:'chirp',dilo:'hiss',ptero:'screech',quetzal:'screech',dimorpho:'chirp',stego:'growl',kentro:'growl',raptor:'screech',troodon:'screech',trike:'growl',sino:'growl',nasuto:'growl',carno:'growl',allo:'roar',bary:'growl',metria:'growl',herrera:'screech',mono:'screech',procera:'chirp',brachio:'bellow',dread:'bellow',niger:'bellow',trex:'roar',giga:'roar',carch:'roar',spino:'roar',nano:'chirp',dryo:'chirp',micro:'chirp',lystro:'growl',hypsi:'chirp',proco:'chirp',hadro:'bellow',maia:'bellow',euo:'growl',ankylo:'growl',styraco:'growl',apato:'bellow',scorp:'screech',indora:'screech',spinoc:'growl',distor:'roar',indom:'roar'};
+const SND={compy:'chirp',gally:'chirp',dilo:'hiss',ptero:'screech',quetzal:'screech',dimorpho:'chirp',stego:'growl',kentro:'growl',raptor:'screech',troodon:'screech',trike:'growl',sino:'growl',nasuto:'growl',carno:'growl',allo:'roar',bary:'growl',metria:'growl',herrera:'screech',mono:'screech',procera:'chirp',brachio:'bellow',dread:'bellow',niger:'bellow',trex:'roar',giga:'roar',carch:'roar',spino:'roar',nano:'chirp',dryo:'chirp',micro:'chirp',lystro:'growl',hypsi:'chirp',proco:'chirp',hadro:'bellow',maia:'bellow',euo:'growl',ankylo:'growl',styraco:'growl',apato:'bellow',scorp:'screech',indora:'screech',spinoc:'growl',distor:'roar',indom:'roar',mutodon:'screech'};
 function AUdino(d,kind){
  const k=kind||SND[d.k],dx=d.x-P.x,dz=d.z-P.z,dist=Math.hypot(dx,dz)||1;
  const vol=Math.pow(Math.max(0,1-dist/100),1.3);if(vol<.03)return;
@@ -2152,7 +2171,7 @@ function gyroUpdate(dt){
 /* ---------- Ride along: first-person camera inside a moving Explorer or Gyrosphere ---------- */
 function vehicleNear(i,j){
  const x=cx(i),z=cz(j);let best=null,bd=T*1.3;
- for(const e of S.exps){const d=Math.hypot(e.mesh.position.x-x,e.mesh.position.z-z);if(d<bd){bd=d;best={kind:'exp',v:e}}}
+ for(const e of S.exps){const d=Math.hypot(e.mesh.position.x-x,e.mesh.position.z-z);if(d<bd){bd=d;best={kind:e.gyro?'gyro':'exp',v:e}}}
  for(const g of S.gyros){const d=Math.hypot(g.x-x,g.z-z);if(d<bd){bd=d;best={kind:'gyro',v:g}}}
  return best;
 }
@@ -2437,7 +2456,7 @@ function pickExtra(win){
 function extrasTick(dt){
  pkUpdate(dt);
  $('bE').hidden=!(!S.powerOn&&S.bp&&Math.hypot(P.x-LM.power.x,P.z-LM.power.z)<LM.power.r&&S.bp.cd<=0)&&!exNear();
- sabTick(dt);stompTick(dt);guestTick(dt);
+ eggTick(dt);sabTick(dt);stompTick(dt);guestTick(dt);
 }
 
 /* ---------- rain-streaked glass while inside an Explorer ---------- */
@@ -2520,6 +2539,157 @@ function guestTick(dt){
  }
 }
 
+/* ---------- movie-night Easter eggs: the island is mid-incident, same night as the film ---------- */
+function tagMesh(txt,w,h,bg,fg,fs){
+ const cv=document.createElement('canvas');cv.width=256;cv.height=Math.round(256*h/w);const x=cv.getContext('2d');
+ x.fillStyle=bg;x.fillRect(0,0,cv.width,cv.height);x.fillStyle=fg;x.font='bold '+(fs||70)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,cv.width/2,cv.height/2);
+ const t=new THREE.CanvasTexture(cv);return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));
+}
+function makeJeep(col,num){
+ const g=new THREE.Group();
+ g.add(box(2,.7,3.6,col,0,.85,0));g.add(box(1.9,.5,1.1,col,0,1.4,1.1));
+ g.add(box(.12,.9,.12,0x222222,.9,1.7,-.2));g.add(box(.12,.9,.12,0x222222,-.9,1.7,-.2));g.add(box(1.9,.1,1.6,0x222222,0,2.15,-.8));
+ for(const[x,z]of[[-1,1.2],[1,1.2],[-1,-1.2],[1,-1.2]])g.add(box(.35,.8,.8,0x1a1a1a,x,.4,z));
+ const t=tagMesh(num,.7,.4,'#f2f2f2','#222',90);t.position.set(1.02,1.0,.2);t.rotation.y=Math.PI/2;g.add(t);
+ return g;
+}
+function makeExpl(num){
+ const g=new THREE.Group();
+ g.add(box(2.2,1.2,4.2,0x2f6b3a,0,1.1,0));g.add(box(2.1,.35,2.4,0xe8c22a,0,1.85,-.4));
+ g.add(box(2.15,.55,1.2,0x1b2a2a,0,1.45,1.3));
+ for(const[x,z]of[[-1.1,1.3],[1.1,1.3],[-1.1,-1.3],[1.1,-1.3]])g.add(box(.35,.9,.9,0x1a1a1a,x,.45,z));
+ const t=tagMesh(num,.8,.45,'#e8c22a','#1d3a22',90);t.position.set(1.12,1.1,0);t.rotation.y=Math.PI/2;g.add(t);
+ return g;
+}
+function tileFree(x,z){
+ if(Math.abs(x)>HALF-5||Math.abs(z)>HALF-5)return false;
+ const i=Math.floor((x+HALF)/T),j=Math.floor((z+HALF)/T);
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(S.grid.has((i+a)+','+(j+b))||reserved(i+a,j+b))return false}
+ return true;
+}
+function spotNear(x0,z0,r0,r1){
+ for(let n=0;n<200;n++){const a=sr()*6.2832,r=r0+sr()*(r1-r0),x=x0+Math.cos(a)*r,z=z0+Math.sin(a)*r;if(tileFree(x,z))return{x,z}}
+ return spotAny();
+}
+function spotAny(){for(let n=0;n<400;n++){const x=(sr()-.5)*(HALF*2-12),z=(sr()-.5)*(HALF*2-12);if(tileFree(x,z))return{x,z}}return{x:HALF-8,z:0}}
+function eggInit(){
+ S.eggs=0;S.egg=[];S.eggSol=[];S.eggVeh=[];S.radioT=10;S.farT=12;S.farS=20;S.radioN=0;
+ const pens=S.o.pens,byTh=pens.slice().sort((a,b)=>SP[b.sp].th-SP[a.sp].th);
+ const rexPen=pens.find(c=>c.sp==='trex')||byTh[0],trikePen=pens.find(c=>c.sp==='trike'),rapPen=pens.find(c=>c.sp==='raptor');
+ const put=(g,x,z,ry,sol)=>{g.position.set(x,g.position.y||0,z);g.rotation.y=ry||0;world.add(g);if(sol)S.eggSol.push({x,z,hx:sol[0],hz:sol[1]});return g};
+ const egg=(id,x,z,r,txt)=>S.egg.push({id,x,z,r:r||8,txt,found:false});
+ const mud=(x,z,w,d)=>{const m=box(w,.05,d,0x4a3a22,0,.03,0);m.position.set(x,.03,z);m.castShadow=false;world.add(m)};
+ // 1+2: Nedry's Jeep #12 and the Barbasol can, east dock road
+ {const x=HALF-10,z=(sr()-.5)*HALF*1.2;
+  mud(x,z,7,8);const j=makeJeep(0x6b6f4a,'12');j.rotation.z=.07;
+  for(const s of[-.6,.6]){const hl=box(.3,.25,.1,0xfff2b0,s,.95,1.82,0xfff2b0);j.add(hl)}
+  put(j,x,z,1.2,[2.1,1.9]);
+  const tr=box(.9,5,.9,0x4a3320,x-5,2.5,0);tr.position.set(x-5,2.5,z+3);world.add(tr);world.add(box(2.6,2.2,2.6,0x2f5a2a,x-5,5.6,z+3));S.eggSol.push({x:x-5,z:z+3,hx:.9,hz:.9});
+  const cable=box(.06,.06,5.5,0x888888,0,0,0);cable.position.set(x-2.5,.8,z+2.2);cable.rotation.y=-.7;world.add(cable);
+  egg('jeep12',x,z,9,'JEEP #12. Nedry\'s Wrangler is bogged in the mud, headlights still burning, the winch cable snapped against a tree. He never reached the boat.');
+  const bx=x+3.2,bz=z-2.4,can=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.55,10),new THREE.MeshLambertMaterial({color:0xf4f4f4,emissive:0x222222}));can.position.set(bx,.15,bz);can.rotation.z=1.1;world.add(can);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.12,10),new THREE.MeshLambertMaterial({color:0x2a5ad0}));cap.position.set(bx,.15,bz);cap.rotation.z=1.1;cap.translateY(.3);world.add(cap);
+  mud(bx+.3,bz+.2,1.1,.8);
+  egg('barbasol',bx,bz,6,'BARBASOL CAN. Dented, leaking, half buried in the mud. Not the canister you came for, and nobody is coming to collect it.');
+  // 9: the East Dock sign, turned the wrong way
+  const sx=x-1,sz=z+(z>0?-14:14),sg=new THREE.Group();sg.add(box(.2,2.6,.2,0x5a4026,0,1.3,0));
+  const bd=tagMesh('EAST DOCK',2.4,.7,'#7a5a30','#f4e8c8',44);bd.position.set(0,2.3,.12);sg.add(bd);const bd2=bd.clone();bd2.position.set(0,2.3,-.12);bd2.rotation.y=Math.PI;sg.add(bd2);
+  sg.rotation.z=.18;put(sg,sx,sz,2.4);egg('sign',sx,sz,7,'EAST DOCK SIGN. Knocked sideways and bent to point into the jungle. Follow it and the dock moves further away.')}
+ // 3-5: T. rex paddock: Explorer #04 in the fig tree, #05 overturned, Jeep #18 and the raincoat
+ {const p=rexPen||byTh[0],px=p?cx(p.i):-15,pz=p?cz(p.j):20;
+  const a=spotNear(px,pz,T*2.2,T*3.6),g=new THREE.Group();
+  g.add(box(1.6,9,1.6,0x4a3626,0,4.5,0));
+  for(const[x,y,z,w]of[[0,10,0,6],[2,9,1,4],[-2,9.5,-1,4.5],[1,11.5,-1,3.5]])g.add(box(w,2.2,w,0x2c5a2a,x,y,z));
+  const ex=makeExpl('04');ex.position.set(.9,7.2,0);ex.rotation.set(.5,.8,.35);ex.children.forEach(c=>{if(c.material&&c.material.color&&c.material.color.getHex()===0x2f6b3a)c.material.color.setHex(0x3a5a32)});g.add(ex);
+  put(g,a.x,a.z,0,[1,1]);egg('tree04',a.x,a.z,9,'EXPLORER #04. Crushed green and yellow, wedged high in a giant fig tree beside the T. rex paddock. Something threw it there. The fence beside it is shredded and dead.');
+  const b=spotNear(px,pz,T*2.2,T*3.6),ex5=makeExpl('05');ex5.rotation.z=Math.PI;ex5.position.y=1.7;
+  for(let q=0;q<14;q++){const s=box(.2,.03,.2,0xbfe6ea,0,.04,0);s.position.set((sr()-.5)*7,.04,(sr()-.5)*7);ex5.add(s)}
+  put(ex5,b.x,b.z,sr()*6,[2.1,2.1]);for(let q=0;q<14;q++){const s=box(.18,.02,.18,0xbfe6ea,(sr()-.5)*6,.03,(sr()-.5)*6);s.position.set(b.x+(sr()-.5)*6,.03,b.z+(sr()-.5)*6);world.add(s)}
+  egg('exp05',b.x,b.z,8,'EXPLORER #05. Flipped on its side outside the T. rex moat, glass everywhere, tires shredded. The tour never got going.');
+  const c=spotNear(px,pz,T*2.2,T*3.8),j18=makeJeep(0x7a7f55,'18');put(j18,c.x,c.z,sr()*6,[2.1,1.9]);
+  const coat=box(1.1,.04,.8,0x2f4a8a,0,.04,0);coat.position.set(c.x+2.8,.04,c.z+1);coat.rotation.y=.6;world.add(coat);
+  const stain=box(.6,.045,.5,0x6a1010,0,.05,0);stain.position.set(c.x+2.7,.05,c.z+1.1);stain.rotation.y=.2;world.add(stain);
+  egg('jeep18',c.x,c.z,8,'JEEP #18. The gas Jeep Malcolm, Sattler and Muldoon drove out here, parked by the torn fence. A raincoat lies on the ground beside it, torn and stained.');
+  S.eggVeh.push({x:c.x,z:c.z})}
+ // 6: unfinished visitor center
+ {const v=LM.visitor,g=new THREE.Group();
+  for(const[x,z]of[[-7,-5],[7,-5],[-7,5],[7,5]]){g.add(box(.25,6,.25,0x8a8a8a,x,3,z));g.add(box(.25,.2,10.2,0x8a8a8a,x,5.2,0))}
+  g.add(box(14.2,.2,.25,0x8a8a8a,0,3.4,5));g.add(box(14.2,.2,.25,0x8a8a8a,0,3.4,-5));
+  for(let k=0;k<9;k++){g.add(box(.5,.18,.2,0xe8dcc0,-3.5+k*.88,1.2,0));}
+  g.add(box(.6,.5,5,0xe8dcc0,0,1.4,0));g.add(box(.7,.5,.9,0xe8dcc0,0,1.6,3));
+  g.position.set(v.x,0,v.z+9);world.add(g);
+  const t=box(3,.9,1.2,0x8a6a40,0,.45,0);t.position.set(v.x+10,.45,v.z+9);world.add(t);
+  for(const[x,c]of[[-.8,0xf2a0c0],[0,0xf4efe0],[.8,0xb06a3a]]){const tub=box(.5,.4,.5,c,0,.9,0);tub.position.set(v.x+10+x,1.1,v.z+9);world.add(tub);const mlt=box(.62,.04,.62,c,0,.02,0);mlt.position.set(v.x+10+x,.03,v.z+9.7);world.add(mlt)}
+  egg('visitor',v.x,v.z+9,14,'UNFINISHED VISITOR CENTER. Scaffolding still wraps the fossil skeletons. In the gift shop restaurant, ice cream is melting on an abandoned table.')}
+ // 7: triceratops paddock: lilac berries, droppings, vet Jeep #10
+ {const t=trikePen,a=t?spotNear(cx(t.i),cz(t.j),T*1.8,T*3.2):spotAny(),g=new THREE.Group();
+  g.add(box(2.6,.9,2.2,0x4a3a22,0,.45,0));g.add(box(1.8,.7,1.6,0x4a3a22,.3,1.1,.2));g.add(box(1.0,.5,1.0,0x4a3a22,.3,1.55,.2));
+  put(g,a.x,a.z,0);
+  for(let q=0;q<10;q++){const be=box(.14,.14,.14,0x6a3a8a,0,.1,0);be.position.set(a.x+4+(sr()-.5)*2.4,.1,a.z+(sr()-.5)*2.4);world.add(be)}
+  const vj=makeJeep(0xd7d7d0,'10');put(vj,a.x-5,a.z+3,sr()*6,[2.1,1.9]);S.eggVeh.push({x:a.x-5,z:a.z+3});
+  egg('trike',a.x,a.z,10,'TRICERATOPS FIELD. A huge mound of droppings, a pile of West Indian lilac berries, and the park vet Jeep #10 left behind when Harding and Sattler hurried back before the storm.')}
+ // 8: maintenance shed with raptor tracks
+ {const a=spotAny(),g=new THREE.Group();
+  g.add(box(5,3.2,4,0x6a6c6a,0,1.6,0));g.add(box(.2,2.4,.2,0x222222,-2.5,1.2,2.05));
+  const door=box(2.2,2.5,.15,0x4a4e52,0,1.25,0);door.position.set(2.2,1.25,2.6);door.rotation.y=.9;g.add(door);
+  g.add(box(.9,1.2,.3,0x7a7a40,-1.2,1.4,2.15));
+  put(g,a.x,a.z,0,[2.6,2.1]);
+  for(let q=0;q<8;q++){const f=box(1.8,.9,1.8,0x234a22,0,.45,0);f.position.set(a.x+(sr()-.5)*14,.45,a.z+(sr()-.5)*14);f.rotation.y=sr()*3;f.scale.y=.4+sr()*.6;world.add(f)}
+  const tx=rapPen?cx(rapPen.i):0,tz=rapPen?cz(rapPen.j):0,dx=tx-a.x,dz=tz-a.z,l=Math.hypot(dx,dz)||1;
+  for(let q=1;q<=9;q++){const px=a.x+dx/l*(4+q*2.4)+(q%2?.5:-.5)*(-dz/l),pz=a.z+dz/l*(4+q*2.4)+(q%2?.5:-.5)*(dx/l);if(!tileFree(px,pz)&&q>3)continue;const pr=box(.45,.03,.6,0x2a2218,0,.03,0);pr.position.set(px,.03,pz);pr.rotation.y=Math.atan2(dx,dz);world.add(pr)}
+  egg('shed',a.x,a.z,9,'MAINTENANCE SHED. The steel door is ajar beside the breaker box. Torn foliage and raptor tracks lead away toward the raptor pen. Nobody is home.')}
+ for(const e of S.egg)e.n=0;
+ S.eggVeh.push({x:S.egg[0].x,z:S.egg[0].z});
+ rebuildSolids();
+}
+function radioMsg(t){toast(t);const m=$('msg');clearTimeout(m._t);m._t=setTimeout(()=>{m.style.opacity=0},5200);AU.click();setTimeout(()=>AU.click(),90);setTimeout(()=>AU.click(),170)}
+const RADIO=['RADIO, MULDOON: "All units, I need backup at the tyrannosaur paddock. Repeat, backup at the paddock."','RADIO, ARNOLD: "The system is locked up again. Nobody can get into anything. Somebody call Nedry."','AUTOMATED: "Attention. All tour vehicles have stopped. Please remain in your vehicle."','RADIO, STATIC: "...can anyone hear me... road is washed out... "'];
+function eggTick(dt){
+ if(!S.egg)return;
+ for(const e of S.egg){
+  if(e.found)continue;
+  if(Math.hypot(P.x-e.x,P.z-e.z)<e.r){e.found=true;S.eggs++;toast('EASTER EGG '+S.eggs+'/'+S.egg.length+'. '+e.txt);const m=$('msg');clearTimeout(m._t);m._t=setTimeout(()=>{m.style.opacity=0},6200);AU.click()}
+ }
+ S.radioT-=dt;
+ if(S.radioT<=0){
+  for(const v of S.eggVeh)if(Math.hypot(P.x-v.x,P.z-v.z)<6){S.radioT=26;radioMsg(RADIO[S.radioN++%RADIO.length]);break}
+  if(S.radioT<=0)S.radioT=.5;
+ }
+ S.farT-=dt;if(S.farT<=0){S.farT=14+sr()*16;AU.roar(1.6,sr()*2-1,.28)}
+ S.farS-=dt;if(S.farS<=0){S.farS=18+sr()*26;AU.farShot();setTimeout(()=>AU.farShot(),260+sr()*200)}
+}
+
+/* ---------- high scores: best 8 runs, kept in this browser's localStorage ---------- */
+const HS_KEY='mele_scores';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hsLoad(){let a=[];try{a=JSON.parse(localStorage.getItem(HS_KEY)||'[]')}catch(e){}return Array.isArray(a)?a.filter(r=>r&&typeof r.s==='number'&&isFinite(r.s)&&typeof r.e==='string').slice(0,50):[]}
+function hsSave(a){try{localStorage.setItem(HS_KEY,JSON.stringify(a))}catch(e){}}
+function calcScore(win){
+ const o=S.o||{ex:0},surv=(win?1:0)+(S.rescued||0);
+ const p=[['Finish',win?5000:0],['Survivors',surv*800],['Money',Math.max(0,Math.round(S.money/20))],['Excitement',Math.round((o.ex||0)*25)],['Canister',win&&S.canDelivered?4000:0],['Power',S.powerOn?1500:0],['Jello',S.jello?1000:0],['Easter eggs',(S.eggs||0)*150]];
+ return{total:p.reduce((a,b)=>a+b[1],0),parts:p.filter(x=>x[1]>0)};
+}
+function hsAdd(r){const a=hsLoad();a.push(r);a.sort((x,y)=>y.s-x.s);const top=a.slice(0,8);hsSave(top);return top.indexOf(r)}
+function hsMerge(list){
+ const a=hsLoad(),seen=new Set(a.map(r=>r.s+'|'+r.d+'|'+r.e));let n=0;
+ for(const r of list){if(!r||typeof r.s!=='number'||!isFinite(r.s)||typeof r.e!=='string')continue;const k=r.s+'|'+r.d+'|'+r.e;if(seen.has(k))continue;seen.add(k);a.push({s:Math.round(r.s),d:String(r.d||'').slice(0,10),e:r.e.slice(0,24),w:r.w?1:0});n++}
+ a.sort((x,y)=>y.s-x.s);hsSave(a.slice(0,8));return n;
+}
+function hsRender(hl){
+ const a=hsLoad(),box=$('hs');box.hidden=false;
+ let h='<table><thead><tr><th>#</th><th>Score</th><th>Ending</th><th>Date</th></tr></thead><tbody>';
+ if(!a.length)h+='<tr><td colspan="4">No runs saved yet. Finish a night to post a score.</td></tr>';
+ a.slice(0,8).forEach((r,i)=>{h+='<tr'+(i===hl?' class="hl"':'')+'><td>'+(i+1)+'</td><td>'+r.s.toLocaleString()+'</td><td>'+esc(ENDS[r.e]?ENDS[r.e][0]:r.e)+(r.w?'':' (lost)')+'</td><td>'+esc(r.d||'')+'</td></tr>'});
+ h+='</tbody></table><div class="hb"><button id="hsE">Copy scores</button><button id="hsI">Import pasted</button><button id="hsC">Close</button></div><textarea id="hsx" rows="3" hidden spellcheck="false"></textarea><p class="d" id="hsm">Scores live in this browser only. Clearing site data wipes them. Use Copy scores to move them to another device, then paste there and press Import.</p>';
+ box.innerHTML=h;
+ $('hsC').onclick=()=>{box.hidden=true};
+ $('hsE').onclick=()=>{const x=$('hsx');x.hidden=false;x.value=JSON.stringify(hsLoad());x.select();let ok=false;try{navigator.clipboard.writeText(x.value).then(()=>{$('hsm').textContent='Copied. Paste it into the other browser and press Import.'},()=>{$('hsm').textContent='Select the text above and copy it.'});ok=true}catch(e){}if(!ok)$('hsm').textContent='Select the text above and copy it.'};
+ $('hsI').onclick=()=>{const x=$('hsx');if(x.hidden){x.hidden=false;x.value='';x.focus();$('hsm').textContent='Paste exported scores above, then press Import again.';return}
+  let l=null;try{l=JSON.parse(x.value)}catch(e){}if(!Array.isArray(l)){$('hsm').textContent='That text is not an exported score list.';return}
+  const n=hsMerge(l);hsRender(-1);$('hsm').textContent='Imported '+n+' new score'+(n===1?'':'s')+'.'};
+}
+$('ovh').onclick=()=>{if(!$('hs').hidden)$('hs').hidden=true;else hsRender(-1)};
+
 /* ---------- boot ---------- */
 fresh();
 showOv('Chaos Park',
@@ -2529,4 +2699,5 @@ showOv('Chaos Park',
 requestAnimationFrame(tick);
 })();
 </script>
+
 </body></html>
