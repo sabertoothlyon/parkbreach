@@ -82,6 +82,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #bE{right:max(122px,calc(env(safe-area-inset-right,0px) + 104px));bottom:104px;width:76px;height:76px;background:rgba(95,209,138,.55)}
 #bE[hidden]{display:none}
 #sDl{font-size:11px;color:var(--dim);max-width:min(420px,70vw);line-height:1.3;margin-top:2px}
+#tut{position:absolute;left:max(16px,env(safe-area-inset-left,0px));width:min(320px,calc(100% - 32px));padding:8px 10px;background:rgba(10,16,12,.88);border:1px solid var(--acc);font-size:12px;z-index:3}#tut[hidden]{display:none}#tut .th{display:flex;justify-content:space-between;align-items:center;font:400 15px/1 var(--disp);letter-spacing:.08em;color:var(--acc)}#tut b{display:block;margin-top:6px;font-size:14px}#tut p{margin:3px 0 6px}#tut button{padding:2px 8px;background:transparent;border:1px solid var(--line);color:var(--dim);font:11px var(--ui)}#tut .tb{height:3px;background:var(--line)}#tut .tb i{display:block;height:100%;background:var(--acc)}
 #ctr{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:182px;width:262px;max-height:calc(100% - 320px);overflow:auto;background:rgba(10,16,12,.82);border:1px solid var(--line);font-size:12px;z-index:3}#ctr[hidden]{display:none}#ctr .ch{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 8px;font:400 16px/1 var(--disp);letter-spacing:.08em;cursor:pointer;color:var(--acc)}#ctr .cn{background:var(--acc);color:#1a1204;padding:1px 6px;font:12px var(--ui)}#ctr .cc{padding:6px 8px;border-top:1px solid var(--line)}#ctr .cc.act{border-left:3px solid var(--ok)}#ctr b{display:block}#ctr small{color:var(--dim)}#ctr p{margin:3px 0}#ctr .cp{color:var(--ok)}#ctr .cm{color:var(--dim);font-size:11px;margin-top:2px}#ctr .cnote{padding:6px 8px;border-top:1px solid var(--line);color:var(--acc)}#ctr .cb{display:flex;gap:6px;margin-top:5px}#ctr button{padding:4px 10px;background:transparent;border:1px solid var(--line);color:var(--fg);font:12px var(--ui)}#ctr .cf{padding:6px 8px;border-top:1px solid var(--line)}@media (pointer:coarse){#ctr{top:150px;width:min(250px,calc(100% - 32px));font-size:11px}}
 #tally{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:150px;width:158px;padding:6px 8px;background:rgba(10,16,12,.72);border:1px solid var(--line);font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}
 #tally[hidden]{display:none}
@@ -869,6 +870,7 @@ function hud(){
  $('sM').textContent=fmt(S.money);$('sD').textContent=S.day;$('sE').textContent=o.ex;$('sT').textContent=o.vis.toLocaleString();
  $('sI').textContent=fmt(o.inc);
  if(S.ct&&S.phase==='build')ctCheck(o);
+ if(S.tut)tutCheck(o);
  {const cnt={};let tot=0;for(const c of o.pens){const n=SP[c.sp].cnt+(c.extra||0);cnt[c.sp]=(cnt[c.sp]||0)+n;tot+=n}for(const c of S.grid.values())if(c.mosa){const mk=c.mosa===true?'mosa':c.mosa;cnt[mk]=(cnt[mk]||0)+1;tot++}$('sDv').textContent=tot;$('sDl').textContent=tot?Object.keys(SP).filter(k=>cnt[k]).map(k=>SHORT[k]+' '+cnt[k]).join(' · '):'none yet'}
  $('sP').textContent=o.elec?(Math.min(o.cap,o.elec)+'/'+o.elec):'n/a';$('sG').textContent=o.guards;
  $('sP').style.color=o.elec&&o.pr<1?'var(--bad)':'';
@@ -1074,13 +1076,13 @@ function fresh(){
     yaw:0,pitch:0,dinos:[],solids:[],gateOpen:false,t:0,rerollT:0,caches:new Set(),fireCd:0,noise:0,speed:1,exps:[],gyros:[],bm:[],ride:null,H:24+Math.floor(Math.random()*9),rain:0,flash:0,wx:0,obj:0,cs:0x9e3779b9,bf:[],rng:null,wind:0};
  BC.tx=0;BC.tz=4;BC.rot=0;BC.rotT=0;BC.dist=TOUCH?200:170;
  rollLandmarks();buildWorld();genTerrain();buildUI();resize();lighting(false);camClamp();hud();
- $('go').textContent='Speed x1';AU.setRain(0);$('fc').hidden=true;$('tk').hidden=true;planEvents();ctInit();$('hint').hidden=false;$('fade').style.opacity=0;
+ $('go').textContent='Speed x1';AU.setRain(0);$('fc').hidden=true;$('tk').hidden=true;planEvents();ctInit();tutInit();$('hint').hidden=false;$('fade').style.opacity=0;
  $('fps').hidden=true;$('tc').hidden=true;$('top').hidden=false;$('dock').hidden=false;
  tip(TOUCH?'Tap a tile to build. Drag to pan, pinch to zoom, twist two fingers to rotate.':'Click a tile to build. Drag to pan, wheel to zoom, right-drag or Q/E to rotate.');
 }
 function showOv(title,text,detail,btn,fn){
  $('ov').hidden=false;$('ov').querySelector('h1').textContent=title;
- $('hs').hidden=true;$('ovt').textContent=text;$('ovd').textContent=detail;$('ovb').textContent=btn;$('ovb').onclick=()=>{AU.init();fn()};
+ $('hs').hidden=true;$('ovt').style.whiteSpace='';$('ovh').hidden=false;$('ovt').textContent=text;$('ovd').textContent=detail;$('ovb').textContent=btn;$('ovb').onclick=()=>{AU.init();fn()};
  if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
 }
 
@@ -1149,6 +1151,7 @@ function startEscape(){
  toast('YOU ARE ON THE GROUND. GET TO THE TREE.');
  $('hk').textContent=TOUCH?'Tap the numbered chips to switch weapons. Buttons: RELOAD, FLARE (distracts predators), NVG, BAIT, DRIVE (near an Explorer).':'Look: click to capture the mouse, or drag; arrow keys also turn. Click fires. 1-6 weapons (found in caches) · R reload · F flare · N night vision · B goat bait · E ride a stranded Explorer';
  setTimeout(()=>{$('hk').textContent=''},16000);
+ escTutorial();
 }
 function hurt(n){if(S.phase!=='escape')return;S.hp-=S.drive?n*.5:n;
  if(S.can&&S.can.state==='carried'&&n>=20){S.can.state='ground';S.can.x=P.x;S.can.z=P.z;S.can.cd=1.5;S.can.mesh.position.set(P.x,0,P.z);S.can.mesh.visible=true;toast('CANISTER DROPPED. GO BACK FOR IT.')}
@@ -1696,7 +1699,7 @@ function nextDay(){
  if(S.day>=S.H)beginStorm();
 }
 function beginStorm(){
- S.phase='storm';$('ctr').hidden=true;S.stormT=0;S.nextCollapse=2;S.first=true;S.flashCd=.4;S.fading=false;exitRide();
+ S.phase='storm';$('ctr').hidden=true;$('tut').hidden=true;S.stormT=0;S.nextCollapse=2;S.first=true;S.flashCd=.4;S.fading=false;exitRide();
  S.o=stats();S.rng=mulberry(S.cs);S.wind=sr()*6.2832;S.bf.push('the wind came from '+Math.round(S.wind*57.3)+' degrees');
  {const sc=new Map();for(const c of S.o.pens)sc.set(c,SP[c.sp].th+(Math.sin(S.wind)*pcx(c)+Math.cos(S.wind)*pcz(c))/HALF*3+sr()*2);S.queue=S.o.pens.slice().sort((a,b)=>sc.get(b)-sc.get(a));const fl=S.o.pens.filter(waterAdj);if(fl.length)S.bf.push(fl.length+' pen'+(fl.length>1?'s':'')+' beside the lake flooded early')}
  P.x=0;P.z=-HALF+10;rebuildSolids();
@@ -2360,7 +2363,7 @@ let last=0;
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(S){
-  S.t+=dt;
+  if(!S.hold)S.t+=dt;
   if(S.phase==='build'){
    S.dayT+=dt*S.speed;if(S.dayT>=9){S.dayT=0;nextDay()}
    applyWeather();
@@ -2372,7 +2375,7 @@ function tick(now){
    if(!S.ride&&(px||pz)){BC.tx+=(px*cs+pz*sn)*psp;BC.tz+=(-px*sn+pz*cs)*psp;camClamp()}
    animBuild(dt);tourUpdate(dt);gyroUpdate(dt);bmUpdate(dt);if(S.ride)rideCam();
   }else if(S.phase==='storm')stormUpdate(dt);
-  else if(S.phase==='escape')updateEscape(dt);
+  else if(S.phase==='escape'){if(!S.hold)updateEscape(dt)}
   if(S.phase!=='build')tourHazards();
   fxUpdate(dt);rainDraw();AU.setRain(S.rain||0);if(S.phase!=='escape')AU.setRotor(0);
  }
@@ -2784,6 +2787,45 @@ function ctRender(){
   else if(a==='dc'){S.ct.offers=S.ct.offers.filter(q=>q.id!==id)}
   ctRender();
  };
+}
+
+/* ---------- tutorials: a spoiler-free builder walkthrough, then a short pause once the storm hits ---------- */
+function tutSeen(k){try{return !!(JSON.parse(localStorage.getItem('mele_tut')||'{}')[k])}catch(e){return false}}
+function tutMark(k){try{const o=JSON.parse(localStorage.getItem('mele_tut')||'{}');o[k]=1;localStorage.setItem('mele_tut',JSON.stringify(o))}catch(e){}}
+const TUT=[
+ {t:'Build your first pen',p:'Pick Compsognathus in the dock below, then click an empty tile. Animals draw visitors, and visitors pay.',ok:o=>o.pens.length>=1},
+ {t:'Strengthen the fence',p:'Choose a fence type in the Fence row, then click your pen. Stronger fences hold bigger animals.',ok:o=>o.pens.some(c=>c.fence>=1)},
+ {t:'Open a gift shop',p:'Shops and cafes beside pens earn extra money, but crowds add noise that unsettles the animals.',ok:o=>o.shops+o.cafes>0},
+ {t:'Lay a tour',p:'Build 2 or more Tour track tiles beside a pen, then place a Ford Explorer or a Gyrosphere on the track. Tours pay for every pen they pass.',ok:o=>S.exps.length>0&&o.tour&&o.tour.track>=2},
+ {t:'Take a contract',p:'Open the Contracts panel and accept an offer. Finishing orders earns cash and raises your park rating.',ok:()=>S.ct&&(S.ct.active.length>0||S.ct.done>0)},
+ {t:'Let time run',p:'Press Speed to fast-forward. Income arrives every day. Keep expanding, and read the news ticker.',ok:()=>S.day>=2}
+];
+function tutInit(){S.tut={i:0,on:!tutSeen('b'),fin:0};tutRender()}
+function tutRender(){
+ const el=$('tut');if(!S.tut||!S.tut.on||S.phase!=='build'){el.hidden=true;return}
+ el.hidden=false;el.style.bottom=($('dock').offsetHeight+12)+'px';
+ if(S.tut.fin){el.innerHTML='<div class="th"><span>TUTORIAL COMPLETE</span></div><p>The park is yours. Build big, build safe, and watch your rating.</p>';return}
+ const s=TUT[S.tut.i];
+ el.innerHTML='<div class="th"><span>GETTING STARTED '+(S.tut.i+1)+'/'+TUT.length+'</span><button id="tX">Skip</button></div><b>'+esc(s.t)+'</b><p>'+esc(s.p)+'</p><div class="tb"><i style="width:'+Math.round(S.tut.i/TUT.length*100)+'%"></i></div>';
+ $('tX').onclick=()=>{S.tut.on=false;tutMark('b');tutRender()};
+}
+function tutCheck(o){
+ if(!S.tut||!S.tut.on||S.tut.fin||S.phase!=='build')return;
+ let moved=false;
+ while(S.tut.i<TUT.length&&TUT[S.tut.i].ok(o)){S.tut.i++;moved=true;AU.click()}
+ if(S.tut.i>=TUT.length){S.tut.fin=1;tutMark('b');tutRender();setTimeout(()=>{if(S.tut){S.tut.on=false;tutRender()}},6000)}
+ else if(moved)tutRender();
+}
+{const el=document.createElement('div');el.id='tut';el.hidden=true;$('app').appendChild(el)}
+function escTutorial(){
+ if(tutSeen('e'))return;
+ S.hold=true;
+ const keysTxt=TOUCH?'Left thumb moves, right thumb looks. FIRE, RELOAD, FLARE, NVG, BAIT and DRIVE buttons sit at the screen edge. Tap the numbered chips to switch weapons.':'Move: WASD or arrows. Look: click to capture the mouse. Fire: click. Weapons: 1 to 6 (found in caches). R reload, F flare, N night vision, B goat bait, E interact or ride a stranded Explorer.';
+ showOv('The storm has hit',
+  'The power is out and the fences are failing. You are on foot inside the park.\n\nGOAL: reach the banyan tree and use its radio, then the jeep, then the visitor center, then hold the helipad.\n\nSURVIVE: tranquilizers put animals to sleep, shotguns and rifles hurt them, flares pull predators away. Pick up health, ammo and night vision on the way.',
+  keysTxt+' Optional: restore power at the substation, recover the stolen canister (the radar pings within 45 m), and rescue stranded guests. What you built decides what got loose.',
+  'Move out',()=>{$('ov').hidden=true;S.hold=false;tutMark('e');toast('GET TO THE TREE.')});
+ $('ovt').style.whiteSpace='pre-line';$('ovh').hidden=true;
 }
 
 /* ---------- boot ---------- */
