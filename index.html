@@ -297,6 +297,9 @@ function box(w,h,d,c,x,y,z,e){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,e));
  m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;m.userData.em=e||0;return m;
 }
+function shade(c,f){const r=Math.min(255,((c>>16)&255)*f)|0,g=Math.min(255,((c>>8)&255)*f)|0,b=Math.min(255,(c&255)*f)|0;return (r<<16)|(g<<8)|b}
+/* limb segment between two points in the y-z plane (x = lateral offset) */
+function seg2(y1,z1,y2,z2,rt,rb,c,x,sg){const dy=y2-y1,dz=z2-z1,L=Math.hypot(dy,dz);return limb(rt,rb,L,c,x||0,(y1+y2)/2,(z1+z2)/2,Math.atan2(dz,dy),0,sg||8)}
 function limb(rt,rb,h,c,x,y,z,rx,rz,seg){
  const g=new THREE.CylinderGeometry(rt,rb,h,seg||8);
  const m=new THREE.Mesh(g,mat(c,0,1));
@@ -676,20 +679,38 @@ function makeDino(k,s){
  const p=DM[k],z=s||SP[k].sz,g=new THREE.Group(),rig={legs:[],tail:[]};
  const hip=p.lh*z,bl=p.bl*z,bh=p.bh*z,bw=p.bw*z;
  const body=new THREE.Group();body.position.y=hip;g.add(body);rig.body=body;
- /* Organic lofted torso with rounded chest, pelvis and belly */
+ /* Organic lofted torso: deep chest, tucked waist, muscular hips */
  const cy=bh*.48,rx=bw*.54,ry=bh*.52;
+ const herb=!!(SP[k]&&SP[k].passive);
+ const dk=shade(p.col,.7),lt=shade(p.col,1.12);
  body.add(loft([
-  {z:-bl*.54,y:cy*.95,rx:rx*.58,ry:ry*.62},
-  {z:-bl*.26,y:cy*1.04,rx:rx*.96,ry:ry*.96},
-  {z:0,       y:cy*1.06,rx:rx*1.06,ry:ry*1.04},
-  {z:bl*.28,  y:cy*1.0, rx:rx*.98,ry:ry*.96},
-  {z:bl*.52,  y:cy*.92, rx:rx*.64,ry:ry*.68}
- ],p.col,12));
- body.add(pod(rx*.82,ry*.46,bl*.44,p.belly,0,cy*.52,0,10));
+  {z:-bl*.56,y:cy*.93,rx:rx*.5,ry:ry*.52},
+  {z:-bl*.40,y:cy*1.0,rx:rx*.88,ry:ry*.9},
+  {z:-bl*.18,y:cy*1.03,rx:rx*.98,ry:ry*.96},
+  {z:bl*.02, y:cy*1.05,rx:rx*1.04,ry:ry*1.02},
+  {z:bl*.22, y:cy*1.07,rx:rx*1.08,ry:ry*1.08},
+  {z:bl*.40, y:cy*1.02,rx:rx*.94,ry:ry*.98},
+  {z:bl*.54, y:cy*.94,rx:rx*.62,ry:ry*.7}
+ ],p.col,14));
+ body.add(pod(rx*.84,ry*.44,bl*.46,p.belly,0,cy*.5,bl*.02,10));
+ /* darker dorsal saddle + flank mottling for skin variation */
+ body.add(pod(rx*.62,ry*.3,bl*.44,dk,0,cy+ry*.78,-bl*.02,8));
+ for(let q=0;q<9;q++){
+  const u=(q+.5)/9,zz=-bl*.38+bl*.78*u,sg=(q%2)?1:-1,ph=.9+((q*7)%5)*.12,ang=.35+((q*3)%4)*.18;
+  for(const sx of[-1,1]){
+   const sp=pod(.07*z*(1+(q%3)*.35),.05*z,.1*z*(1+(q%2)*.4),(q%3?dk:lt),sx*rx*1.0*Math.cos(ang)*(1.0-.04),cy+ry*Math.sin(ang)*.98+(q%2?0:ry*.05),zz+sg*.02*z,5);
+   body.add(sp);
+  }
+ }
+ /* hip & shoulder muscle masses */
+ for(const sx of[-1,1]){
+  body.add(pod(rx*.34,ry*.62,bl*.2,p.col,sx*rx*.82,cy*.66,-bl*.04,8));
+  if(p.quad)body.add(pod(rx*.32,ry*.58,bl*.17,p.col,sx*rx*.84,cy*.66,bl*.36,8));
+ }
  for(let q=0;q<p.st;q++){
   const u=(q+.6)/p.st,sz2=-bl*.42+bl*.84*u,arch=Math.sin(u*Math.PI);
-  const band=new THREE.Mesh(new THREE.TorusGeometry(rx*(.68+.36*arch),.035*z,5,10,Math.PI),mat(p.stripe,0,1));
-  band.position.set(0,cy+ry*.35*arch,sz2);band.scale.set(1,ry/rx*.85,1);body.add(band);
+  const ff=(.9+.18*arch)*1.03,band=new THREE.Mesh(new THREE.TorusGeometry(rx*ff,.024*z,5,12,Math.PI),mat(p.stripe,0,1));
+  band.position.set(0,cy*1.04,sz2);band.scale.set(1,ry/rx,1);body.add(band);
  }
  if(p.plates)for(let q=0;q<6;q++){
   const u=q/5,ph=(.42+.38*Math.sin(u*Math.PI))*z,pz=-bl*.38+q*bl*.15;
@@ -722,20 +743,31 @@ function makeDino(k,s){
  }
  /* Tapered neck */
  const nl=p.nl*z,neck=new THREE.Group();neck.position.set(0,cy+ry*.35,bl*.46);neck.rotation.x=-p.nu;body.add(neck);rig.neck=neck;
+ const nb=p.nu>0?nl*.07:0;
  neck.add(loft([
-  {z:-.04*z,y:0,rx:rx*.56,ry:ry*.56},
-  {z:nl*.5, y:0,rx:rx*.44,ry:ry*.46},
-  {z:nl,    y:0,rx:rx*.38,ry:ry*.4}
- ],p.col,10));
+  {z:-.06*z,y:0,           rx:rx*.66,ry:ry*.68},
+  {z:nl*.22,y:nb*.7,       rx:rx*.52,ry:ry*.56},
+  {z:nl*.48,y:nb,          rx:rx*.42,ry:ry*.46},
+  {z:nl*.75,y:nb*.55,      rx:rx*.37,ry:ry*.4},
+  {z:nl,    y:0,           rx:rx*.34,ry:ry*.36}
+ ],p.col,12));
+ neck.add(pod(rx*.3,ry*.2,nl*.42,p.belly,0,-ry*.3,nl*.4,7));
  /* Sculpted skull, snout, brow, eyes, teeth & lower jaw */
  const head=new THREE.Group();head.position.z=nl;head.rotation.x=p.nu*.9;neck.add(head);rig.head=head;
  const hl=p.hl*z,hh=p.hh*z,hw=p.hw*z;
  head.add(loft([
-  {z:-.05*z,y:hh*.05,rx:hw*.52,ry:hh*.52},
-  {z:hl*.35, y:hh*.08,rx:hw*.54,ry:hh*.54},
-  {z:hl*.72, y:hh*.02,rx:hw*.42,ry:hh*.4},
-  {z:hl*1.02,y:-hh*.04,rx:hw*.28,ry:hh*.28}
- ],p.col,10));
+  {z:-.08*z, y:hh*.04,rx:hw*.46,ry:hh*.5},
+  {z:hl*.12, y:hh*.1, rx:hw*.56,ry:hh*.58},
+  {z:hl*.34, y:hh*.1, rx:hw*.54,ry:hh*.55},
+  {z:hl*.56, y:hh*.0, rx:hw*.42,ry:hh*.4},
+  {z:hl*.8,  y:-hh*.03,rx:hw*.33,ry:hh*.31},
+  {z:hl*1.02,y:-hh*.06,rx:hw*.27,ry:hh*.25}
+ ],p.col,12));
+ for(const sx of[-1,1]){
+  head.add(pod(hw*.15,hh*.08,hl*.17,shade(p.col,.82),sx*hw*.42,hh*.38,hl*.38,6));
+  head.add(pod(hw*.04,hh*.05,hh*.06,0x0e0e0e,sx*hw*.13,hh*.1,hl*1.0,5));
+  head.add(pod(hw*.1,hh*.2,hl*.2,shade(p.col,.9),sx*hw*.5,hh*.0,hl*.14,6));
+ }
  const jaw=new THREE.Group();jaw.position.set(0,-hh*.24,hl*.08);head.add(jaw);rig.jaw=jaw;
  jaw.add(loft([
   {z:0,     y:0,rx:hw*.44,ry:hh*.2},
@@ -745,11 +777,11 @@ function makeDino(k,s){
  for(const sx of[-1,1]){
   head.add(pod(hw*.11,hh*.13,hh*.13,0xffe14a,sx*hw*.48,hh*.22,hl*.42,6));
   head.add(pod(hw*.05,hh*.08,hh*.06,0x111111,sx*hw*.55,hh*.22,hl*.44,5));
-  for(let q=0;q<4;q++){
+  if(!herb)for(let q=0;q<5;q++){
    const t1=new THREE.Mesh(new THREE.ConeGeometry(.026*z,.11*z,4),mat(0xf4f1e6,0,1));
-   t1.rotation.x=Math.PI;t1.position.set(sx*hw*.32,-hh*.22,hl*(.32+q*.16));head.add(t1);
+   t1.rotation.x=Math.PI;t1.position.set(sx*hw*.32,-hh*.22,hl*(.26+q*.14));head.add(t1);
    const t2=new THREE.Mesh(new THREE.ConeGeometry(.024*z,.1*z,4),mat(0xf4f1e6,0,1));
-   t2.position.set(sx*hw*.28,hh*.1,hl*(.26+q*.16));jaw.add(t2);
+   t2.position.set(sx*hw*.28,hh*.1,hl*(.2+q*.14));jaw.add(t2);
   }
   if(p.crest){
    const cr=new THREE.Mesh(new THREE.CylinderGeometry(.24*z,.24*z,.035*z,10,1,false,0,Math.PI),mat(0xe8503a,0,1));
@@ -793,15 +825,18 @@ function makeDino(k,s){
   const hc2=new THREE.Mesh(new THREE.ConeGeometry(.08*z,.36*z*p.hcrest,6),mat(p.stripe,0,1));
   hc2.rotation.x=-.6;hc2.scale.set(.5,1,1.4);hc2.position.set(0,hh*.52,hl*.32);head.add(hc2);
  }
- /* Smooth tapered 3-segment tail */
+ /* Thick-based tapered 3-segment tail with underside highlight */
  const len=p.tl*z/3;let par=body;
+ const TS=[1,.66,.34,.07];
  for(let q=0;q<3;q++){
-  const t=new THREE.Group(),sc0=1-q*.3,sc1=Math.max(.12,1-(q+1)*.3);
+  const t=new THREE.Group(),sc0=TS[q],sc1=TS[q+1];
   t.position.set(0,q?0:cy,q?-len*.95:-bl*.5);par.add(t);
   t.add(loft([
-   {z:.04*z,y:0,rx:rx*.64*sc0,ry:ry*.64*sc0},
-   {z:-len,  y:0,rx:rx*.64*sc1,ry:ry*.64*sc1}
-  ],p.col,8));
+   {z:.05*z,   y:0,rx:rx*.78*sc0,ry:ry*.78*sc0},
+   {z:-len*.5, y:-ry*.02*sc0,rx:rx*.78*(sc0+sc1)*.5*1.02,ry:ry*.78*(sc0+sc1)*.5},
+   {z:-len,    y:0,rx:rx*.78*sc1,ry:ry*.78*sc1}
+  ],p.col,10));
+  t.add(pod(rx*.5*(sc0+sc1)*.5,ry*.26*(sc0+sc1)*.5,len*.55,p.belly,0,-ry*.38*(sc0+sc1)*.5,-len*.5,6));
   rig.tail.push(t);par=t;
  }
  if(p.club)par.add(pod(.34*z,.22*z,.36*z,p.stripe,0,0,-len-.15*z,8));
@@ -809,22 +844,49 @@ function makeDino(k,s){
   const ts=new THREE.Mesh(new THREE.ConeGeometry(.05*z,.58*z,5),mat(0xf2ead2,0,1));
   ts.rotation.z=-sx*1.1;ts.rotation.x=-.5;ts.position.set(sx*.18*z,.12*z,-len*.75);par.add(ts);
  }
- /* Muscled legs with thigh, shin, foot and sickle/toe claws */
+ /* Anatomical legs: digitigrade biped (thigh/shin/metatarsus/toes) or columnar quad limbs */
  const lh=p.lh*z,lw=p.lw*z;
- const leg=(sx,zp)=>{
+ const leg=(sx,zp,front)=>{
   const lg=new THREE.Group();lg.position.set(sx*rx*.86,hip,zp);g.add(lg);
-  lg.add(pod(lw*.85,lh*.32,lw*1.05,p.col,0,-lh*.22,-.04*z,8));
-  const sh=new THREE.Group();sh.position.set(0,-lh*.48,-.04*z);lg.add(sh);
-  sh.add(limb(lw*.56,lw*.44,lh*.52,p.col,0,-lh*.24,.04*z,-.12,0,8));
-  sh.add(pod(lw*.62,lw*.26,lw*1.15,p.belly,0,-lh*.5+lw*.2,lw*.42,7));
-  if(p.claw){
-   const cl=new THREE.Mesh(new THREE.ConeGeometry(lw*.2,lw*.85,5),mat(0xfff2c0,0,1));
-   cl.rotation.x=Math.PI/2-.55;cl.position.set(-sx*lw*.32,-lh*.5+lw*.42,lw*1.25);sh.add(cl);
+  const col=p.col,pad=shade(p.belly,.85);
+  if(p.quad){
+   /* columnar legs: thick tapering column with slight knee, wide padded foot */
+   const kn=-lh*.52,kz=front?-lw*.1:lw*.28;
+   lg.add(seg2(0,0,kn,kz,lw*.95,lw*.72,col,0,10));
+   lg.add(pod(lw*.78,lw*.74,lw*.78,col,0,kn,kz,8));
+   lg.add(seg2(kn,kz,-lh+lw*.35,0,lw*.7,lw*.58,col,0,10));
+   lg.add(pod(lw*.82,lw*.34,lw*1.05,pad,0,-lh+lw*.3,lw*.18,8));
+   for(let q=-1;q<=1;q++){
+    const nl2=new THREE.Mesh(new THREE.ConeGeometry(lw*.2,lw*.5,5),mat(0xe9dfc2,0,1));
+    nl2.rotation.x=Math.PI/2;nl2.position.set(q*lw*.4,-lh+lw*.26,lw*1.05);lg.add(nl2);
+   }
+  }else{
+   const L1=lh*.38,L2=lh*.36,a1=.58,a2=.62;
+   const ky=-L1*Math.cos(a1),kz=L1*Math.sin(a1);
+   const ay=ky-L2*Math.cos(a2),az=kz-L2*Math.sin(a2);
+   const fy=-lh+lw*.28,fz=az+(ay-fy)*Math.tan(.22);
+   lg.add(pod(lw*.95,lh*.2,lw*1.05,col,0,-lh*.07,-lw*.1,8));          /* thigh mass */
+   lg.add(seg2(0,0,ky,kz,lw*.82,lw*.52,col,0,10));                    /* femur / thigh */
+   lg.add(pod(lw*.5,lw*.5,lw*.52,shade(col,.92),0,ky,kz,7));           /* knee */
+   lg.add(seg2(ky,kz,ay,az,lw*.5,lw*.3,col,0,8));                      /* tibia */
+   lg.add(pod(lw*.3,lw*.3,lw*.34,shade(col,.9),0,ay,az,6));            /* ankle */
+   lg.add(seg2(ay,az,fy,fz,lw*.28,lw*.3,shade(col,.95),0,7));          /* metatarsus */
+   lg.add(pod(lw*.5,lw*.2,lw*.85,pad,0,fy,fz+lw*.35,7));               /* foot pad */
+   for(let q=-1;q<=1;q++){
+    const tl=lw*(q?1.35:1.7),tx=q*lw*.36;
+    lg.add(seg2(fy+lw*.04,fz+lw*.2,fy-lw*.02,fz+tl,lw*.14,lw*.09,pad,tx,5));
+    const cl=new THREE.Mesh(new THREE.ConeGeometry(lw*.11,lw*.4,5),mat(0xeee4c4,0,1));
+    cl.rotation.x=Math.PI/2+.25;cl.position.set(tx,fy-lw*.03,fz+tl+lw*.14);lg.add(cl);
+   }
+   if(p.claw){
+    const sk=new THREE.Mesh(new THREE.ConeGeometry(lw*.16,lw*1.05,5),mat(0xfff2c0,0,1));
+    sk.rotation.x=Math.PI/2-.85;sk.position.set(-sx*lw*.3,fy+lw*.25,fz+lw*.8);lg.add(sk);
+   }
   }
   rig.legs.push(lg);
  };
- for(const sx of[-1,1])leg(sx,-bl*.04);
- if(p.quad)for(const sx of[-1,1])leg(sx,bl*.36);
+ for(const sx of[-1,1])leg(sx,-bl*.04,0);
+ if(p.quad)for(const sx of[-1,1])leg(sx,bl*.36,1);
  if(p.arm>0)for(const sx of[-1,1]){
   const al=p.arm*z,a=new THREE.Group();a.position.set(sx*rx*.82,cy*.75,bl*.36);a.rotation.x=.75;body.add(a);
   a.add(limb(.065*z,.048*z,al*.55,p.col,0,0,al*.26,Math.PI/2,0,6));
