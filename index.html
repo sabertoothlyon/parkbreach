@@ -262,13 +262,13 @@ const TOOLS=[
  {id:'pen:indora',l:'Indoraptor',s:'EX 30 · hybrid, stalks, opens latches'},{id:'pen:distor',l:'Distortus Rex',s:'EX 34 · hybrid, unstable, enrages'},
  {id:'pen:mutodon',l:'Mutodon',s:'EX 29 · hybrid, flying raptor-pterosaur'},
  {id:'pen:indom',l:'Indominus Rex',s:'EX 38 · hybrid, smart apex'},
- {id:'road',l:'Road',cost:50,s:'Faster escape'},{id:'gen',l:'Generator',cost:600,s:'Powers 4 electric pens'},
+ {id:'road',l:'Road',cost:50,s:'Visitor access'},{id:'gen',l:'Generator',cost:600,s:'Powers 4 electric pens'},
  {id:'track',l:'Tour track',cost:90,s:'Guide rail, lay a loop'},{id:'explorer',l:'Ford Explorer',cost:1800,s:'Runs the track, tour income'},
  {id:'gyro',l:'Gyrosphere',cost:1400,s:'Runs the track, tour income'},{id:'ride',l:'Ride along',cost:0,s:'Click a tour vehicle, drag to look'},
- {id:'water',l:'Lake',cost:80,s:'Scenery, pens beside it earn more'},{id:'hill',l:'Hill',cost:60,s:'Scenery, blocks sight and movement'},
+ {id:'water',l:'Lake',cost:80,s:'Scenery, pens beside it earn more'},{id:'hill',l:'Hill',cost:60,s:'Scenery, pens beside it earn more'},
  {id:'shop',l:'Gift shop',cost:700,s:'Income, crowds add pen noise'},{id:'cafe',l:'Cafe',cost:500,s:'Income, crowds add pen noise'},
  {id:'hotel',l:'Hotel',cost:1800,s:'More visitors, noisy'},{id:'lab',l:'Lab',cost:2500,s:'Embryo worth $12,000, heavy'},
- {id:'guard',l:'Guard post',cost:350,s:'Fewer breaches, ammo'},{id:'bunker',l:'Bunker',cost:500,s:'Heals you later'},
+ {id:'guard',l:'Guard post',cost:350,s:'Fewer fence failures'},{id:'bunker',l:'Bunker',cost:500,s:'Staff shelter'},
  {id:'fence',l:'Upgrade fence',cost:0,s:'Applies selected fence'},{id:'erase',l:'Demolish',cost:0,s:'Refund half'}
 ];
 const $=id=>document.getElementById(id);
@@ -1021,11 +1021,11 @@ function placePen(i,j,sp){
 }
 function describe(i,j){
  let c=S.grid.get(i+','+j);if(c&&c.type==='penpart')c=c.a;
- if(reserved(i,j)){const N={tree:'Banyan tree',jeep:'Tour jeep',visitor:'Visitor center',pad:'Helipad',power:'Substation'};for(const k in LM){const l=LM[k];if(i>=l.i0&&i<=l.i1&&j>=l.j0&&j<=l.j1)return N[k]+' (reserved).'}return 'Control room (reserved).'}
+ if(reserved(i,j)){const N={tree:'Banyan tree',jeep:'Parked jeep',visitor:'Visitor center',pad:'Helipad',power:'Substation'};for(const k in LM){const l=LM[k];if(i>=l.i0&&i<=l.i1&&j>=l.j0&&j<=l.j1)return N[k]+' (reserved).'}return 'Control room (reserved).'}
  if(!c)return 'Empty tile ('+i+','+j+').';
  if(c.type==='pen'){const s=SP[c.sp];return s.n+' pen ('+PNAME[PSZ[c.sp]||'s']+(c.w>1||c.d>1?', '+c.w+'x'+c.d:'')+'), '+FENCE[c.fence].n+' fence. Excitement '+s.ex+'.'+(c.crowd?' Crowd noise '+c.crowd+' raises breach risk.':'')+(c.extra?' '+c.extra+' hatchling'+(c.extra>1?'s':'')+'.':'')}
  if(c.type==='track'){const t=tourStats(),e=explorerAt(i,j);return (e?'Tour track with an Explorer. ':'Tour track. ')+t.exps+' Explorer'+(t.exps===1?'':'s')+' running, tours net '+fmt(t.rev-t.upkeep)+'/day. Pens beside the track are a bit more likely to breach.'}
- if(c.type==='water'||c.type==='hill')return (c.nat?'Natural ':'')+(c.type==='water'?'lake':'hill')+'. Pens beside it are more scenic.'+(c.type==='water'?' Wading slows you down.':' It blocks movement and sight.');
+ if(c.type==='water'||c.type==='hill')return (c.nat?'Natural ':'')+(c.type==='water'?'lake':'hill')+'. Pens beside it are more scenic.';
  return TOOLS.find(q=>q.id===c.type).l+'.';
 }
 function explorerAt(i,j){return S.exps.find(e=>e.mv&&e.p>=.5?(e.i+e.mv[0]===i&&e.j+e.mv[1]===j):(e.i===i&&e.j===j))}
@@ -2789,8 +2789,8 @@ function ctRender(){
 /* ---------- boot ---------- */
 fresh();
 showOv('Chaos Park',
- 'Build a dinosaur park. Keep the fences powered, keep the guards paid, and keep the storm in mind.',
- 'Up to four weeks of clear weather, then the hurricane. When the power goes, you are on the ground.',
+ 'Build a dinosaur park. Fill it with animals, keep the fences strong and keep the visitors coming.',
+ 'Take contracts, grow your rating and make the park pay.',
  'Start building',()=>{$('ov').hidden=true;AU.init();toast('CLICK A TILE TO BUILD')});
 requestAnimationFrame(tick);
 })();
