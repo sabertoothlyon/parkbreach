@@ -139,12 +139,24 @@ const SP={
  dilo:{n:'Dilophosaurus',cost:700,ex:6,th:3,sp:5.2,hp:45,dmg:9,sz:1,cnt:2,wu:.4,col:0xc9923a},
  ptero:{n:'Pteranodon',cost:1200,ex:9,th:4,sp:12,hp:18,dmg:9,sz:.8,cnt:3,wu:0,col:0x9a6a4a},
  stego:{n:'Stegosaurus',cost:1400,ex:8,th:2,sp:4.6,hp:190,dmg:22,sz:1.6,cnt:1,wu:.7,passive:1,prov:12,lunge:4,sd:.3,rec:1.3,col:0x6f8a4a},
- raptor:{n:'Velociraptor',cost:1500,ex:11,th:6,sp:7.2,hp:70,dmg:13,sz:1.1,cnt:3,wu:.35,wd:6.5,sd:.38,lunge:17,col:0xa63a2a},
+ raptor:{n:'Velociraptor',cost:1500,ex:11,th:6,sp:7.2,hp:70,dmg:13,sz:1.1,cnt:3,wu:.35,wd:6.5,sd:.38,lunge:17,stalk:1,col:0xa63a2a},
  trike:{n:'Triceratops',cost:1800,ex:12,th:5,sp:6.5,hp:230,dmg:28,sz:1.7,cnt:1,wu:.9,passive:1,prov:16,wd:14,lunge:15,sd:.85,rec:1.6,col:0x8d7a5a},
  carno:{n:'Carnotaurus',cost:2200,ex:15,th:9,sp:7.4,hp:150,dmg:24,sz:1.4,cnt:1,wu:.3,wd:11,lunge:17,sd:.32,rec:.9,col:0xb5472f},
  brachio:{n:'Brachiosaurus',cost:2600,ex:16,th:1,sp:3.4,hp:420,dmg:12,sz:2.2,cnt:1,wu:0,passive:1,ai:'giant',col:0x7f9a8a},
- trex:{n:'Tyrannosaurus',cost:3500,ex:20,th:12,sp:6.2,hp:260,dmg:32,sz:2.4,cnt:1,wu:.6,lunge:9,sd:.22,rec:1.1,col:0x5b7b43},
- spino:{n:'Spinosaurus',cost:4800,ex:24,th:14,sp:6.4,hp:360,dmg:36,sz:2.5,cnt:1,wu:.6,lunge:9,sd:.24,rec:1.1,col:0x3f6f78}
+ trex:{n:'Tyrannosaurus',cost:3500,ex:20,th:12,sp:6.2,hp:260,dmg:32,sz:2.4,cnt:1,wu:.6,lunge:9,sd:.22,rec:1.1,col:0x5b7b43,apex:1},
+ spino:{n:'Spinosaurus',cost:4800,ex:24,th:14,sp:6.4,hp:360,dmg:36,sz:2.5,cnt:1,wu:.6,lunge:9,sd:.24,rec:1.1,col:0x3f6f78,apex:1},
+ nano:{n:'Othnielosaurus',cost:280,ex:3,th:1,sp:9.5,hp:20,dmg:2,sz:.55,cnt:4,wu:0,passive:1,ai:'herd',col:0x7a9a6a},
+ micro:{n:'Microceratus',cost:250,ex:2,th:0,sp:9,hp:20,dmg:2,sz:.5,cnt:5,wu:0,passive:1,ai:'herd',col:0x9aa06a},
+ hypsi:{n:'Hypsilophodon',cost:350,ex:3,th:1,sp:10,hp:22,dmg:3,sz:.6,cnt:5,wu:0,passive:1,ai:'herd',col:0xb08a5a},
+ proco:{n:'Procompsognathus',cost:450,ex:4,th:2,sp:6.2,hp:20,dmg:5,sz:.6,cnt:5,wu:.2,weave:1,col:0x6a8a9a},
+ hadro:{n:'Hadrosaurus',cost:900,ex:6,th:1,sp:7.4,hp:90,dmg:7,sz:1.25,cnt:3,wu:0,passive:1,ai:'herd',col:0x7a8a4a},
+ maia:{n:'Maiasaura',cost:1000,ex:7,th:1,sp:6.8,hp:100,dmg:7,sz:1.15,cnt:4,wu:0,passive:1,ai:'herd',col:0x5a8a7a},
+ euo:{n:'Euoplocephalus',cost:1500,ex:9,th:3,sp:4.2,hp:240,dmg:26,sz:1.3,cnt:1,wu:.8,passive:1,prov:11,lunge:4,sd:.35,rec:1.4,col:0x7a6a52},
+ styraco:{n:'Styracosaurus',cost:2000,ex:13,th:6,sp:6.6,hp:250,dmg:30,sz:1.6,cnt:1,wu:.9,passive:1,prov:16,wd:13,lunge:14,sd:.8,rec:1.5,col:0x9a6a3a},
+ apato:{n:'Apatosaurus',cost:2400,ex:14,th:1,sp:3.6,hp:360,dmg:12,sz:2.0,cnt:1,wu:0,passive:1,ai:'giant',col:0x8f8a6a},
+ indora:{n:'Indoraptor',cost:6500,ex:30,th:17,sp:9.2,hp:280,dmg:36,sz:1.5,cnt:1,wu:.3,wd:7,lunge:18,sd:.26,rec:.7,stalk:1,smart:1,col:0x1d1d22},
+ distor:{n:'Distortus Rex',cost:8000,ex:34,th:20,sp:6.8,hp:540,dmg:44,sz:2.6,cnt:1,wu:.5,lunge:10,sd:.22,rec:.9,apex:1,rage:1,col:0x6b3a52},
+ indom:{n:'Indominus Rex',cost:9000,ex:38,th:22,sp:7.4,hp:620,dmg:48,sz:2.8,cnt:1,wu:.5,lunge:12,sd:.2,rec:.9,apex:1,smart:1,col:0xe0dccf}
 };
 /* body plan per species, in units of the species size */
 const DM={
@@ -157,7 +169,19 @@ const DM={
  carno:{bl:1.8,bh:.85,bw:.6,lh:.95,lw:.24,nl:.55,nu:.3,hl:.8,hh:.5,hw:.5,tl:1.8,arm:.12,st:6,hornc:1,col:0xb5472f,belly:0xe9c9a0,stripe:0x2a1b17},
  brachio:{quad:1,bl:2.4,bh:1.1,bw:.95,lh:1.2,lw:.34,nl:3,nu:1.05,hl:.5,hh:.28,hw:.28,tl:2.2,arm:0,st:6,col:0x7f9a8a,belly:0xdfe5cf,stripe:0x4b6b5a},
  trex:{bl:1.9,bh:.95,bw:.75,lh:.8,lw:.26,nl:.55,nu:.35,hl:1.05,hh:.55,hw:.5,tl:1.9,arm:.25,st:6,col:0x5b7b43,belly:0xc3c79a,stripe:0x2a3d1f},
- spino:{bl:2.1,bh:.95,bw:.7,lh:.8,lw:.26,nl:.7,nu:.3,hl:1.25,hh:.42,hw:.4,tl:2.2,arm:.5,st:7,sail:1,claw:1,col:0x3f6f78,belly:0xc3d4c8,stripe:0x1b2f33}
+ spino:{bl:2.1,bh:.95,bw:.7,lh:.8,lw:.26,nl:.7,nu:.3,hl:1.25,hh:.42,hw:.4,tl:2.2,arm:.5,st:7,sail:1,claw:1,col:0x3f6f78,belly:0xc3d4c8,stripe:0x1b2f33},
+ nano:{bl:1.2,bh:.42,bw:.28,lh:1,lw:.09,nl:.45,nu:.5,hl:.42,hh:.2,hw:.18,tl:1.8,arm:.2,st:3,col:0x7a9a6a,belly:0xe0e6b8,stripe:0x3a5a2a},
+ micro:{bl:1.1,bh:.4,bw:.3,lh:.8,lw:.09,nl:.35,nu:.3,hl:.5,hh:.28,hw:.3,tl:1,arm:.2,st:3,nasal:.5,col:0x9aa06a,belly:0xe6e6b8,stripe:0x4a5a2a},
+ hypsi:{bl:1.3,bh:.45,bw:.3,lh:1.1,lw:.1,nl:.5,nu:.5,hl:.45,hh:.22,hw:.2,tl:1.6,arm:.25,st:3,col:0xb08a5a,belly:0xeadcb0,stripe:0x5a3a1a},
+ proco:{bl:1.5,bh:.55,bw:.4,lh:1,lw:.13,nl:.7,nu:.7,hl:.5,hh:.32,hw:.28,tl:2,arm:.3,st:4,col:0x6a8a9a,belly:0xd8e6ea,stripe:0x2a3a4a},
+ hadro:{bl:1.8,bh:.7,bw:.5,lh:.9,lw:.2,nl:.6,nu:.5,hl:.7,hh:.3,hw:.3,tl:2,arm:.3,st:4,bill:1,hcrest:1,col:0x7a8a4a,belly:0xd8dca0,stripe:0x3b4a22},
+ maia:{bl:1.7,bh:.7,bw:.5,lh:.85,lw:.2,nl:.55,nu:.45,hl:.65,hh:.28,hw:.3,tl:1.9,arm:.3,st:5,bill:1,hcrest:.6,col:0x5a8a7a,belly:0xd8e6d0,stripe:0x2a4a40},
+ euo:{quad:1,bl:2,bh:.85,bw:1.05,lh:.45,lw:.26,nl:.3,nu:-.05,hl:.55,hh:.32,hw:.5,tl:1.8,arm:0,st:4,armor:1,club:1,col:0x7a6a52,belly:0xcfc2a0,stripe:0x3e3426},
+ styraco:{quad:1,bl:2,bh:1,bw:.95,lh:.7,lw:.3,nl:.35,nu:-.1,hl:.8,hh:.5,hw:.45,tl:1.2,arm:0,st:4,frill:1,sfrill:1,nasal:1,col:0x9a6a3a,belly:0xe0c9a0,stripe:0x4a2a14},
+ apato:{quad:1,bl:2.8,bh:1,bw:.9,lh:1,lw:.34,nl:2.2,nu:.5,hl:.4,hh:.24,hw:.24,tl:3.6,arm:0,st:6,col:0x8f8a6a,belly:0xd8d4b0,stripe:0x5a5a3a},
+ indora:{bl:1.7,bh:.6,bw:.42,lh:1.15,lw:.17,nl:.8,nu:.5,hl:.8,hh:.32,hw:.3,tl:2.3,arm:.95,st:7,claw:1,spines:1,col:0x1d1d22,belly:0x3c3c44,stripe:0xd4a02a},
+ distor:{bl:2,bh:.95,bw:.8,lh:.75,lw:.28,nl:.6,nu:.3,hl:1.1,hh:.55,hw:.55,tl:1.9,arm:.7,st:6,claw:1,spines:1,hornc:1,sail:1,warp:1,col:0x6b3a52,belly:0xa07a8a,stripe:0x2a1020},
+ indom:{bl:2.2,bh:1,bw:.75,lh:.95,lw:.27,nl:.6,nu:.35,hl:1.1,hh:.55,hw:.5,tl:2.3,arm:.55,st:7,claw:1,spines:1,col:0xe0dccf,belly:0xf4f0e6,stripe:0x70706a}
 };
 const FENCE=[{n:'Wooden',cost:100,br:.55,col:0x8a6a3a},{n:'Reinforced',cost:400,br:.28,col:0x9aa5ad},{n:'Electric',cost:900,br:.08,col:0x39d0ff}];
 const TOOLS=[
@@ -168,6 +192,14 @@ const TOOLS=[
  {id:'pen:trike',l:'Triceratops',s:'EX 12 · horned'},{id:'pen:carno',l:'Carnotaurus',s:'EX 15 · horned, fast'},
  {id:'pen:brachio',l:'Brachiosaurus',s:'EX 16 · gentle giant'},{id:'pen:trex',l:'Tyrannosaurus',s:'EX 20 · apex'},
  {id:'pen:spino',l:'Spinosaurus',s:'EX 24 · apex'},
+ {id:'pen:micro',l:'Microceratus',s:'EX 2 · tiny herd'},{id:'pen:nano',l:'Othnielosaurus',s:'EX 3 · tiny herd'},
+ {id:'pen:hypsi',l:'Hypsilophodon',s:'EX 3 · fast small herd'},{id:'pen:proco',l:'Procompsognathus',s:'EX 4 · venom pack'},
+ {id:'pen:hadro',l:'Hadrosaurus',s:'EX 6 · duckbill herd'},{id:'pen:maia',l:'Maiasaura',s:'EX 7 · nesting herd'},
+ {id:'pen:euo',l:'Euoplocephalus',s:'EX 9 · armored, tail club'},{id:'pen:styraco',l:'Styracosaurus',s:'EX 13 · spiked frill'},
+ {id:'pen:apato',l:'Apatosaurus',s:'EX 14 · gentle giant'},
+ {id:'pen:indora',l:'Indoraptor',s:'EX 30 · hybrid, stalks, opens latches'},
+ {id:'pen:distor',l:'Distortus Rex',s:'EX 34 · hybrid, unstable, enrages'},
+ {id:'pen:indom',l:'Indominus Rex',s:'EX 38 · hybrid, smart apex'},
  {id:'road',l:'Road',cost:50,s:'Faster escape'},{id:'gen',l:'Generator',cost:600,s:'Powers 4 electric pens'},
  {id:'track',l:'Tour track',cost:90,s:'Guide rail, lay a loop'},{id:'explorer',l:'Ford Explorer',cost:1800,s:'Runs the track, tour income'},
  {id:'gyro',l:'Gyrosphere',cost:1400,s:'Rolls free on open ground, tour income'},{id:'ride',l:'Ride along',cost:0,s:'Click a tour vehicle, drag to look'},
@@ -177,7 +209,7 @@ const TOOLS=[
  {id:'fence',l:'Upgrade fence',cost:0,s:'Applies selected fence'},{id:'erase',l:'Demolish',cost:0,s:'Refund half'}
 ];
 const $=id=>document.getElementById(id);
-const SHORT={compy:'Compy',gally:'Gally',dilo:'Dilo',ptero:'Ptero',stego:'Stego',raptor:'Raptor',trike:'Trike',carno:'Carno',brachio:'Brachio',trex:'T-Rex',spino:'Spino',mosa:'Mosa'};
+const SHORT={compy:'Compy',gally:'Gally',dilo:'Dilo',ptero:'Ptero',stego:'Stego',raptor:'Raptor',trike:'Trike',carno:'Carno',brachio:'Brachio',trex:'T-Rex',spino:'Spino',mosa:'Mosa',nano:'Nano',micro:'Micro',hypsi:'Hypsi',proco:'Proco',hadro:'Hadro',maia:'Maia',euo:'Euo',styraco:'Styraco',apato:'Apato',indora:'Indo-R',distor:'Distortus',indom:'Indominus'};
 const cx=i=>-HALF+(i+.5)*T, cz=j=>-HALF+(j+.5)*T;
 const fmt=n=>'$'+Math.round(n).toLocaleString();
 const reserved=(i,j)=>((i===G/2-1||i===G/2)&&(j<=1||j>=G-1))||inLM(i,j);
@@ -415,7 +447,10 @@ function makeDino(k,s){
  body.add(box(bw*.86,bh*.5,bl*.92,p.belly,0,bh*.18,0));
  for(let q=0;q<p.st;q++)body.add(box(bw*1.05,bh*.1,bl*.07,p.stripe,0,bh*.97,-bl/2+bl*(q+.6)/p.st));
  if(p.plates)for(let q=0;q<6;q++)body.add(box(.07*z,(.4+.35*Math.sin(q/5*3.14))*z,.3*z,0xc2552e,0,bh+.15*z,-bl*.4+q*bl*.16));
- if(p.sail)body.add(box(.07*z,bh*1.3,bl*.75,0x8a2f2f,0,bh+bh*.55,-bl*.05));
+ if(p.sail)body.add(box(.07*z,bh*1.3,bl*.75,p.warp?0x4a1a30:0x8a2f2f,p.warp?.12*z:0,bh+bh*.55,-bl*.05));
+ if(p.armor)for(let q=0;q<5;q++)for(const sx of[-1,1])body.add(box(.2*z,.16*z,.2*z,p.stripe,sx*bw*.32,bh+.04*z,-bl*.38+q*bl*.19));
+ if(p.spines)for(let q=0;q<8;q++)body.add(box(.07*z,(.22+.12*((q*5)%3))*z,.1*z,p.stripe,p.warp?(q%2?.12:-.05)*z:0,bh+.08*z,-bl*.45+q*bl*.13));
+ if(p.warp){body.add(box(bw*.55,bh*.7,bl*.3,p.stripe,bw*.4,bh*.95,-bl*.1));body.add(box(bw*.3,bh*.4,bl*.25,p.belly,-bw*.35,bh*.55,bl*.25))}
  const nl=p.nl*z,neck=new THREE.Group();neck.position.set(0,bh*.75,bl/2-.05*z);neck.rotation.x=-p.nu;body.add(neck);rig.neck=neck;
  neck.add(box(bw*.62,bw*.62,nl,p.col,0,0,nl/2));
  const head=new THREE.Group();head.position.z=nl;head.rotation.x=p.nu*.9;neck.add(head);rig.head=head;
@@ -430,13 +465,20 @@ function makeDino(k,s){
   if(p.hornc)head.add(box(.1*z,.38*z,.1*z,0xf2ead2,sx*hw*.35,hh*.65,hl*.35));
   if(p.frill)head.add(box(.12*z,.12*z,.95*z,0xf2ead2,sx*hw*.4,hh*.55,hl*.8));
  }
- if(p.frill){head.add(box(hw*1.9,hh*2.4,.12*z,p.stripe,0,hh*.5,-.05*z));head.add(box(.14*z,.14*z,.5*z,0xf2ead2,0,hh*.1,hl*.98))}
+ if(p.frill){head.add(box(hw*1.9,hh*2.4,.12*z,p.stripe,0,hh*.5,-.05*z));if(!p.sfrill)head.add(box(.14*z,.14*z,.5*z,0xf2ead2,0,hh*.1,hl*.98))}
+ if(p.sfrill)for(let q=-3;q<=3;q++)head.add(box(.08*z,(.62-Math.abs(q)*.07)*z,.08*z,0xf2ead2,q*hw*.3,hh*1.7+(.5-Math.abs(q)*.03)*z*.3,-.05*z));
+ if(p.nasal)head.add(box(.12*z*Math.max(.6,p.nasal),.12*z*Math.max(.6,p.nasal),.6*z*p.nasal,0xf2ead2,0,hh*.55,hl*.85));
+ if(p.bill)head.add(box(hw*1.2,hh*.3,hl*.4,p.col,0,-hh*.12,hl*1.02));
+ if(p.hcrest)head.add(box(.12*z,.3*z*p.hcrest,.4*z,p.stripe,0,hh*.6,hl*.2));
+ if(p.warp)head.add(box(hw*.5,hh*.8,hl*.4,p.stripe,hw*.5,hh*.45,hl*.35));
  const len=p.tl*z/3;let par=body;
  for(let q=0;q<3;q++){
   const t=new THREE.Group(),sc=1-q*.28;
   t.position.set(0,q?0:bh*.55,q?-len:-bl/2);par.add(t);
   t.add(box(bw*.7*sc,bh*.62*sc,len,p.col,0,0,-len/2));rig.tail.push(t);par=t;
  }
+
+ if(p.club)par.add(box(.6*z,.38*z,.6*z,p.stripe,0,0,-len-.2*z));
  if(p.plates)for(const sx of[-1,1])par.add(box(.08*z,.55*z,.08*z,0xf2ead2,sx*.14*z,.2*z,-len*.7));
  const lh=p.lh*z,lw=p.lw*z;
  const leg=(sx,zp)=>{
@@ -689,7 +731,7 @@ function chanceFor(c,mult){
  if(c.sp==='ptero')return Math.min(.95,.6*mult);
  const o=S.o;let b=FENCE[c.fence].br;
  if(c.fence===2)b=.08+.7*(1-o.pr);
- b+=SP[c.sp].th*.02+Math.min(.2,(c.crowd||0)*.04)+(c.learned&&c.fence<2?.1:0)+waterAdj(c)*.08;b*=(1-Math.min(.6,o.guards*.07));if(c.touring)b*=1.2;
+ b+=SP[c.sp].th*.02+Math.min(.2,(c.crowd||0)*.04)+(c.learned&&c.fence<2?.1:0)+waterAdj(c)*.08+(SP[c.sp].smart?.12:0);b*=(1-Math.min(.6,o.guards*.07));if(c.touring)b*=1.2;
  return Math.min(.95,b*mult);
 }
 function rebuildSolids(){
@@ -714,7 +756,7 @@ function collide(o,r){
  const lim=HALF-1,gap=S.gateOpen&&Math.abs(o.x)<2.4;
  o.x=Math.max(-lim,Math.min(lim,o.x));o.z=Math.max(-lim,Math.min(gap?HALF+8:lim,o.z));
 }
-const TURN={compy:7,dilo:4,raptor:5,trex:1.7,gally:6,stego:2.2,trike:2.4,brachio:1.2,carno:4.5,spino:1.9,ptero:3};
+const TURN={compy:7,dilo:4,raptor:5,trex:1.7,gally:6,stego:2.2,trike:2.4,brachio:1.2,carno:4.5,spino:1.9,ptero:3,nano:7,micro:7,hypsi:7,proco:7,hadro:5,maia:5,euo:2,styraco:2.4,apato:1.2,indora:5.5,distor:2,indom:2.1};
 function breach(c,hunt){
  if(c.open)return;
  c.open=true;c.mesh.remove(c.fenceG);c.mesh.remove(c.dinoG);
@@ -846,6 +888,9 @@ function tourStats(){
 }
 
 const ENDS={
+ indominus:['The Indominus','Nothing in the park was built to survive it, and nothing did. It hunted for the sport of it, and you were part of the game.'],
+ indoraptor:['The Indoraptor','It learned the latch, opened the door and came in out of the rain. It was quiet, and it was in no hurry.'],
+ distortus:['The Distortus','Nothing about it was symmetrical and nothing about it was predictable. It reached you before the warning did.'],
  shepherd:['The Shepherd','You pulled the tour guests out of their stranded Explorers and walked them to the helipad. The park lost the night. Those people did not.'],
  counterspy:['The Counterspy','You caught the rival saboteur before he cut the fence. His employer will have to find another way to ruin you.'],
  rival:['The Rival','A competitor cut the fence in the storm and the island did the rest. Somebody got a very good deal on your lawsuit.'],
@@ -900,7 +945,10 @@ function pickEnding(win){
  if(!S.powerOn&&dd(LM.power)<LM.power.r+3)return'arnold';
  if(Math.hypot(P.x,P.z+HALF-3)<14)return'wu';
  if(['trex','spino','dilo','carno','raptor'].includes(k)&&S.exps.some(e=>Math.hypot(e.mesh.position.x-P.x,e.mesh.position.z-P.z)<9))return'stranded';
- if(k==='compy')return'hammond';
+ if(k==='indom')return'indominus';
+ if(k==='indora')return'indoraptor';
+ if(k==='distor')return'distortus';
+ if(k==='compy'||k==='proco')return'hammond';
  if(k==='carno')return'diego';
  if(k==='trex'||k==='spino')return(S.jeepT>0||S.obj>=2)?'regis':'baselton';
  if(k==='raptor'){if(dd(LM.tree)<14)return'carr';if(raps>=3)return'king';return'guards'}
@@ -968,7 +1016,7 @@ function aiDino(d,dt){
  {const bt=!d.sp.passive&&d.sp.th>=5&&S.baits&&S.baits.find(b=>b.t>0&&Math.hypot(b.x-d.x,b.z-d.z)<75);
   if(bt&&Math.hypot(P.x-d.x,P.z-d.z)>9){d.aggro=true;const l=Math.hypot(bt.x-d.x,bt.z-d.z);if(l>2.6){d.st='idle';steer(d,bt.x,bt.z,d.sp.sp,dt)}else{d.v*=.8;d.st='idle'}return}}
  const sp=d.sp,dx=P.x-d.x,dz=P.z-d.z,dist=Math.hypot(dx,dz)||.01;
- const spd=sp.sp*(1+S.o.th*.004),apex=d.k==='trex'||d.k==='spino';
+ const spd=sp.sp*(1+S.o.th*.004)*(sp.rage?1+Math.max(0,1-d.hp/sp.hp)*.7:1),apex=!!sp.apex;
  if(!d.aggro){
   const sense=sp.passive?(sp.prov||14):(apex?48:36),hear=sp.passive?(sp.ai?30:0):80;
   if(dist<sense||(S.noise>0&&dist<hear)){
@@ -989,7 +1037,7 @@ function aiDino(d,dt){
   if(fl&&dist>7){const df=Math.hypot(fl.x-d.x,fl.z-d.z);steer(d,fl.x,fl.z,df<3?0:spd*.85,dt);return}
  }
  switch(d.st){
- case'idle':d.st=(sp.ai==='herd'||sp.ai==='giant')?'flee':(d.k==='raptor'?'stalk':'charge');if(d.k==='brachio')AUdino(d,'bellow');break;
+ case'idle':d.st=(sp.ai==='herd'||sp.ai==='giant')?'flee':(d.sp.stalk?'stalk':'charge');if(d.k==='brachio')AUdino(d,'bellow');break;
  case'flee':{
   const jit=d.k==='gally'?Math.sin(S.t*3+d.id*2)*6:0;
   steer(d,d.x-dx/dist*20-dz/dist*jit,d.z-dz/dist*20+dx/dist*jit,spd,dt);
@@ -1003,7 +1051,7 @@ function aiDino(d,dt){
   break}
  case'charge':{
   let tx=P.x,tz=P.z;
-  if(d.k==='compy'){const w=Math.sin(S.t*5+d.id*2)*2.2;tx+=(-dz/dist)*w;tz+=(dx/dist)*w}
+  if(d.k==='compy'||sp.weave){const w=Math.sin(S.t*5+d.id*2)*2.2;tx+=(-dz/dist)*w;tz+=(dx/dist)*w}
   if(d.k==='dilo'&&dist<12){d.st='spit';d.tm=.55;break}
   steer(d,tx,tz,spd,dt);
   const reach=sp.sz*1.5+1.4;
@@ -1029,7 +1077,7 @@ function aiDino(d,dt){
   break}
  case'recover':
   d.v*=.9;
-  if(d.tm<=0)d.st=d.k==='raptor'?'stalk':'charge';
+  if(d.tm<=0)d.st=d.sp.stalk?'stalk':'charge';
   if(d.st==='stalk')d.stalk=1.2+Math.random()*1.6;
   break;
  }
@@ -1452,7 +1500,7 @@ const AU=(()=>{
  };
  return API;
 })();
-const SND={compy:'chirp',gally:'chirp',dilo:'hiss',ptero:'screech',stego:'growl',raptor:'screech',trike:'growl',carno:'growl',brachio:'bellow',trex:'roar',spino:'roar'};
+const SND={compy:'chirp',gally:'chirp',dilo:'hiss',ptero:'screech',stego:'growl',raptor:'screech',trike:'growl',carno:'growl',brachio:'bellow',trex:'roar',spino:'roar',nano:'chirp',micro:'chirp',hypsi:'chirp',proco:'chirp',hadro:'bellow',maia:'bellow',euo:'growl',styraco:'growl',apato:'bellow',indora:'screech',distor:'roar',indom:'roar'};
 function AUdino(d,kind){
  const k=kind||SND[d.k],dx=d.x-P.x,dz=d.z-P.z,dist=Math.hypot(dx,dz)||1;
  const vol=Math.pow(Math.max(0,1-dist/100),1.3);if(vol<.03)return;
