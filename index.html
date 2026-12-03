@@ -181,7 +181,7 @@ const SP={
  indom:{n:'Indominus Rex',cost:9000,ex:38,th:22,sp:7.4,hp:620,dmg:48,sz:2.8,cnt:1,wu:.5,lunge:12,sd:.2,rec:.9,apex:1,smart:1,col:0xe0dccf}
 };
 /* pen footprint by animal size: small 1x1, medium 2x1, large 2x2 tiles */
-const PSZ={compy:'s',dilo:'s',ptero:'s',dimorpho:'s',nano:'s',dryo:'s',micro:'s',lystro:'s',hypsi:'s',proco:'s',procera:'s',gally:'m',raptor:'m',troodon:'m',stego:'m',kentro:'m',trike:'m',sino:'m',nasuto:'m',carno:'m',allo:'m',bary:'m',metria:'m',herrera:'m',mono:'m',hadro:'m',maia:'m',euo:'m',ankylo:'m',styraco:'m',niger:'m',quetzal:'m',scorp:'m',indora:'m',spinoc:'m',brachio:'l',dread:'l',apato:'l',trex:'l',giga:'l',carch:'l',spino:'l',distor:'l',indom:'l'};
+const PSZ={compy:'s',dilo:'s',ptero:'s',dimorpho:'s',nano:'s',dryo:'s',micro:'s',lystro:'s',hypsi:'s',proco:'s',procera:'s',gally:'l',raptor:'l',troodon:'l',stego:'l',kentro:'l',trike:'l',sino:'l',nasuto:'l',carno:'l',allo:'l',bary:'l',metria:'l',herrera:'l',mono:'l',hadro:'l',maia:'l',euo:'l',ankylo:'l',styraco:'l',niger:'l',quetzal:'l',scorp:'l',indora:'l',spinoc:'l',brachio:'l',dread:'l',apato:'l',trex:'l',giga:'l',carch:'l',spino:'l',distor:'l',indom:'l'};
 const PDIM={s:[1,1],m:[2,1],l:[2,2]},PNAME={s:'small',m:'medium',l:'large'};
 const pdim=k=>PDIM[PSZ[k]||'s'];
 const pcx=c=>-HALF+(c.i+.5)*T+((c.w||1)-1)*T/2, pcz=c=>-HALF+(c.j+.5)*T+((c.d||1)-1)*T/2;
@@ -232,8 +232,8 @@ const DM={
 };
 const FENCE=[{n:'Wooden',cost:100,br:.55,col:0x8a6a3a},{n:'Reinforced',cost:400,br:.28,col:0x9aa5ad},{n:'Electric',cost:900,br:.08,col:0x39d0ff}];
 const TOOLS=[
- {id:'mosa',l:'Mosasaurus',cost:3200,s:'EX 22 · lake apex, needs a lake of 4+'},
- {id:'tylo',l:'Tylosaurus',cost:3400,s:'EX 24 · fast lake predator, lake of 4+'},
+ {id:'mosa',l:'Mosasaurus',cost:3200,s:'EX 22 · lake apex, needs a 3x2+ lake'},
+ {id:'tylo',l:'Tylosaurus',cost:3400,s:'EX 24 · fast lake predator, needs a 3x2+ lake'},
  {id:'pen:compy',l:'Compsognathus',s:'EX 3 · small'},{id:'pen:proco',l:'Procompsognathus',s:'EX 4 · venom pack'},
  {id:'pen:micro',l:'Microceratus',s:'EX 2 · tiny herd'},{id:'pen:nano',l:'Othnielosaurus',s:'EX 3 · tiny herd'},
  {id:'pen:lystro',l:'Lystrosaurus',s:'EX 3 · tusked'},{id:'pen:hypsi',l:'Hypsilophodon',s:'EX 3 · fast small herd'},
@@ -316,7 +316,7 @@ function loft(rings,c,seg){
  for(let i=0;i<n-1;i++){
   for(let j=0;j<seg;j++){
    const a=i*row+j,b=a+row,c1=a+1,d=b+1;
-   idx.push(a,b,c1,c1,b,d);
+   idx.push(a,c1,b,c1,d,b);
   }
  }
  // End caps
@@ -347,8 +347,20 @@ function mkPen(c,i,j){
  if(sp.fly){const rf=new THREE.Mesh(new THREE.BoxGeometry(W-.3,.06,D-.3),new THREE.MeshBasicMaterial({color:0xdfe8f0,transparent:true,opacity:.25}));rf.position.y=2.6;f.add(rf)}
  g.add(f);c.fenceG=f;
  g.add(box(.1,1.3,.1,0x3a3a3a,W/2-.5,.65,D/2+.15));g.add(box(.9,.5,.08,sp.col,W/2-.5,1.25,D/2+.15));
- const dg=new THREE.Group(),area=w*dd,n=Math.min(sp.cnt,TOUCH?2:(area>1?4:3)),sc=Math.min(1,.95*Math.sqrt(area)/sp.sz)*(sp.cnt>1?.8:1);
- for(let q=0;q<n;q++){const d=makeDino(c.sp,sp.sz*sc);d.position.set(n>1?(-W/2+(q+.5)*W/n)*.7:0,.1,(q%2?.5:-.4)*D/T);d.rotation.y=q*1.3;dg.add(d)}
+ const dg=new THREE.Group(),area=w*dd,n=Math.min(sp.cnt,TOUCH?2:(area>1?4:3));
+ const cols=n>1?Math.ceil(Math.sqrt(n)):1,rows=Math.ceil(n/cols),cw=(W-1.2)/cols,cd=(D-1.2)/rows;
+ for(let q=0;q<n;q++){
+  const d=makeDino(c.sp,sp.sz),col=q%cols,row=Math.floor(q/cols);
+  const rot=n===1?(W===D?Math.PI/4:(W>D?Math.PI/2:0)):(cw>cd?Math.PI/2:0)+(q%2?.35:-.35);
+  let f=1;
+  try{
+   const bb=new THREE.Box3().setFromObject(d),bs=bb.getSize(new THREE.Vector3()),L=bs.z,wd=bs.x,cs=Math.abs(Math.cos(rot)),sn=Math.abs(Math.sin(rot));
+   const ex=L*sn+wd*cs,ez=L*cs+wd*sn;
+   if(ex>0&&ez>0)f=Math.min(1,cw/ex,cd/ez);
+  }catch(e){f=Math.min(1,.95*Math.sqrt(area)/sp.sz)}
+  d.scale.setScalar(f);d.rotation.y=rot;
+  d.position.set(n>1?-W/2+.6+(col+.5)*cw:0,.1,n>1?-D/2+.6+(row+.5)*cd:0);dg.add(d);
+ }
  for(let q=0;q<(c.extra||0);q++){const d=makeDino(c.sp,sp.sz*.45);d.position.set((q-1)*.8,.1,.9*(q%2?-1:1)*D/T);d.rotation.y=q*2.1;dg.add(d)}
  g.add(dg);c.dinoG=dg;
  g.position.set(pcx(c),0,pcz(c));return g;
@@ -611,7 +623,7 @@ function makeDino(k,s){
  }
  if(p.sail){
   const sh=bh*1.35;
-  const sm=new THREE.Mesh(new THREE.CylinderGeometry(bl*.32,bl*.42,.07*z,12,1,false,0,Math.PI),mat(0x8a2f2f,0,1));
+  const sm=new THREE.Mesh(new THREE.CylinderGeometry(bl*.32,bl*.42,.07*z,12,1,false,0,Math.PI),new THREE.MeshLambertMaterial({color:0x8a2f2f,flatShading:false,side:THREE.DoubleSide}));
   sm.rotation.z=Math.PI/2;sm.rotation.y=Math.PI/2;sm.scale.set(1,1,sh/(bl*.38));
   sm.position.set(0,cy+ry*.72,-bl*.04);body.add(sm);
   for(let q=0;q<7;q++){const u=(q+.5)/7,ang=u*Math.PI,sl=sh*Math.sin(ang);body.add(limb(.022*z,.032*z,sl,p.stripe,0,cy+ry*.72+sl*.48,-bl*.04-Math.cos(ang)*bl*.34,0,0,5))}
@@ -883,7 +895,7 @@ function place(i,j){
  if(t==='mosa'||t==='tylo'){
   const msp=SP[t];
   if(!c||c.type!=='water'){tip('Place the '+msp.n+' on a water tile.');return}
-  if(lakeComp(i,j).length<4){tip('The lake needs 4 or more connected water tiles.');return}
+  if(!lakeOK(lakeComp(i,j))){tip('The lake needs 6+ connected water tiles including a 3x2 stretch, so it can stay in the water.');return}
   if(lakeComp(i,j).some(q=>S.grid.get(q.i+','+q.j).mosa)){tip('This lake already has a marine reptile.');return}
   if(S.money<msp.cost){tip('Not enough funds.');return}
   S.money-=msp.cost;c.mosa=t;addBuildMosa(c,t);chaosMix(i*53+j*11+9);tip(msp.n+' in the lake. Stay off the shore.');hud();return;
@@ -2104,6 +2116,38 @@ function lakeComp(i,j){
  while(q.length){const[a,b]=q.pop(),k=a+','+b;if(seen.has(k)||!waterAt(a,b))continue;seen.add(k);out.push({i:a,j:b});for(const d of DIRS)q.push([a+d[0],b+d[1]])}
  return out;
 }
+
+function lakeOK(lake){
+ if(lake.length<6)return false;
+ const set=new Set(lake.map(t=>t.i+','+t.j));
+ for(const t of lake){
+  for(const[w,h]of[[3,2],[2,3]]){let ok=true;for(let a=0;a<w&&ok;a++)for(let b=0;b<h&&ok;b++)if(!set.has((t.i+a)+','+(t.j+b)))ok=false;if(ok)return true}
+ }
+ return false;
+}
+const wetAt=(x,z)=>waterAt(Math.floor((x+HALF)/T),Math.floor((z+HALF)/T));
+const MOFF=[1.5,.5,-.9,-2.2,-3.6,-4.6];
+function marOK(x,z,h){
+ const sx=Math.sin(h),cz_=Math.cos(h);
+ for(const o of MOFF)if(!wetAt(x+sx*o,z+cz_*o))return false;
+ for(const o of[0,-2.2])for(const sg of[-1,1])if(!wetAt(x+sx*o+cz_*sg*.9,z+cz_*o-sx*sg*.9))return false;
+ return true;
+}
+function safeMar(lake,fx,fz){
+ for(let t=0;t<40;t++){
+  const q=lake[Math.floor(Math.random()*lake.length)],x=cx(q.i)+(Math.random()-.5)*T,z=cz(q.j)+(Math.random()-.5)*T;
+  const hd=Math.atan2(x-fx,z-fz);if(marOK(x,z,hd)&&marOK(fx,fz,hd))return{x,z};
+ }
+ return null;
+}
+function startMar(lake){
+ for(let t=0;t<80;t++){
+  const q=lake[Math.floor(Math.random()*lake.length)],x=cx(q.i)+(Math.random()-.5)*T,z=cz(q.j)+(Math.random()-.5)*T;
+  for(const h of[0,Math.PI/2,Math.PI,-Math.PI/2])if(marOK(x,z,h))return{x,z,h};
+ }
+ let mx=0,mz=0;for(const q of lake){mx+=cx(q.i);mz+=cz(q.j)}
+ return{x:mx/lake.length,z:mz/lake.length,h:0};
+}
 function makeMosa(k){
  const sp=SP[k||'mosa']||SP.mosa;
  const g=new THREE.Group(),dk=sp.dk||0x2f4a5c,bl=sp.bl||0xaac0c8,seg=[];
@@ -2150,23 +2194,27 @@ function makeMosa(k){
   const fin=new THREE.Mesh(new THREE.ConeGeometry(.42,1.65,6),mat(dk,0,1));
   fin.rotation.z=-sx*1.32;fin.rotation.y=-sx*.28;fin.scale.set(.2,1,1.15);fin.position.set(sx*1.12,-.28,-.55);g.add(fin);
  }
+ g.scale.setScalar(.6);
  g.rig={seg,head,jaw};return g;
 }
 function addBuildMosa(c,k){
  const mk=k||(c.mosa===true?'mosa':c.mosa)||'mosa';
- const m=makeMosa(mk);m.position.set(cx(c.i),-.12,cz(c.j));world.add(m);
- S.bm.push({c,k:mk,m,x:cx(c.i),z:cz(c.j),tx:cx(c.i),tz:cz(c.j),h:Math.random()*6.28,ph:Math.random()*6,snap:0});
+ const st=startMar(lakeComp(c.i,c.j)),m=makeMosa(mk);m.position.set(st.x,-.12,st.z);m.rotation.y=st.h;world.add(m);
+ S.bm.push({c,k:mk,m,x:st.x,z:st.z,tx:st.x,tz:st.z,h:st.h,ph:Math.random()*6,snap:0,blk:0});
 }
 function bmUpdate(dt){
  for(let i=S.bm.length-1;i>=0;i--){
   const b=S.bm[i];
   if(!b.c.mosa){world.remove(b.m);S.bm.splice(i,1);continue}
   const lake=lakeComp(b.c.i,b.c.j);
-  if(lake.length<4){b.c.mosa=false;world.remove(b.m);S.bm.splice(i,1);hud();continue}
-  if(Math.hypot(b.tx-b.x,b.tz-b.z)<1.2){const t=lake[Math.floor(Math.random()*lake.length)];b.tx=cx(t.i);b.tz=cz(t.j);if(Math.random()<.2)b.snap=.7}
+  if(!lakeOK(lake)){b.c.mosa=false;world.remove(b.m);S.bm.splice(i,1);hud();continue}
+  if(Math.hypot(b.tx-b.x,b.tz-b.z)<1.2||b.blk>.6){const t=safeMar(lake,b.x,b.z);if(t){b.tx=t.x;b.tz=t.z}b.blk=0;if(Math.random()<.2)b.snap=.7}
   let df=Math.atan2(b.tx-b.x,b.tz-b.z)-b.h;while(df>Math.PI)df-=6.2832;while(df<-Math.PI)df+=6.2832;
-  b.h+=Math.max(-2.2*dt,Math.min(2.2*dt,df));
-  const sp=(SP[b.k]||SP.mosa).sp*.85*S.speed;b.x+=Math.sin(b.h)*sp*dt;b.z+=Math.cos(b.h)*sp*dt;b.ph+=dt*5;
+  {const oh=b.h;b.h+=Math.max(-2.2*dt,Math.min(2.2*dt,df));if(!marOK(b.x,b.z,b.h)&&marOK(b.x,b.z,oh)){b.h=oh;b.blk+=dt}}
+  const sp=(SP[b.k]||SP.mosa).sp*.85*S.speed,nx=b.x+Math.sin(b.h)*sp*dt,nz=b.z+Math.cos(b.h)*sp*dt;
+  if(marOK(nx,nz,b.h)){b.x=nx;b.z=nz;b.blk=0}else b.blk+=dt;
+  if(b.blk>2.5){const st=startMar(lake);b.x=st.x;b.z=st.z;b.h=st.h;b.tx=st.x;b.tz=st.z;b.blk=0}
+  b.ph+=dt*5;
   b.snap=Math.max(0,b.snap-dt);
   b.m.position.set(b.x,-.1+Math.sin(b.ph*.5)*.08,b.z);b.m.rotation.y=b.h;
   b.m.rig.seg.forEach((s,q)=>{s.rotation.y=Math.sin(b.ph-q*.9)*.22});
@@ -2174,11 +2222,11 @@ function bmUpdate(dt){
  }
 }
 function spawnMosas(){
- for(const b of S.bm)world.remove(b.m);S.bm=[];
+ const old=S.bm.slice();for(const b of S.bm)world.remove(b.m);S.bm=[];
  for(const c of S.grid.values())if(c.type==='water'&&c.mosa){
-  const k=c.mosa===true?'mosa':c.mosa,sp=SP[k];
-  const m=makeMosa(k);m.position.set(cx(c.i),-.2,cz(c.j));world.add(m);
-  S.dinos.push({k,sp,mesh:m,x:cx(c.i),z:cz(c.j),ci:c.i,cj:c.j,tx:cx(c.i),tz:cz(c.j),h:0,hp:sp.hp,v:0,dead:0,id:did++,ph:0,st:'swim',tm:0,aggro:false,lunge:0});
+  const k=c.mosa===true?'mosa':c.mosa,sp=SP[k],ob=old.find(b=>b.c===c),st=ob?{x:ob.x,z:ob.z,h:ob.h}:startMar(lakeComp(c.i,c.j));
+  const m=makeMosa(k);m.position.set(st.x,-.2,st.z);world.add(m);
+  S.dinos.push({k,sp,mesh:m,x:st.x,z:st.z,ci:c.i,cj:c.j,tx:st.x,tz:st.z,h:st.h,hp:sp.hp,v:0,dead:0,id:did++,ph:0,st:'swim',tm:0,aggro:false,lunge:0});
  }
 }
 function aiMosa(d,dt){
@@ -2188,14 +2236,15 @@ function aiMosa(d,dt){
  d.aggro=near.l<13;
  if(d.st==='lunge'){
   d.tm-=dt;d.lunge=Math.sin(Math.max(0,d.tm)/.7*Math.PI);
-  if(d.tm>.25&&d.tm<.45&&Math.hypot(P.x-d.x,P.z-d.z)<4.8&&!d.hit){d.hit=true;S.mosaHit=S.t;hurt(d.sp.dmg);spark(P.x,1.2,P.z,10,0xffffff)}
+  if(d.tm>.25&&d.tm<.45&&Math.hypot(P.x-d.x,P.z-d.z)<6.4&&!d.hit){d.hit=true;S.mosaHit=S.t;hurt(d.sp.dmg);spark(P.x,1.2,P.z,10,0xffffff)}
   if(d.tm<=0){d.st='swim';d.lunge=0;d.tm=1.8}
   return;
  }
  d.tm=Math.max(0,d.tm-dt);
- if(d.aggro){d.tx=cx(near.q.i);d.tz=cz(near.q.j);if(near.l<4.6&&d.tm<=0){d.st='lunge';d.tm=.7;d.hit=false;AUdino(d,'roar');return}}
- else if(Math.hypot(d.tx-d.x,d.tz-d.z)<1.3){const t=lake[Math.floor(Math.random()*lake.length)];d.tx=cx(t.i);d.tz=cz(t.j)}
- steer(d,d.tx,d.tz,d.sp.sp*(d.aggro?1.35:.7),dt);
+ if(d.aggro){d.tx=cx(near.q.i);d.tz=cz(near.q.j);if(near.l<5.4&&d.tm<=0){d.st='lunge';d.tm=.7;d.hit=false;AUdino(d,'roar');return}}
+ else if(Math.hypot(d.tx-d.x,d.tz-d.z)<1.3||d.blk>.6){const t=safeMar(lake,d.x,d.z);if(t){d.tx=t.x;d.tz=t.z}d.blk=0}
+ {const ox=d.x,oz=d.z,oh=d.h;steer(d,d.tx,d.tz,d.sp.sp*(d.aggro?1.35:.7),dt);if(!marOK(d.x,d.z,d.h)){d.x=ox;d.z=oz;d.v=0;d.blk=(d.blk||0)+dt;if(marOK(ox,oz,oh))d.h=oh}
+  if(d.blk>2.5){const st=startMar(lake);d.x=st.x;d.z=st.z;d.h=st.h;d.tx=st.x;d.tz=st.z;d.blk=0}}
 }
 function animMosa(d,dt){
  d.ph+=dt*(3+(d.v||0));const y=-.15+(d.lunge||0)*2.1+Math.sin(d.ph*.5)*.08;
