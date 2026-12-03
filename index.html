@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Isla Nublar Park</title>
+<title>Chaos Park</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik:wght@400;500;600&display=swap">
 <style>
@@ -17,6 +17,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #top{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:4px 20px;padding:8px max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-right,0px));background:linear-gradient(var(--panel),rgba(19,32,26,.82));border-bottom:1px solid var(--line)}
 .st{min-width:0}.st small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .st b{font:400 24px/1 var(--disp);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#rideBar{position:absolute;left:50%;top:74px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 8px 6px 14px;background:rgba(10,16,12,.82);border:1px solid var(--acc);font-size:12px;color:var(--fg);z-index:3;max-width:calc(100% - 24px)}#rideBar[hidden]{display:none}#rideBar button{padding:5px 10px;font-size:12px}
 #hint{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:74px;display:flex;flex-direction:column;gap:6px;max-width:min(340px,calc(100% - 32px));pointer-events:none}
 #tip{padding:6px 10px;background:rgba(19,32,26,.9);border:1px solid var(--line);color:var(--dim);font-size:12px}
 #fc{padding:7px 10px;background:rgba(19,32,26,.95);border:1px solid var(--line);border-left:4px solid var(--ice);font-size:12px;line-height:1.35}
@@ -105,6 +106,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div class="st"><small>Guards</small><b id="sG">0</b></div>
 <div class="st" id="sDn"><small>Dinosaurs</small><b id="sDv">0</b><div id="sDl"></div></div>
 </div>
+<div id="rideBar" hidden><span id="rideTxt"></span><button id="rideX">Exit ride</button></div>
 <div id="hint"><div id="fc" hidden></div><div id="tk" hidden></div><div id="tip">Click a tile to build.</div></div>
 <div id="dock">
 <div class="row scroll" id="tools"></div>
@@ -122,7 +124,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div id="tc" hidden><div class="zone" id="zl"></div><div class="zone" id="zr"></div><div id="stick"><i></i></div>
 <button class="tb" id="bF" aria-label="Fire">FIRE</button><button class="tb" id="bR" aria-label="Reload">RELOAD</button><button class="tb" id="bFl" aria-label="Flare">FLARE</button><button class="tb" id="bN" aria-label="Night vision">NVG</button><button class="tb" id="bB" aria-label="Goat bait">BAIT</button><button class="tb" id="bE" aria-label="Drive the Explorer" hidden>DRIVE</button></div>
 <button id="snd" aria-label="Toggle sound">Sound on</button>
-<div id="ov"><div class="card"><h1>Isla Nublar Park</h1><p id="ovt"></p><p class="d" id="ovd"></p><button id="ovb">Start building</button></div></div>
+<div id="ov"><div class="card"><h1>Chaos Park</h1><p id="ovt"></p><p class="d" id="ovd"></p><button id="ovb">Start building</button></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -168,6 +170,7 @@ const TOOLS=[
  {id:'pen:spino',l:'Spinosaurus',s:'EX 24 · apex'},
  {id:'road',l:'Road',cost:50,s:'Faster escape'},{id:'gen',l:'Generator',cost:600,s:'Powers 4 electric pens'},
  {id:'track',l:'Tour track',cost:90,s:'Guide rail, lay a loop'},{id:'explorer',l:'Ford Explorer',cost:1800,s:'Runs the track, tour income'},
+ {id:'gyro',l:'Gyrosphere',cost:1400,s:'Rolls free on open ground, tour income'},{id:'ride',l:'Ride along',cost:0,s:'Click a tour vehicle, drag to look'},
  {id:'water',l:'Lake',cost:80,s:'Scenery, pens beside it earn more'},{id:'hill',l:'Hill',cost:60,s:'Scenery, blocks sight and movement'},
  {id:'shop',l:'Gift shop',cost:700,s:'Income, crowds add pen noise'},{id:'cafe',l:'Cafe',cost:500,s:'Income, crowds add pen noise'},{id:'hotel',l:'Hotel',cost:1800,s:'More visitors, noisy'},{id:'lab',l:'Lab',cost:2500,s:'Embryo worth $12,000, heavy'},
  {id:'guard',l:'Guard post',cost:350,s:'Fewer breaches, ammo'},{id:'bunker',l:'Bunker',cost:500,s:'Heals you later'},
@@ -570,6 +573,7 @@ function tileAt(cxp,cyp){
  return(i<0||j<0||i>=G||j>=G)?null:{i,j};
 }
 function place(i,j){
+ if(S.tool==='ride'){const r=vehicleNear(i,j);if(!r){tip('No tour vehicle near that tile. Place an Explorer or a Gyrosphere, then click it.');return}startRide(r);return}
  if(reserved(i,j)){tip('Reserved for the control room and the main gate.');return}
  const k=i+','+j,c=S.grid.get(k),t=S.tool;
  if(t==='explorer'){
@@ -579,16 +583,23 @@ function place(i,j){
   if(S.money<costOf(t)){tip('Not enough funds.');return}
   S.money-=costOf(t);addExplorer(i,j);tip('Explorer on the track. It needs 2 or more connected tiles to run, and about 1 per 4 tiles of track.');hud();return;
  }
+ if(t==='gyro'){
+  if(c&&c.type!=='road'&&c.type!=='track'){tip('Gyrospheres need open ground, a road or a track tile.');return}
+  if(S.gyros.length>=8){tip('The park only has 8 Gyrospheres.');return}
+  if(S.money<costOf(t)){tip('Not enough funds.');return}
+  S.money-=costOf(t);addGyro(i,j);tip('Gyrosphere out. It roams within about 3 tiles of here and pays for each pen it can see.');hud();return;
+ }
  if(t==='mosa'){
   if(!c||c.type!=='water'){tip('Place the Mosasaurus on a water tile.');return}
   if(lakeComp(i,j).length<4){tip('The lake needs 4 or more connected water tiles.');return}
   if(lakeComp(i,j).some(q=>S.grid.get(q.i+','+q.j).mosa)){tip('This lake already has a Mosasaurus.');return}
   if(S.money<SP.mosa.cost){tip('Not enough funds.');return}
-  S.money-=SP.mosa.cost;c.mosa=true;addFin(c);chaosMix(i*53+j*11+9);tip('Mosasaurus in the lake. Stay off the shore.');hud();return;
+  S.money-=SP.mosa.cost;c.mosa=true;addBuildMosa(c);chaosMix(i*53+j*11+9);tip('Mosasaurus in the lake. Stay off the shore.');hud();return;
  }
  if(t==='erase'){
+  {const g=gyroNear(i,j);if(g){if(S.ride&&S.ride.v===g)exitRide();world.remove(g.mesh);S.gyros.splice(S.gyros.indexOf(g),1);S.money+=700;hud();return}}
   if(!c)return;
-  if(c.type==='track'){const e=explorerAt(i,j);if(e){world.remove(e.mesh);S.exps.splice(S.exps.indexOf(e),1);S.money+=900;hud();return}}S.money+=Math.round(costOfCell(c)/2);world.remove(c.mesh);S.grid.delete(k);
+  if(c.type==='track'){const e=explorerAt(i,j);if(e){if(S.ride&&S.ride.v===e)exitRide();world.remove(e.mesh);S.exps.splice(S.exps.indexOf(e),1);S.money+=900;hud();return}}S.money+=Math.round(costOfCell(c)/2);world.remove(c.mesh);S.grid.delete(k);
  }else if(t==='fence'){
   if(!c||c.type!=='pen'||c.fence===S.fence)return;
   if(S.money<costOf(t)){tip('Not enough funds.');return}
@@ -618,9 +629,10 @@ function explorerAt(i,j){return S.exps.find(e=>e.mv&&e.p>=.5?(e.i+e.mv[0]===i&&e
 /* builder pointer handling: tap builds, drag pans, pinch or wheel zooms */
 const ptr=new Map();let pinch0=0,dist0=0,moved=false,pang=0;
 cvs.addEventListener('contextmenu',e=>e.preventDefault());
-cvs.addEventListener('wheel',e=>{if(!S||S.phase!=='build')return;e.preventDefault();BC.dist*=e.deltaY>0?1.08:.93;camClamp()},{passive:false});
+cvs.addEventListener('wheel',e=>{if(!S||S.phase!=='build')return;e.preventDefault();if(S.ride)return;BC.dist*=e.deltaY>0?1.08:.93;camClamp()},{passive:false});
 cvs.addEventListener('pointerdown',e=>{
  if(!S||S.phase!=='build')return;
+ if(S.ride){S.ride.drag=true;S.ride.lx=e.clientX;S.ride.ly=e.clientY;try{cvs.setPointerCapture(e.pointerId)}catch(x){}return}
  try{cvs.setPointerCapture(e.pointerId)}catch(x){}
  ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,b:e.button});
  if(ptr.size===2){const a=[...ptr.values()];pinch0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);dist0=BC.dist;pang=Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x)}
@@ -628,6 +640,7 @@ cvs.addEventListener('pointerdown',e=>{
 });
 cvs.addEventListener('pointermove',e=>{
  if(!S||S.phase!=='build')return;
+ if(S.ride){const R=S.ride;if(R.drag){R.yaw-=(e.clientX-R.lx)*.005;R.pitch=Math.max(-1.2,Math.min(1.2,R.pitch-(e.clientY-R.ly)*.005));R.lx=e.clientX;R.ly=e.clientY}return}
  const p=ptr.get(e.pointerId);
  if(!p){const t=tileAt(e.clientX,e.clientY);if(!t){marker.visible=false;return}marker.visible=true;marker.position.set(cx(t.i),.12,cz(t.j));tip(describe(t.i,t.j));return}
  const dx=e.clientX-p.x,dy=e.clientY-p.y;
@@ -646,6 +659,7 @@ cvs.addEventListener('pointermove',e=>{
 });
 function pend(e){
  if(!S||S.phase!=='build')return;
+ if(S.ride){S.ride.drag=false;return}
  const p=ptr.get(e.pointerId);if(!p)return;
  const wasOne=ptr.size===1;ptr.delete(e.pointerId);
  if(wasOne&&!moved&&p.b===0&&e.type==='pointerup'){const t=tileAt(e.clientX,e.clientY);if(t)place(t.i,t.j)}
@@ -654,7 +668,7 @@ function pend(e){
 cvs.addEventListener('pointerup',pend);cvs.addEventListener('pointercancel',pend);
 function fresh(){
  S={phase:'build',money:10000,day:1,dayT:0,grid:new Map(),tool:'pen:compy',fence:0,kills:0,hp:100,ammo:40,
-    yaw:0,pitch:0,dinos:[],solids:[],gateOpen:false,t:0,rerollT:0,caches:new Set(),fireCd:0,noise:0,speed:1,exps:[],H:24+Math.floor(Math.random()*9),rain:0,flash:0,wx:0,obj:0,cs:0x9e3779b9,bf:[],rng:null,wind:0};
+    yaw:0,pitch:0,dinos:[],solids:[],gateOpen:false,t:0,rerollT:0,caches:new Set(),fireCd:0,noise:0,speed:1,exps:[],gyros:[],bm:[],ride:null,H:24+Math.floor(Math.random()*9),rain:0,flash:0,wx:0,obj:0,cs:0x9e3779b9,bf:[],rng:null,wind:0};
  BC.tx=0;BC.tz=4;BC.rot=0;BC.rotT=0;BC.dist=TOUCH?200:170;
  rollLandmarks();buildWorld();genTerrain();buildUI();resize();lighting(false);camClamp();hud();
  $('go').textContent='Speed x1';AU.setRain(0);$('fc').hidden=true;$('tk').hidden=true;planEvents();$('hint').hidden=false;$('fade').style.opacity=0;
@@ -687,6 +701,8 @@ function rebuildSolids(){
  }
 
  for(const e of S.exps){if(S.drive&&S.drive.e===e)continue;const q=e.mesh.position,al=Math.abs(Math.sin(e.mesh.rotation.y))>.7;s.push({x:q.x,z:q.z,hx:al?1.9:1,hz:al?1:1.9})}
+
+ for(const g of S.gyros)s.push({x:g.x,z:g.z,hx:1.5,hz:1.5});
  S.solids=s;
 }
 function collide(o,r){
@@ -762,6 +778,8 @@ function mkExplorer(){
  b(1.0,.12,.16,0xe5533d,0,1.9,.62,0x661a10); // light bar
  b(.9,.5,.04,glass,0,1.2,.82);               // windshield
  b(.4,.14,.06,0x0e1316,0,.7,1.76);           // grille
+ for(const sx of[-.4,.4]){b(.42,.12,.5,0x3a342c,sx,1.12,-.35);b(.42,.62,.12,0x3a342c,sx,1.42,-.62)} // seats
+ b(1.5,.2,.35,0x25282b,0,1.16,.7);b(.34,.05,.34,0x15171a,-.4,1.32,.5); // dash, wheel
  for(const sx of[-1,1]){
   b(.28,.18,.06,0xfff2c0,sx*.58,.86,1.77,0xfff2b0);
   for(const sz of[-1.15,1.15])b(.26,.62,.62,0x15171a,sx*.86,.36,sz);
@@ -817,7 +835,13 @@ function tourStats(){
   if(eff>0)pens.forEach(pn=>pn.touring=true);
   out.rev+=ex*eff*40;out.eff+=eff;out.ex+=ex;
  }
- out.upkeep=out.track*3+out.exps*40;
+ out.gyros=S.gyros.length;
+ for(const g of S.gyros){
+  const gi=Math.floor((g.hx+HALF)/T),gj=Math.floor((g.hz+HALF)/T),pens=new Set();
+  for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const q=S.grid.get((gi+a)+','+(gj+b));if(q&&q.type==='pen')pens.add(q)}
+  let ex=0;pens.forEach(pn=>{ex+=SP[pn.sp].ex;pn.touring=true});out.rev+=ex*28;out.ex+=ex;
+ }
+ out.upkeep=out.track*3+out.exps*40+out.gyros*35;
  return out;
 }
 
@@ -1176,7 +1200,7 @@ let mouseDown=false,dragging=false,mdX=0,mdY=0,mdT=0;
 const TC={on:false,x:0,y:0},FIRE={on:false};
 document.addEventListener('keydown',e=>{
  keys[e.code]=true;
- if(S&&S.phase==='build'){if(e.code==='KeyQ')BC.rotT-=Math.PI/4;if(e.code==='KeyE')BC.rotT+=Math.PI/4}
+ if(S&&S.phase==='build'){if(S.ride){if(e.code==='Escape'||e.code==='KeyX')exitRide();if(e.code==='ArrowLeft')S.ride.yaw+=.15;if(e.code==='ArrowRight')S.ride.yaw-=.15}else{if(e.code==='KeyQ')BC.rotT-=Math.PI/4;if(e.code==='KeyE')BC.rotT+=Math.PI/4}}
  if(S&&S.phase==='escape'){
   if(e.code==='KeyE')interact();
   if(e.code==='KeyR')reload();if(e.code==='KeyF')throwFlare();if(e.code==='KeyB')placeBait();if(e.code==='KeyN')setNVG(!S.nvg);
@@ -1255,7 +1279,7 @@ function nextDay(){
  if(S.day>=S.H)beginStorm();
 }
 function beginStorm(){
- S.phase='storm';S.stormT=0;S.nextCollapse=2;S.first=true;S.flashCd=.4;S.fading=false;
+ S.phase='storm';S.stormT=0;S.nextCollapse=2;S.first=true;S.flashCd=.4;S.fading=false;exitRide();
  S.o=stats();S.rng=mulberry(S.cs);S.wind=sr()*6.2832;S.bf.push('the wind came from '+Math.round(S.wind*57.3)+' degrees');
  {const sc=new Map();for(const c of S.o.pens)sc.set(c,SP[c.sp].th+(Math.sin(S.wind)*cx(c.i)+Math.cos(S.wind)*cz(c.j))/HALF*3+sr()*2);S.queue=S.o.pens.slice().sort((a,b)=>sc.get(b)-sc.get(a));const fl=S.o.pens.filter(waterAdj);if(fl.length)S.bf.push(fl.length+' pen'+(fl.length>1?'s':'')+' beside the lake flooded early')}
  P.x=0;P.z=-HALF+10;rebuildSolids();
@@ -1834,6 +1858,112 @@ function mulberry(a){return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>
 function sr(){return S.rng?S.rng():Math.random()}
 
 /* ---------- Mosasaurus: lives in a lake, strikes anything near the shore ---------- */
+/* ---------- Gyrospheres: roll freely on open ground, pay for the pens they can see ---------- */
+const GYR=1.5;
+function gyroPass(x,z){
+ const i=Math.floor((x+HALF)/T),j=Math.floor((z+HALF)/T);
+ if(i<0||j<0||i>=G||j>=G||reserved(i,j))return false;
+ const c=S.grid.get(i+','+j);return !c||c.type==='road'||c.type==='track';
+}
+function mkGyro(){
+ const g=new THREE.Group(),ball=new THREE.Group(),cab=new THREE.Group();
+ const gl=new THREE.Mesh(new THREE.SphereGeometry(GYR,20,14),new THREE.MeshLambertMaterial({color:0xbfe8ff,transparent:true,opacity:.2,depthWrite:false}));gl.castShadow=false;ball.add(gl);
+ const rm=()=>new THREE.MeshLambertMaterial({color:0x2a3a44,flatShading:true});
+ const r1=new THREE.Mesh(new THREE.TorusGeometry(GYR,.05,6,28),rm());
+ const r2=new THREE.Mesh(new THREE.TorusGeometry(GYR,.05,6,28),rm());r2.rotation.y=Math.PI/2;
+ const r3=new THREE.Mesh(new THREE.TorusGeometry(GYR,.05,6,28),rm());r3.rotation.x=Math.PI/2;
+ ball.add(r1,r2,r3);
+ const b=(w,h,d,c,x,y,z,e)=>{const m=box(w,h,d,c,x,y,z,e);cab.add(m);return m};
+ b(.7,.12,.6,0xd8d2c4,0,-.55,0);b(.62,.55,.12,0xd8d2c4,0,-.25,-.28);b(.14,.5,.14,0x2a3a44,0,-.9,0);   // seat, back, post
+ b(.34,.1,.3,0xe2b53a,0,-1.3,0);                       // base
+ b(.1,.1,.4,0x3a3f44,.34,-.3,.1);b(.1,.1,.4,0x3a3f44,-.34,-.3,.1);   // grab bars
+ cab.position.y=0;ball.position.y=GYR;cab.position.y=GYR+.1;
+ g.add(ball);g.add(cab);g.ball=ball;g.cab=cab;return g;
+}
+function addGyro(i,j){
+ const m=mkGyro(),x=cx(i),z=cz(j);m.position.set(x,0,z);world.add(m);
+ const g={x,z,hx:x,hz:z,h:Math.random()*6.28,v:0,pt:null,ptT:0,mesh:m};S.gyros.push(g);rebuildSolids();return g;
+}
+function gyroNear(i,j){
+ const x=cx(i),z=cz(j);return S.gyros.find(g=>Math.hypot(g.x-x,g.z-z)<T*.75);
+}
+const _ga=new THREE.Vector3();
+function gyroUpdate(dt){
+ for(const g of S.gyros){
+  g.ptT-=dt;
+  if(!g.pt||Math.hypot(g.pt.x-g.x,g.pt.z-g.z)<1.2||g.ptT<=0){
+   g.pt=null;
+   for(let n=0;n<10&&!g.pt;n++){
+    const a=Math.random()*6.2832,r=3+Math.random()*10,px=g.hx+Math.sin(a)*r,pz=g.hz+Math.cos(a)*r;
+    if(gyroPass(px,pz)&&gyroPass((px+g.x)/2,(pz+g.z)/2)){g.pt={x:px,z:pz};g.ptT=14}
+   }
+   if(!g.pt){g.ptT=1;g.v*=.9;continue}
+  }
+  let df=Math.atan2(g.pt.x-g.x,g.pt.z-g.z)-g.h;while(df>Math.PI)df-=6.2832;while(df<-Math.PI)df+=6.2832;
+  g.h+=Math.max(-2*dt,Math.min(2*dt,df));
+  const sp=(S.speed>1?1.6:1)*3.2*Math.max(.25,1-Math.abs(df)*.5);
+  const nx=g.x+Math.sin(g.h)*sp*dt,nz=g.z+Math.cos(g.h)*sp*dt;
+  if(gyroPass(nx,nz)&&Math.hypot(nx-g.hx,nz-g.hz)<14){
+   const d=Math.hypot(nx-g.x,nz-g.z);g.x=nx;g.z=nz;g.v=sp;
+   _ga.set(Math.cos(g.h),0,-Math.sin(g.h));g.mesh.ball.rotateOnWorldAxis(_ga,d/GYR);
+  }else{g.pt=null;g.v=0}
+  g.mesh.position.set(g.x,Math.sin(S.t*6+g.hx)*.01,g.z);
+  g.mesh.cab.rotation.x=Math.sin(S.t*2.2+g.hz)*.03;
+ }
+}
+
+/* ---------- ride along: first-person view from inside a tour vehicle ---------- */
+function vehicleNear(i,j){
+ const x=cx(i),z=cz(j);let best=null,bd=7;
+ for(const e of S.exps){const d=Math.hypot(e.mesh.position.x-x,e.mesh.position.z-z);if(d<bd){bd=d;best={t:'exp',v:e}}}
+ for(const g of S.gyros){const d=Math.hypot(g.x-x,g.z-z);if(d<bd){bd=d;best={t:'gyro',v:g}}}
+ return best;
+}
+function startRide(r){
+ S.ride={t:r.t,v:r.v,yaw:r.t==='gyro'?Math.PI+r.v.h:0,pitch:-.05,drag:false,lx:0,ly:0};
+ if(marker)marker.visible=false;cam.rotation.order='YXZ';
+ $('rideTxt').textContent='Riding in the '+(r.t==='exp'?'Ford Explorer':'Gyrosphere')+'. '+(TOUCH?'Drag to look around.':'Drag to look around, arrow keys also turn, Esc to exit.');
+ $('rideBar').hidden=false;$('dock').hidden=true;$('hint').hidden=true;
+}
+function exitRide(){
+ if(!S||!S.ride)return;
+ S.ride=null;$('rideBar').hidden=true;
+ if(S.phase==='build'){$('dock').hidden=false;$('hint').hidden=false;hud();tip('Back at the builder.')}
+}
+function rideCam(){
+ const R=S.ride;let x,y,z,yaw;
+ if(R.t==='exp'){
+  const e=R.v,p=e.mesh.position,c=Math.cos(e.h),s=Math.sin(e.h),lx=-.42,lz=.1;
+  x=p.x+lx*c+lz*s;z=p.z-lx*s+lz*c;y=1.55+Math.sin(S.t*9+e.i)*.015;yaw=e.h+Math.PI+R.yaw;
+ }else{const g=R.v;x=g.x;z=g.z;y=GYR+.35+Math.sin(S.t*2.2+g.hz)*.02;yaw=R.yaw}
+ cam.position.set(x,y,z);cam.rotation.set(R.pitch,yaw,0);
+}
+$('rideX').onclick=()=>exitRide();
+
+/* ---------- build phase: the Mosasaurus actually swims the lake ---------- */
+function addBuildMosa(c){
+ const m=makeMosa(),tiles=lakeComp(c.i,c.j).map(t=>({x:cx(t.i),z:cz(t.j)}));world.add(m);
+ const b={c,m,x:cx(c.i),z:cz(c.j),h:Math.random()*6.28,v:0,tiles,pt:null,ptT:0,rt:0,mouth:0};S.bm.push(b);return b;
+}
+function bmUpdate(dt){
+ for(let q=S.bm.length-1;q>=0;q--){
+  const b=S.bm[q];
+  if(S.grid.get(b.c.i+','+b.c.j)!==b.c||!b.c.mosa){world.remove(b.m);S.bm.splice(q,1);continue}
+  b.rt-=dt;if(b.rt<=0){b.rt=1.5;b.tiles=lakeComp(b.c.i,b.c.j).map(t=>({x:cx(t.i),z:cz(t.j)}))}
+  if(!inWater(b.x,b.z)){const t=b.tiles[0];b.x=t.x;b.z=t.z}
+  b.ptT-=dt;
+  if(!b.pt||Math.hypot(b.pt.x-b.x,b.pt.z-b.z)<1.5||b.ptT<=0){const t=b.tiles[Math.floor(Math.random()*b.tiles.length)];b.pt={x:t.x+(Math.random()-.5)*2,z:t.z+(Math.random()-.5)*2};b.ptT=8}
+  let df=Math.atan2(b.pt.x-b.x,b.pt.z-b.z)-b.h;while(df>Math.PI)df-=6.2832;while(df<-Math.PI)df+=6.2832;
+  b.h+=Math.max(-1.6*dt,Math.min(1.6*dt,df));
+  const sp=(S.speed>1?1.5:1)*(1.9+S.wx*1.2),nx=b.x+Math.sin(b.h)*sp*dt,nz=b.z+Math.cos(b.h)*sp*dt;
+  if(inWater(nx,nz)){b.x=nx;b.z=nz;b.v=sp}else if(inWater(nx,b.z)){b.x=nx;b.v=sp*.6}else if(inWater(b.x,nz)){b.z=nz;b.v=sp*.6}else{b.v=0;b.pt=null}
+  b.mouth=Math.max(0,b.mouth-dt);if(Math.random()<dt*.15)b.mouth=.8;
+  const r=b.m.rig;b.m.position.set(b.x,.14+Math.sin(S.t*2+b.c.i)*.04,b.z);b.m.rotation.y=b.h;b.m.rotation.z=Math.sin(S.t*1.3+b.c.j)*.04;
+  r.seg.forEach((s,i)=>{s.rotation.y=Math.sin(S.t*(b.v>.5?3.5:1.5)-i*.9)*(b.v>.5?.28:.1)});
+  r.head.rotation.y=Math.sin(S.t*1.7)*.12;r.head.rotation.x=Math.sin(S.t*1.1)*.05;r.jaw.rotation.x=b.mouth>0?.6:0;
+ }
+}
+
 function lakeComp(i,j){
  const out=[],seen=new Set([i+','+j]),q=[[i,j]];
  while(q.length){const[a,b]=q.pop();out.push({i:a,j:b});for(const[da,db]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(a+da)+','+(b+db),n=S.grid.get(k);if(n&&n.type==='water'&&!seen.has(k)){seen.add(k);q.push([a+da,b+db])}}}
@@ -1860,14 +1990,16 @@ function lakeEdge(d,x,z){
  return{x:bx,z:bz,d:bd};
 }
 function spawnMosas(){
- const seen=new Set();
+ const seen=new Set(),old=S.bm||[];S.bm=[];
  for(const c of S.grid.values()){
   if(c.type!=='water'||!c.mosa||seen.has(c.i+','+c.j))continue;
   const comp=lakeComp(c.i,c.j);comp.forEach(t=>seen.add(t.i+','+t.j));
   for(const t of comp){const q=S.grid.get(t.i+','+t.j);if(q.mosaG){q.mesh.remove(q.mosaG);q.mosaG=null}}
   const m=makeMosa(),sp=SP.mosa;world.add(m);
   S.dinos.push({k:'mosa',sp,mesh:m,x:cx(c.i),z:cz(c.j),h:Math.random()*6.28,hp:sp.hp,st:'idle',tm:0,aggro:false,id:did++,ph:0,v:0,dead:0,side:1,stalk:0,wx:0,wz:0,hitDone:false,stag:0,bob:0,wtm:0,cd:0,y:0,ang:0,tiles:comp.map(t=>({x:cx(t.i),z:cz(t.j)}))});
+  const ob=old.find(b=>comp.some(t=>t.i===b.c.i&&t.j===b.c.j)),d=S.dinos[S.dinos.length-1];if(ob){d.x=ob.x;d.z=ob.z;d.h=ob.h}
  }
+ old.forEach(b=>world.remove(b.m));
 }
 function aiMosa(d,dt){
  if(d.st==='sleep'||d.st==='stun'){d.v=0;d.tm-=dt;if(d.tm<=0)d.st='idle';return}
@@ -2002,9 +2134,9 @@ function loop(now){
    if(c.dinoG)c.dinoG.children.forEach((m,q)=>{const r=m.rig;if(!r)return;r.tail.forEach((t,i)=>{t.rotation.y=Math.sin(S.t*(1.4+S.wx*3)+q-i)*(.25+S.wx*.2)});r.head.rotation.y=Math.sin(S.t*(.8+S.wx*2.2)+q*2+c.i)*(.4+S.wx*.5)});
    if(c.rattle&&c.fenceG){c.fenceG.position.x=Math.sin(S.t*38+c.i*3)*.05*(.5+S.wx);c.fenceG.position.z=Math.cos(S.t*31+c.j)*.04*(.5+S.wx)}
   }
-  tourUpdate(dt);
-  BC.rot+=(BC.rotT-BC.rot)*Math.min(1,dt*8);camBuild();
- }else if(S.phase==='storm')stormUpdate(dt);
+  tourUpdate(dt);gyroUpdate(dt);bmUpdate(dt);
+  if(S.ride)rideCam();else{BC.rot+=(BC.rotT-BC.rot)*Math.min(1,dt*8);camBuild()}
+ }else if(S.phase==='storm'){stormUpdate(dt);bmUpdate(dt)}
  else if(S.phase==='escape')updateEscape(dt);
 if(S.phase!=='build'&&S.exps.length)tourHazards();
  rainDraw();AU.setRain(Math.min(1,S.rain||0));
@@ -2013,7 +2145,7 @@ if(S.phase!=='build'&&S.exps.length)tourHazards();
 $('snd').onclick=()=>{AU.init();$('snd').textContent=AU.toggle()?'Sound off':'Sound on'};
 addEventListener('pointerdown',()=>AU.init(),{once:true});addEventListener('keydown',()=>AU.init(),{once:true});
 fresh();
-showOv('Isla Nublar Park','Opening season starts now. Build enclosures, add power and security, and fill the park with animals people will pay to see. Keep an eye on the forecast.',
+showOv('Chaos Park','Opening season starts now. Build enclosures, add power and security, and fill the park with animals people will pay to see. Keep an eye on the forecast.',
  TOUCH?'Tap to build, drag to pan, pinch to zoom.':'Pick a tool, click the grid, drag or use the wheel to move the camera.','Start building',()=>{$('ov').hidden=true});
 requestAnimationFrame(loop);
 })();
