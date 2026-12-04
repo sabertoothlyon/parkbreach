@@ -1384,6 +1384,7 @@ const ENDS={
  king:['The King','Open ground, long grass, and a pack that had flanked you before you saw the first one.'],
  carr:['The Carr','The banyan tree was supposed to be safe. Raptors have never respected a high hide.'],
  eaten:['The Park Wins','The park you built ate you.'],
+ chicken:['The Chicken','Of everything on the island, it was the chicken. Gallus gallus domesticus, a very small dinosaur, and it did not care how that sounded.'],
  swarm:['The Nibblers','Small teeth, bad odds and no way to count them in the dark. They did not need to be big.'],
  pack:['The Pack','They split, circled and closed. By the time you saw the second one, the third was already behind you.'],
  ambush:['The Ambush','A long grass blind, a big hunter and a short, quiet charge. You never got the shot off.'],
@@ -1434,6 +1435,7 @@ function pickEnding(win){
  if(k==='carno')return'diego';
  if(k==='trex'||k==='spino'||k==='giga'||k==='carch')return(S.jeepT>0||S.obj>=2)?'regis':'baselton';
  if(k==='raptor'||k==='troodon'){if(dd(LM.tree)<14)return'carr';if(raps>=3)return'king';return'guards'}
+ if(k==='chicken')return'chicken';
  if(k&&SP[k]){const gr=subOf(SP[k].water?k:'pen:'+k),GE={'Small hunters':'swarm','Raptors':'pack','Large hunters':'ambush','Tyrant & apex':'tyrant','Small herbivores':'stampede','Duckbills & domes':'stampede','Therizinos & oddities':'stampede','Horned':'gore','Armored':'swing','Giants':'footfall','Prehistoric reptiles':'jaws','Flyers':'skyfall','Marine':'lagoon','Hybrids':'splice'};if(GE[gr])return GE[gr]}
  return'eaten';
 }
@@ -3082,6 +3084,7 @@ const NEWSP=[
 ['aquilops','Aquilops','micro','Small herbivores',.4,260,0x7a9a8a,null,null],
 ['psitta','Psittacosaurus','hypsi','Small herbivores',.65,420,0x9a7a4a,{bill:1,nl:.45},null],
 ['proto','Protoceratops','micro','Small herbivores',.8,620,0xaa9a6a,{frill:1,nasal:0,quad:1,lh:.5,bl:1.4,bh:.7,bw:.7,hl:.7,hh:.4,hw:.4,tl:1,nl:.3,nu:-.1},{cnt:4,sp:7}],
+['chicken','Chicken','gally','Small herbivores',.3,150,0xf4f0e8,{bl:.7,bh:.55,bw:.45,lh:.45,lw:.05,nl:.35,nu:.5,hl:.22,hh:.16,hw:.13,tl:.12,arm:0,bill:1,hcrest:.5,nasal:0,stripe:0xe8e0d0,belly:0xfffaf0},{hp:6,dmg:2,cnt:6,sp:5.5,prov:10}],
 ['homalo','Homalocephale','dryo','Duckbills & domes',.85,720,0x8a7a5a,{dome:1},null],
 ['pachy','Pachycephalosaurus','hadro','Duckbills & domes',1.2,1300,0x7a6a5a,{dome:1,bill:0,hcrest:0},{prov:12,lunge:8,wu:.6}],
 ['stygi','Stygimoloch','hadro','Duckbills & domes',1.0,1100,0x8a5a4a,{dome:2,bill:0,hcrest:0},{prov:12,lunge:8,wu:.6}],
