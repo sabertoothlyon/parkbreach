@@ -399,6 +399,7 @@ function mkTile(c,i,j){
  if(c.type==='guard'){g.add(box(1.5,3,1.5,0x4a5a6b,0,1.5,0));g.add(box(2.2,.4,2.2,0x2d3640,0,3.2,0));g.add(box(1.7,.5,1.7,0x6b7b8c,0,3.55,0));g.add(box(1.2,.35,.1,0xffe9a0,0,2.6,.78,0x998844))}
  if(c.type==='bunker'){g.add(box(3,1.4,3,0x5a6156,0,.7,0));g.add(box(1,1,.2,0x1e221c,0,.55,1.55));g.add(box(3.2,.2,3.2,0x434a40,0,1.5,0));g.add(box(.3,.3,.1,0x5fd18a,.9,1.0,1.55,0x1a6a3a))}
  if(c.type==='coast'){g.add(box(T*.5,.12,T*.5,0x4a4f58,0,.06,0));g.add(box(T*.25,.05,T*.25,0xc83a2a,0,.14,0))}
+ if(c.type==='coop'){g.add(box(1.7,1.0,1.3,0xa05a3a,0,.5,0));g.add(box(1.9,.15,1.5,0x6a3a2a,0,1.08,0));g.add(box(.45,.5,.06,0x2a1a10,-.3,.4,.67));g.add(box(.6,.08,.7,0x8a6a3a,.55,.12,.9));for(let q=0;q<3;q++){const eg=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),mat(0xfff4e0));eg.scale.y=1.25;eg.position.set(.42+q*.15,.26,.9);g.add(eg)}}
  if(c.type==='tree'){c.tv=c.tv||Math.random();const n=2+((c.tv*3)|0);for(let q=0;q<n;q++){const a=q/n*6.283+c.tv*5,r=q?1.0:0,hh=2+((c.tv*7+q*1.3)%1)*1.6;g.add(box(.25,hh*.45,.25,0x6b4a2a,Math.cos(a)*r,hh*.22,Math.sin(a)*r));const f=new THREE.Mesh(new THREE.ConeGeometry(.85,hh*.9,7),mat(q%2?0x2f6a2c:0x3a7a32));f.position.set(Math.cos(a)*r,hh*.45+hh*.45,Math.sin(a)*r);f.castShadow=true;g.add(f)}}
  if(c.type==='rock'){c.tv=c.tv||Math.random();for(let q=0;q<3;q++){const a=q*2.1+c.tv*6,sc=q?.55:1;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.95*sc,0),mat(q%2?0x7d7f80:0x6a6c6e));m.position.set(Math.cos(a)*(q?1.1:0),.6*sc,Math.sin(a)*(q?1.1:0));m.rotation.set(c.tv*q,a,0);m.scale.y=.75;m.castShadow=true;g.add(m)}}
  if(c.type==='hedge'){for(let q=-1;q<=1;q++){g.add(box(1.2,1.1,1.5,q%2?0x2f6a2c:0x3a7a32,q*1.2,.55,0));g.add(box(.5,.3,.7,0x4a8a3a,q*1.2,1.2,0))}}
@@ -933,14 +934,15 @@ let S=null,marker=null;
 const keys={};
 const BC={tx:0,tz:4,dist:78,rot:0,rotT:0};
 function stats(){
- const o={ex:0,th:0,gens:0,guards:0,roads:0,elec:0,pens:[],shops:0,cafes:0,hotels:0,labs:0,amphs:0,rests:0,powers:0,maint:0,rhq:0,coastN:0},vis=[],fh=[],fm=[],fv=[];
+ const o={ex:0,th:0,gens:0,guards:0,roads:0,elec:0,pens:[],shops:0,cafes:0,hotels:0,labs:0,amphs:0,rests:0,powers:0,maint:0,rhq:0,coastN:0,eggs:0,eggInc:0},vis=[],fh=[],fm=[],fv=[],cp=[];
  for(const c of S.grid.values()){
   if(c.type==='pen'){const sp=SP[c.sp],x=c.extra||0;o.ex+=sp.ex+Math.ceil(sp.ex/3)*x;o.th+=sp.th+Math.ceil(sp.th/2)*x;o.pens.push(c);if(c.fence===2)o.elec++}
   else if(c.type==='water'&&c.mosa){const msp=SP[c.mosa===true?'mosa':c.mosa];o.ex+=msp.ex;o.th+=msp.th;o.mosas=(o.mosas||0)+1}
   else if(c.type==='gen')o.gens++;else if(c.type==='guard')o.guards++;else if(c.type==='road')o.roads++;
-  else if(c.type==='shop'){o.shops++;vis.push(c)}else if(c.type==='cafe'){o.cafes++;vis.push(c)}else if(c.type==='hotel'){o.hotels++;vis.push(c)}else if(c.type==='lab')o.labs++;else if(c.type==='feedh')fh.push(c);else if(c.type==='feedm')fm.push(c);else if(c.type==='view'){fv.push(c);vis.push(c)}else if(c.type==='amph')o.amphs++;else if(c.type==='rest')o.rests++;else if(c.type==='power')o.powers++;else if(c.type==='maint')o.maint++;else if(c.type==='rangerhq')o.rhq++;
+  else if(c.type==='shop'){o.shops++;vis.push(c)}else if(c.type==='cafe'){o.cafes++;vis.push(c)}else if(c.type==='hotel'){o.hotels++;vis.push(c)}else if(c.type==='lab')o.labs++;else if(c.type==='feedh')fh.push(c);else if(c.type==='feedm')fm.push(c);else if(c.type==='view'){fv.push(c);vis.push(c)}else if(c.type==='amph')o.amphs++;else if(c.type==='rest')o.rests++;else if(c.type==='power')o.powers++;else if(c.type==='maint')o.maint++;else if(c.type==='rangerhq')o.rhq++;else if(c.type==='coop')cp.push(c);
  }
  o.lab=o.labs;
+ {let ch=0,eg=0;for(const c of o.pens){c.eggs=0;if(c.sp!=='chicken'||c.open)continue;const nr=f=>Math.abs(f.i-c.i)<=2&&Math.abs(f.j-c.j)<=2;let e=SP.chicken.cnt*(1+(fh.some(nr)?.5:0)+(cp.some(nr)?1:0));ch++;if(ch>3)e*=.5;c.eggs=Math.round(e);eg+=e}o.eggs=Math.round(eg);o.eggInc=o.eggs*5}
  {let cb=0;for(const p of coasterPaths())if(p.valid){o.coastN+=p.tiles.length;const ys=coasterYs(p),rg=Math.max(...ys)-Math.min(...ys);cb+=Math.min(6,Math.max(0,Math.round((rg-2)/1.2)))}o.ex+=Math.min(12,Math.round(o.coastN/3))+Math.min(8,cb)}
  for(const c of o.pens){const nr=f=>Math.abs(f.i-c.i)<=2&&Math.abs(f.j-c.j)<=2;if(SP[c.sp].passive){if(fh.some(nr))o.ex+=2}else if(fm.some(nr))o.ex+=2;if(fv.some(nr))o.ex+=3}
  for(const c of o.pens){let w=0,h=0,n=0,n2=0;for(let a=-1;a<=(c.w||1);a++)for(let b=-1;b<=(c.d||1);b++){const q=S.grid.get((c.i+a)+','+(c.j+b));if(q&&q.type==='water')w=1;if(q&&q.type==='hill')h=1;if(q&&(q.type==='tree'||q.type==='rock'||q.type==='hedge'))n2++}o.ex+=w*2+h+Math.min(4,n2);for(const v of vis)if(Math.abs(v.i-c.i)<=2&&Math.abs(v.j-c.j)<=2)n++;c.crowd=n}
@@ -948,7 +950,7 @@ function stats(){
  o.tour=tourStats();
  o.vis=Math.round(o.ex*20*(1+Math.min(.4,o.hotels*.1+(o.shops+o.cafes)*.02+o.amphs*.06+o.rests*.015))*(.85+(S.rating==null?50:S.rating)/100*.3));
  o.shop=(o.ex>0?o.shops*(150+o.ex*4)+o.cafes*(100+o.ex*3)+o.hotels*(400+o.ex*8)+o.amphs*(200+o.ex*5):0)-o.amphs*40-o.rests*10-(fh.length+fm.length)*10-o.shops*20-o.cafes*15-o.hotels*80-o.labs*60;
- o.inc=o.ex*30*(1+Math.min(.5,o.roads*.02))-o.guards*20-o.gens*30-o.powers*90-o.maint*30-o.rhq*90+(o.ex>0?Math.min(40,o.coastN)*22:0)-o.coastN*8+o.tour.rev-o.tour.upkeep+o.shop;
+ o.inc=o.ex*30*(1+Math.min(.5,o.roads*.02))-o.guards*20-o.gens*30-o.powers*90-o.maint*30-o.rhq*90+o.eggInc+(o.ex>0?Math.min(40,o.coastN)*22:0)-o.coastN*8+o.tour.rev-o.tour.upkeep+o.shop;
  return o;
 }
 function costOf(t){
@@ -1120,7 +1122,8 @@ function placePen(i,j,sp){
  chaosMix(ai*131+aj*7+sp.length*3+sp.charCodeAt(sp.length-1)+Math.floor(S.money));
  retrackAround(ai,aj);hud();
 }
-function describe(i,j){
+function describe(i,j){let s0=describe0(i,j);let c=S.grid.get(i+','+j);if(c&&c.type==='penpart')c=c.a;if(c&&c.type==='pen'&&c.sp==='chicken'&&!c.open)s0+=' Eggs per day: '+(c.eggs||0)+'.';return s0}
+function describe0(i,j){
  let c=S.grid.get(i+','+j);if(c&&c.type==='penpart')c=c.a;
  if(reserved(i,j)){const N={tree:'Banyan tree',jeep:'Parked jeep',visitor:'Visitor center',pad:'Helipad',power:'Substation'};for(const k in LM){const l=LM[k];if(i>=l.i0&&i<=l.i1&&j>=l.j0&&j<=l.j1)return N[k]+' (reserved).'}return 'Control room (reserved).'}
  if(!c)return 'Empty tile ('+i+','+j+').';
@@ -1199,7 +1202,7 @@ function chanceFor(c,mult){
  return Math.min(.95,b*mult);
 }
 function rebuildSolids(){
- const s=[{x:0,z:-HALF+3,hx:3.2,hz:2.2},{x:LM.tree.x,z:LM.tree.z,hx:1.2,hz:1.2},{x:LM.visitor.x,z:LM.visitor.z,hx:5.8,hz:3.2},{x:LM.power.x-1,z:LM.power.z,hx:2.2,hz:1.5}],H={pen:2,gen:1.3,guard:.9,bunker:1.5,hill:1.9,coast:.3,tree:.8,rock:1.2,hedge:1.4,rangerhq:1.4,feedh:.7,feedm:.7,view:1.4,amph:1.6,rest:.9,power:1.6,maint:1.3};
+ const s=[{x:0,z:-HALF+3,hx:3.2,hz:2.2},{x:LM.tree.x,z:LM.tree.z,hx:1.2,hz:1.2},{x:LM.visitor.x,z:LM.visitor.z,hx:5.8,hz:3.2},{x:LM.power.x-1,z:LM.power.z,hx:2.2,hz:1.5}],H={pen:2,gen:1.3,guard:.9,bunker:1.5,hill:1.9,coop:.9,coast:.3,tree:.8,rock:1.2,hedge:1.4,rangerhq:1.4,feedh:.7,feedm:.7,view:1.4,amph:1.6,rest:.9,power:1.6,maint:1.3};
  if(!(S.obj>=2))s.push({x:LM.jeep.x,z:LM.jeep.z,hx:2.1,hz:1.3});
  for(const c of S.grid.values()){
   if(c.type==='road'||c.type==='track'||c.type==='water'||c.type==='penpart'||(c.type==='pen'&&c.open))continue;
@@ -1876,7 +1879,8 @@ function forecastFor(day,H){
 }
 function postForecast(m){const e=$('fc');e.textContent=m.t;e.className='s'+m.s;e.hidden=false}
 function nextDay(){
- S.day++;S.money+=Math.max(0,stats().inc);chaosMix(S.day*977+Math.floor(S.money));hud();ctDay();
+ S.day++;const st0=stats();S.money+=Math.max(0,st0.inc);chaosMix(S.day*977+Math.floor(S.money));hud();ctDay();
+ if(st0.eggs)postTicker('Egg sales today: '+st0.eggs+' eggs, +'+fmt(st0.eggInc)+'.',0);
  const m=forecastFor(S.day,S.H);if(m)postForecast(m);
  if(S.day>=8&&S.day<S.H)hatchCheck();
  const ev=S.ev&&S.ev[S.day];if(ev&&S.day<S.H)runEvent(ev);
@@ -3046,7 +3050,7 @@ const SUBS={
 const CATS=[
  {id:'creatures',l:'Creatures',subs:Object.keys(SUBS)},
  {id:'tours',l:'Tours',ids:['road','track','explorer','gyro','coast','coastup','coastdn','coastrs','ride']},
- {id:'park',l:'Park',ids:['shop','cafe','hotel','lab','feedh','feedm','view','amph','rest']},
+ {id:'park',l:'Park',ids:['shop','cafe','hotel','lab','coop','feedh','feedm','view','amph','rest']},
  {id:'nature',l:'Scenery',ids:['water','hill','tree','rock','hedge']},
  {id:'safety',l:'Power & staff',ids:['gen','power','guard','maint','rangerhq','bunker']},
  {id:'tools',l:'Tools',ids:['fence','erase']}
@@ -3342,6 +3346,7 @@ function startDive(c){
  $('uw').style.display='block';
 }
 /* ---------- roller coaster ---------- */
+TOOLS.push({id:'coop',l:'Chicken coop',cost:300,s:'Chicken pens within 2 tiles lay double eggs'});
 TOOLS.push({id:'coast',l:'Coaster track',cost:140,s:'Loop of 8+ tiles, or a straight line. Trains run it. Rideable'},
  {id:'coastup',l:'Raise track',cost:20,s:'Click a coaster tile: +1 m, neighbors +0.5 m'},
  {id:'coastdn',l:'Lower track',cost:20,s:'Click a coaster tile: -1 m, neighbors -0.5 m'},
