@@ -17,6 +17,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #top{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:4px 20px;padding:8px max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-right,0px));background:linear-gradient(var(--panel),rgba(19,32,26,.82));border-bottom:1px solid var(--line)}
 .st{min-width:0}.st small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .st b{font:400 24px/1 var(--disp);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#pcur{position:fixed;width:18px;height:18px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000,0 0 8px #000;pointer-events:none;z-index:99;transform:translate(-50%,-50%)}
 #rideBar{position:absolute;left:50%;top:74px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 8px 6px 14px;background:rgba(10,16,12,.82);border:1px solid var(--acc);font-size:12px;color:var(--fg);z-index:3;max-width:calc(100% - 24px)}#rideBar[hidden]{display:none}#rideBar button{padding:5px 10px;font-size:12px}
 #hint{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:74px;display:flex;flex-direction:column;gap:6px;max-width:min(340px,calc(100% - 32px));pointer-events:none}
 #tip{padding:6px 10px;background:rgba(19,32,26,.9);border:1px solid var(--line);color:var(--dim);font-size:12px}
@@ -111,6 +112,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div class="st"><small>Rating</small><b id="sR">★★★☆☆ 50</b></div>
 <div class="st" id="sDn"><small>Dinosaurs</small><b id="sDv">0</b><div id="sDl"></div></div>
 </div>
+<div id="pcur" hidden></div>
 <div id="rideBar" hidden><span id="rideTxt"></span><button id="rideX">Exit ride</button></div>
 <div id="hint"><div id="fc" hidden></div><div id="tk" hidden></div><div id="tip">Click a tile to build.</div></div>
 <div id="dock">
@@ -267,7 +269,7 @@ const TOOLS=[
  {id:'pen:indom',l:'Indominus Rex',s:'EX 38 · hybrid, smart apex'},
  {id:'road',l:'Road',cost:50,s:'Visitor access'},{id:'gen',l:'Generator',cost:600,s:'Powers 4 electric pens'},
  {id:'track',l:'Tour track',cost:90,s:'Guide rail, lay a loop'},{id:'explorer',l:'Ford Explorer',cost:1800,s:'Runs the track, tour income'},
- {id:'gyro',l:'Gyrosphere',cost:1400,s:'Runs the track, tour income'},{id:'ride',l:'Ride along',cost:0,s:'Click a tour vehicle, drag to look'},
+ {id:'gyro',l:'Gyrosphere',cost:1400,s:'Runs the track, tour income'},{id:'ride',l:'Ride along',cost:0,s:'Click a tour vehicle, viewing gallery or amphitheater, drag to look'},
  {id:'water',l:'Lake',cost:80,s:'Scenery, pens beside it earn more'},{id:'hill',l:'Hill',cost:60,s:'Scenery, pens beside it earn more'},
  {id:'shop',l:'Gift shop',cost:700,s:'Income, crowds add pen noise'},{id:'cafe',l:'Cafe',cost:500,s:'Income, crowds add pen noise'},
  {id:'hotel',l:'Hotel',cost:1800,s:'More visitors, noisy'},{id:'lab',l:'Lab',cost:2500,s:'Research: unlocks creature tiers. Heavy'},
@@ -397,7 +399,7 @@ function mkTile(c,i,j){
  if(c.type==='feedh'){g.add(box(1.7,.5,.8,0x8a6a3a,0,.25,0));g.add(box(1.5,.25,.6,0x9ab04a,0,.58,0));g.add(box(.12,1.1,.12,0x6a4a2a,-.75,.55,-.5));g.add(box(.12,1.1,.12,.75?0x6a4a2a:0,.75,.55,-.5))}
  if(c.type==='feedm'){g.add(box(1.7,.5,.8,0x6a4a3a,0,.25,0));g.add(box(1.3,.22,.55,0xb03a2a,0,.58,0));g.add(box(.12,1.1,.12,0x4a4a4a,-.75,.55,-.5));g.add(box(.12,1.1,.12,0x4a4a4a,.75,.55,-.5))}
  if(c.type==='view'){g.add(box(3,.5,2.2,0x7a7468,0,.25,0));g.add(box(3.2,.2,2.4,0x4a5a6b,0,2.3,0));for(const x of[-1.4,1.4])for(const z of[-1,1])g.add(box(.14,1.8,.14,0x2d3640,x,1.4,z));g.add(box(3,.35,.08,0x2d3640,0,.95,1.05));g.add(box(2.6,.25,.5,0x9a948a,0,.6,-.6))}
- if(c.type==='amph'){g.add(box(3.2,.4,1.2,0x8a8478,0,.2,.9));g.add(box(3.2,.4,.9,0x9a948a,0,.6,.45));g.add(box(3,.3,1.1,0x6a4a2a,0,.15,-1.0));g.add(box(3,1.8,.15,0x3a4a6b,0,1.1,-1.5));g.add(box(.9,.5,.06,0xffe9a0,0,1.5,-1.4,0x998844))}
+ if(c.type==='amph'){g.add(box(3.2,.4,1.2,0x8a8478,0,.2,.9));g.add(box(3.2,.4,.9,0x9a948a,0,.6,.45));g.add(box(3,.3,1.1,0x6a4a2a,0,.15,-1.0));g.add(box(3,1.8,.15,0x3a4a6b,0,1.1,-1.5));g.add(box(.9,.5,.06,0xffe9a0,0,1.5,-1.4,0x998844));const pr=new THREE.Group();pr.add(box(.22,.45,.14,0xf2f2f2,0,.22,0));pr.add(box(.14,.14,.14,0xd8b89a,0,.55,0));pr.position.set(0,.3,-1.0);g.add(pr);g.pres=pr}
  if(c.type==='rest'){g.add(box(1.8,1.3,1.4,0xd8d0b8,0,.65,0));g.add(box(2,.15,1.6,0x6a6a6a,0,1.38,0));g.add(box(.5,.9,.06,0x3a6a8a,.4,.55,.72,0x1a3a4a));g.add(box(.3,.3,.06,0x5fd18a,-.4,1.0,.72,0x1a6a3a))}
  if(c.type==='power'){g.add(box(3,2.2,3,0x6b7a5a,0,1.1,0));g.add(box(3.2,.2,3.2,0x434a40,0,2.3,0));for(const x of[-.8,.8])g.add(box(.6,2.4,.6,0x555555,x,3.4,.8));g.add(box(1.2,1.1,.06,0x1e221c,0,.6,1.52));g.add(box(.5,.2,.06,0xffd23a,.9,1.9,1.52,0x886600))}
  if(c.type==='maint'){g.add(box(2.6,1.6,2,0xb8a040,0,.8,0));g.add(box(2.9,.2,2.3,0x5a5a5a,0,1.7,0));g.add(box(.9,1.1,.06,0x2a2a2a,0,.55,1.02));g.add(box(2.6,.15,2.05,0x2a2a2a,0,1.1,0))}
@@ -1041,7 +1043,7 @@ function tileAt(cxp,cyp){
  return(i<0||j<0||i>=G||j>=G)?null:{i,j};
 }
 function place(i,j){
- if(S.tool==='ride'){const r=vehicleNear(i,j);if(!r){tip('No tour vehicle near that tile. Place an Explorer or a Gyrosphere, then click it.');return}startRide(r);return}
+ if(S.tool==='ride'){const sc=S.grid.get(i+','+j);if(sc&&(sc.type==='view'||sc.type==='amph')){startStand(sc);return}const r=vehicleNear(i,j);if(!r){tip('Nothing to ride or view there. Click a tour vehicle, a viewing gallery or an amphitheater.');return}startRide(r);return}
  if(reserved(i,j)){tip('Reserved for the control room and the main gate.');return}
  const k=i+','+j,t=S.tool;let c=S.grid.get(k);if(c&&c.type==='penpart')c=c.a;
  if(techLocked(t)){tip(techMsg(t));return}
@@ -1122,7 +1124,7 @@ function explorerAt(i,j){return S.exps.find(e=>e.mv&&e.p>=.5?(e.i+e.mv[0]===i&&e
 /* builder pointer handling: tap builds, drag pans, pinch or wheel zooms */
 const ptr=new Map();let pinch0=0,dist0=0,moved=false,pang=0;
 cvs.addEventListener('contextmenu',e=>e.preventDefault());
-cvs.addEventListener('wheel',e=>{if(!S||S.phase!=='build')return;e.preventDefault();if(S.ride)return;BC.dist*=e.deltaY>0?1.08:.93;camClamp()},{passive:false});
+cvs.addEventListener('wheel',e=>{if(!S||S.phase!=='build')return;e.preventDefault();if(S.ride){if(S.ride.fovT)S.ride.fovT=Math.max(22,Math.min(70,S.ride.fovT*(e.deltaY>0?1.08:.93)));return}BC.dist*=e.deltaY>0?1.08:.93;camClamp()},{passive:false});
 cvs.addEventListener('pointerdown',e=>{
  if(!S||S.phase!=='build')return;
  if(S.ride){S.ride.drag=true;S.ride.lx=e.clientX;S.ride.ly=e.clientY;try{cvs.setPointerCapture(e.pointerId)}catch(x){}return}
@@ -1754,6 +1756,7 @@ function updateEscape(dt){
  if(keys.ArrowLeft)S.yaw+=1.9*dt;if(keys.ArrowRight)S.yaw-=1.9*dt;
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  if(TC.on){f+=-TC.y;r+=TC.x;run=run||Math.hypot(TC.x,TC.y)>.85}
+ if(PAD.mv){f+=-PAD.ly;r+=PAD.lx;run=run||PAD.run}
  const sy=Math.sin(S.yaw),cy=Math.cos(S.yaw);
  const mx=-sy*f+cy*r,mz=-cy*f-sy*r,ml=Math.hypot(mx,mz);
  if(S.drive)driveUpdate(dt);
@@ -1768,7 +1771,7 @@ function updateEscape(dt){
  if(Math.hypot(P.x-LM.visitor.x,P.z-LM.visitor.z)<12)S.kitT+=dt;
  baitTick(dt);extrasTick(dt);
  cam.rotation.set(S.pitch,S.yaw,0);
- if(keys.Space||FIRE.on||(mouseDown&&locked()))shoot();
+ if(keys.Space||FIRE.on||PAD.fire||(mouseDown&&locked()))shoot();
  S.rerollT+=dt;
  if(S.rerollT>(S.t<90?9:20)&&!S.powerOn){S.rerollT=0;for(const c of S.o.pens)if(!c.open&&sr()<chanceFor(c,S.t<90?1.2:.5))breach(c,false)}
  for(const c of S.grid.values()){
@@ -1867,6 +1870,7 @@ function nextDay(){
  if(S.day>=S.H)beginStorm();
 }
 function beginStorm(){
+ if(S.ride)exitRide();
  S.phase='storm';$('ctr').hidden=true;$('tut').hidden=true;S.stormT=0;S.nextCollapse=2;S.first=true;S.flashCd=.4;S.fading=false;exitRide();
  S.o=stats();S.rng=mulberry(S.cs);S.wind=sr()*6.2832;S.bf.push('the wind came from '+Math.round(S.wind*57.3)+' degrees');
  {const sc=new Map();for(const c of S.o.pens)sc.set(c,SP[c.sp].th+(Math.sin(S.wind)*pcx(c)+Math.cos(S.wind)*pcz(c))/HALF*3+sr()*2);S.queue=S.o.pens.slice().sort((a,b)=>sc.get(b)-sc.get(a));const fl=S.o.pens.filter(waterAdj);if(fl.length)S.bf.push(fl.length+' pen'+(fl.length>1?'s':'')+' beside the lake flooded early')}
@@ -2357,12 +2361,14 @@ function startRide(r){
 }
 function exitRide(){
  if(!S||!S.ride)return;
- S.ride.v.mesh.visible=true;S.ride=null;
+ S.ride.v.mesh.visible=true;if(S.ride.fov0){cam.fov=S.ride.fov0;cam.updateProjectionMatrix()}S.ride=null;
  $('rideBar').hidden=true;if(S.phase==='build')$('dock').hidden=false;camClamp();
 }
 function rideCam(){
- const R=S.ride,p=R.v.mesh.position,h=R.kind==='exp'?R.v.h:R.v.h;
- cam.position.set(p.x,R.kind==='exp'?1.55:1.35,p.z);
+ const R=S.ride,p=R.v.mesh.position,h=R.v.h;
+ if(R.cell&&S.grid.get(R.cell.i+','+R.cell.j)!==R.cell){exitRide();return}
+ if(R.fovT&&Math.abs(cam.fov-R.fovT)>.05){cam.fov=R.fovT;cam.updateProjectionMatrix()}
+ cam.position.set(p.x,R.kind==='exp'?1.55:(R.kind==='view'?1.9:(R.kind==='amph'?1.75:1.35)),p.z);
  cam.rotation.order='YXZ';cam.rotation.set(R.pitch,h+Math.PI+R.yaw,0);
 }
 $('rideX').onclick=exitRide;
@@ -2534,6 +2540,7 @@ let last=0;
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(S){
+  padTick(dt);
   if(!S.hold)S.t+=dt;
   if(S.phase==='build'){
    S.dayT+=dt*S.speed;if(S.dayT>=9){S.dayT=0;nextDay()}
@@ -2544,7 +2551,7 @@ function tick(now){
    if(keys.KeyA||keys.ArrowLeft)px-=1;if(keys.KeyD||keys.ArrowRight)px+=1;
    if(keys.KeyW||keys.ArrowUp)pz-=1;if(keys.KeyS||keys.ArrowDown)pz+=1;
    if(!S.ride&&(px||pz)){BC.tx+=(px*cs+pz*sn)*psp;BC.tz+=(-px*sn+pz*cs)*psp;camClamp()}
-   animBuild(dt);rangerTick(dt);tourUpdate(dt);gyroUpdate(dt);bmUpdate(dt);if(S.ride)rideCam();
+   animBuild(dt);rangerTick(dt);standTick(dt);tourUpdate(dt);gyroUpdate(dt);bmUpdate(dt);if(S.ride)rideCam();
   }else if(S.phase==='storm'){stormUpdate(dt);rangerTick(dt)}
   else if(S.phase==='escape'){if(!S.hold){updateEscape(dt);rangerTick(dt)}}
   if(S.phase!=='build')tourHazards();
@@ -3217,6 +3224,77 @@ function rangerPen(r){
   const sc=chanceFor(c,1)+Math.random()*.15-(c.insp===S.day?.5:0);if(sc>bs){bs=sc;best=c}}
  if(!o0)S.o=o0;
  return best;
+}
+
+/* ---------- viewing gallery and amphitheater: stand and look ---------- */
+function startStand(c){
+ const x=cx(c.i),z=cz(c.j),am=c.type==='amph';
+ let h=am?Math.PI:0;
+ if(!am){let bd=T*7,b=null;for(const p of stats().pens){const d=Math.hypot(pcx(p)-x,pcz(p)-z);if(d<bd){bd=d;b=p}}if(b)h=Math.atan2(pcx(b)-x,pcz(b)-z)}
+ startRide({kind:am?'amph':'view',v:{mesh:{visible:true,position:{x:x,z:z+(am?.5:.2)}},h:h}});
+ S.ride.cell=c;S.ride.fov0=cam.fov;S.ride.fovT=am?64:38;
+ $('rideTxt').textContent=(am?'Seated in the amphitheater':'On the viewing gallery')+' · drag to look, scroll to zoom';
+}
+function standTick(dt){
+ for(const c of S.grid.values()){if(c.type==='amph'&&c.mesh&&c.mesh.pres){const p=c.mesh.pres;p.rotation.y=Math.sin(S.t*.9+c.i)*.7;p.position.x=Math.sin(S.t*.5+c.j)*.7}}
+}
+/* ---------- controller (Gamepad API): sticks, triggers and buttons ---------- */
+const PAD={on:false,mv:false,lx:0,ly:0,rx:0,ry:0,run:false,fire:false,cx:innerWidth/2,cy:innerHeight/2,prev:{}};
+const padDz=v=>{const a=Math.abs(v||0);return a<.2?0:Math.sign(v)*(a-.2)/.8};
+function padCursorMode(){return !!S&&((S.phase==='build'&&!S.ride)||S.phase==='over'||!!S.hold||!$('ov').hidden)}
+function padCycleW(dir){if(!S||!S.have)return;const n=W.length;for(let k=1;k<=n;k++){const i=(((S.w+dir*k)%n)+n)%n;if(S.have[W[i].id]){selectW(i);return}}}
+function padPtr(type,x,y){cvs.dispatchEvent(new PointerEvent(type,{clientX:x,clientY:y,pointerId:77,button:0,pointerType:'mouse',bubbles:true,isPrimary:false}))}
+function padTick(dt){
+ if(!navigator.getGamepads)return;
+ let gl=[];try{gl=[...navigator.getGamepads()].filter(g=>g&&g.connected)}catch(e){return}
+ const pc=$('pcur');
+ if(!gl.length){if(PAD.on){PAD.on=false;PAD.mv=false;PAD.fire=false;PAD.run=false;PAD.lx=PAD.ly=PAD.rx=PAD.ry=0;pc.hidden=true;toast('Controller disconnected')}return}
+ const std=gl.find(g=>g.mapping==='standard'),jc=gl.filter(g=>/joy-?con/i.test(g.id)&&g.mapping!=='standard');
+ let A=std||gl[0],L=A,Rp=A;
+ if(!std&&jc.length>=2){L=jc.find(g=>/\(L\)/.test(g.id))||jc[0];Rp=jc.find(g=>/\(R\)/.test(g.id))||jc[1];A=Rp}
+ const B=(g,i)=>{const b=g.buttons[i];return !!b&&(b.pressed||b.value>.5)};
+ const bn=i=>B(A,i)||(L!==A&&B(L,i)&&(i===4||i===6||i===10||i>=12));
+ const bv=i=>{const b=A.buttons[i];return b?b.value:0};
+ if(!PAD.on){PAD.on=true;toast('Controller connected. '+(padCursorMode()?'Right stick moves the cursor, A clicks, left stick pans.':'Left stick moves, right stick looks, RT fires, A interacts.'))}
+ PAD.lx=padDz(L.axes[0]);PAD.ly=padDz(L.axes[1]);
+ if(L===Rp){PAD.rx=padDz(A.axes[2]);PAD.ry=padDz(A.axes[3])}else{PAD.rx=padDz(Rp.axes[0]);PAD.ry=padDz(Rp.axes[1])}
+ if(!PAD.rx&&!PAD.ry&&A.axes.length<4&&L===Rp)PAD.rx=(bn(15)?1:0)-(bn(14)?1:0);
+ const ed=(k,v)=>{const e=!!v&&!PAD.prev[k];PAD.prev[k]=!!v;return e};
+ const eA=ed('a',bn(0)),eB=ed('b',bn(1)),eX=ed('x',bn(2)),eY=ed('y',bn(3)),eLB=ed('lb',bn(4)),eRB=ed('rb',bn(5)),eSt=ed('st',bn(9)),eUp=ed('up',bn(12));
+ PAD.mv=false;PAD.fire=false;PAD.run=false;
+ if(!S){return}
+ if(S.phase==='build'&&S.ride){
+  pc.hidden=true;const R=S.ride;
+  R.yaw-=PAD.rx*2.2*dt;R.pitch=Math.max(-1.2,Math.min(1.2,R.pitch-PAD.ry*2*dt));
+  if(R.kind==='view'||R.kind==='amph')R.fovT=Math.max(22,Math.min(70,R.fovT*(1+(bv(6)-bv(7))*dt*1.2)));
+  if(eB)exitRide();
+  return;
+ }
+ if(padCursorMode()){
+  pc.hidden=false;
+  const mvx=S.phase==='build'?PAD.rx:(PAD.rx||PAD.lx),mvy=S.phase==='build'?PAD.ry:(PAD.ry||PAD.ly);
+  PAD.cx=Math.max(0,Math.min(innerWidth-1,PAD.cx+mvx*680*dt));PAD.cy=Math.max(0,Math.min(innerHeight-1,PAD.cy+mvy*680*dt));
+  pc.style.left=PAD.cx+'px';pc.style.top=PAD.cy+'px';
+  const el=document.elementFromPoint(PAD.cx,PAD.cy);
+  if(S.phase==='build'){
+   const cs=Math.cos(BC.rot),sn=Math.sin(BC.rot),psp=42*dt;
+   if(PAD.lx||PAD.ly){BC.tx+=(PAD.lx*cs+PAD.ly*sn)*psp;BC.tz+=(-PAD.lx*sn+PAD.ly*cs)*psp}
+   if(eLB)BC.rotT-=Math.PI/4;if(eRB)BC.rotT+=Math.PI/4;
+   const zz=bv(7)-bv(6);if(zz)BC.dist*=1+zz*dt*1.5;
+   camClamp();
+   if((mvx||mvy||PAD.lx||PAD.ly||zz)&&el===cvs)padPtr('pointermove',PAD.cx,PAD.cy);
+  }
+  if(eA&&el){if(el===cvs){if(S.phase==='build'){padPtr('pointermove',PAD.cx,PAD.cy);padPtr('pointerdown',PAD.cx,PAD.cy);padPtr('pointerup',PAD.cx,PAD.cy)}}else if(el.click)el.click()}
+  if(eSt&&!$('ov').hidden){const ob=$('ovb');if(ob)ob.click()}
+  return;
+ }
+ pc.hidden=true;
+ if(S.phase==='escape'){
+  PAD.mv=true;PAD.run=bn(10)||bn(6);PAD.fire=bn(7);
+  S.yaw-=PAD.rx*2.8*dt;S.pitch=Math.max(-1.3,Math.min(1.3,S.pitch-PAD.ry*2.2*dt));
+  if(eA)interact();if(eX)reload();if(eY)throwFlare();if(eB)placeBait();if(eUp)setNVG(!S.nvg);
+  if(eRB)padCycleW(1);if(eLB)padCycleW(-1);
+ }
 }
 
 const UI={cat:'creatures',sub:'Small hunters'};
