@@ -1371,6 +1371,17 @@ const ENDS={
  king:['The King','Open ground, long grass, and a pack that had flanked you before you saw the first one.'],
  carr:['The Carr','The banyan tree was supposed to be safe. Raptors have never respected a high hide.'],
  eaten:['The Park Wins','The park you built ate you.'],
+ swarm:['The Nibblers','Small teeth, bad odds and no way to count them in the dark. They did not need to be big.'],
+ pack:['The Pack','They split, circled and closed. By the time you saw the second one, the third was already behind you.'],
+ ambush:['The Ambush','A long grass blind, a big hunter and a short, quiet charge. You never got the shot off.'],
+ tyrant:['The Tyrant','It was not the biggest predator on the island. It did not have to be.'],
+ stampede:['The Stampede','Nothing in the herd meant you harm. The herd was moving, and you were in the way.'],
+ gore:['The Gore','Horns, a frill and a long charge. A herbivore with a grudge is still a predator for a few seconds.'],
+ swing:['The Swing','The armor looked slow, the tail was not. You did not hear it come around.'],
+ footfall:['The Footfall','You were not the target. You were underneath it, and it never looked down.'],
+ jaws:['The Old Jaws','Older than the dinosaurs, and it never forgot how to wait at the waterline.'],
+ skyfall:['The Skyfall','You watched the ground and the park. The attack came from above, as it always does.'],
+ splice:['The Splice','Somebody mixed two bodies and the result had no instinct for mercy. The lab notes called it a success.'],
  redemption:['Arnold\'s Redemption','Power restored, embryos secured, and you are still breathing. The park logs it as the best night shift in its history.'],
  malcolm:['The Malcolm','You made the helicopter barely alive. The first report lists you as dead. The second report corrects it.'],
  grant:['The Grant','Not a single kill. You walked out of a park full of predators and left every one of them alive.'],
@@ -1410,6 +1421,7 @@ function pickEnding(win){
  if(k==='carno')return'diego';
  if(k==='trex'||k==='spino'||k==='giga'||k==='carch')return(S.jeepT>0||S.obj>=2)?'regis':'baselton';
  if(k==='raptor'||k==='troodon'){if(dd(LM.tree)<14)return'carr';if(raps>=3)return'king';return'guards'}
+ if(k&&SP[k]){const gr=subOf(SP[k].water?k:'pen:'+k),GE={'Small hunters':'swarm','Raptors':'pack','Large hunters':'ambush','Tyrant & apex':'tyrant','Small herbivores':'stampede','Duckbills & domes':'stampede','Therizinos & oddities':'stampede','Horned':'gore','Armored':'swing','Giants':'footfall','Prehistoric reptiles':'jaws','Flyers':'skyfall','Marine':'lagoon','Hybrids':'splice'};if(GE[gr])return GE[gr]}
  return'eaten';
 }
 function saveEnd(id){
@@ -1464,6 +1476,18 @@ function aiPtero(d,dt){
   d.y+=(12-d.y)*Math.min(1,dt*2);steer(d,d.x+Math.sin(d.h)*10,d.z+Math.cos(d.h)*10,sp.sp,dt);
  }
 }
+const LOSB={tree:1,hedge:1,rock:1};
+function losClear(ax,az,bx,bz){
+ const L=Math.hypot(bx-ax,bz-az);if(L<6)return true;
+ const n=Math.min(40,Math.ceil(L/1.6));
+ for(let q=1;q<n;q++){const u=q/n,i=Math.floor((ax+(bx-ax)*u+HALF)/T),j=Math.floor((az+(bz-az)*u+HALF)/T),c=S.grid.get(i+','+j);if(c&&LOSB[c.type])return false}
+ return true;
+}
+function dinoSees(d){
+ d.losT=(d.losT||0)-1;
+ if(d.losT<=0||d.losV===undefined){d.losV=losClear(d.x,d.z,P.x,P.z);d.losT=12}
+ return d.losV;
+}
 function aiDino(d,dt){
  if(d.st==='sleep'||d.st==='stun'){
   if(d.sp.fly)d.y=Math.max(.2,(d.y||1)-10*dt);
@@ -1479,7 +1503,7 @@ function aiDino(d,dt){
  const spd=sp.sp*(1+S.o.th*.004)*(sp.rage?1+Math.max(0,1-d.hp/sp.hp)*.7:1),apex=!!sp.apex;
  if(!d.aggro){
   const sense=sp.passive?(sp.prov||14):(apex?48:36),hear=sp.passive?(sp.ai?30:0):80;
-  if(dist<sense||(S.noise>0&&dist<hear)){
+  if((dist<sense&&dinoSees(d))||(S.noise>0&&dist<hear)){
    d.aggro=true;
    if(apex){d.st='windup';d.tm=1;d.roar=true;S.shake=.7;toast(sp.n.toUpperCase()+' ROARS');AUdino(d,'roar')}
   }
@@ -1492,6 +1516,14 @@ function aiDino(d,dt){
   steer(d,d.wx,d.wz,near?spd*.3:0,dt);return;
  }
  if(sp.passive&&dist>55&&d.st!=='windup'&&d.st!=='strike'){d.aggro=false;d.st='idle';return}
+ if(sp.ai!=='herd'&&sp.ai!=='giant'&&dist>9&&['idle','charge','stalk'].includes(d.st)){
+  if(dinoSees(d)||(S.noise>0&&dist<80)){d.lk={x:P.x,z:P.z};d.lt=0}
+  else{
+   d.lt=(d.lt||0)+dt;
+   if(d.lt>(apex?12:7)){d.aggro=false;d.st='idle';d.lk=null;return}
+   if(d.lk){if(Math.hypot(d.lk.x-d.x,d.lk.z-d.z)>2){steer(d,d.lk.x,d.lk.z,spd*.8,dt);return}}
+  }
+ }
  if(!sp.passive&&S.flareList&&S.flareList.length&&(d.st==='charge'||d.st==='stalk'||d.st==='idle')){
   const fl=flareFor(d);
   if(fl&&dist>7){const df=Math.hypot(fl.x-d.x,fl.z-d.z);steer(d,fl.x,fl.z,df<3?0:spd*.85,dt);return}
