@@ -941,7 +941,7 @@ function stats(){
   else if(c.type==='shop'){o.shops++;vis.push(c)}else if(c.type==='cafe'){o.cafes++;vis.push(c)}else if(c.type==='hotel'){o.hotels++;vis.push(c)}else if(c.type==='lab')o.labs++;else if(c.type==='feedh')fh.push(c);else if(c.type==='feedm')fm.push(c);else if(c.type==='view'){fv.push(c);vis.push(c)}else if(c.type==='amph')o.amphs++;else if(c.type==='rest')o.rests++;else if(c.type==='power')o.powers++;else if(c.type==='maint')o.maint++;else if(c.type==='rangerhq')o.rhq++;
  }
  o.lab=o.labs;
- {for(const p of coasterPaths())if(p.valid)o.coastN+=p.tiles.length;o.ex+=Math.min(12,Math.round(o.coastN/3))}
+ {let cb=0;for(const p of coasterPaths())if(p.valid){o.coastN+=p.tiles.length;const ys=coasterYs(p),rg=Math.max(...ys)-Math.min(...ys);cb+=Math.min(6,Math.max(0,Math.round((rg-2)/1.2)))}o.ex+=Math.min(12,Math.round(o.coastN/3))+Math.min(8,cb)}
  for(const c of o.pens){const nr=f=>Math.abs(f.i-c.i)<=2&&Math.abs(f.j-c.j)<=2;if(SP[c.sp].passive){if(fh.some(nr))o.ex+=2}else if(fm.some(nr))o.ex+=2;if(fv.some(nr))o.ex+=3}
  for(const c of o.pens){let w=0,h=0,n=0,n2=0;for(let a=-1;a<=(c.w||1);a++)for(let b=-1;b<=(c.d||1);b++){const q=S.grid.get((c.i+a)+','+(c.j+b));if(q&&q.type==='water')w=1;if(q&&q.type==='hill')h=1;if(q&&(q.type==='tree'||q.type==='rock'||q.type==='hedge'))n2++}o.ex+=w*2+h+Math.min(4,n2);for(const v of vis)if(Math.abs(v.i-c.i)<=2&&Math.abs(v.j-c.j)<=2)n++;c.crowd=n}
  o.cap=o.gens*4+o.powers*12;o.pr=o.elec?Math.min(1,o.cap/o.elec):1;
@@ -1051,6 +1051,7 @@ function tileAt(cxp,cyp){
  return(i<0||j<0||i>=G||j>=G)?null:{i,j};
 }
 function place(i,j){
+ if(S.tool==='coastup'||S.tool==='coastdn'||S.tool==='coastrs'){const cc=S.grid.get(i+','+j);if(!cc||cc.type!=='coast'){tip('Click a coaster track tile.');return}coastAdjust(cc,S.tool);return}
  if(S.tool==='ride'){const sc=S.grid.get(i+','+j);if(sc&&(sc.type==='view'||sc.type==='amph')){startStand(sc);return}if(sc&&sc.type==='water'){startDive(sc);return}if(sc&&sc.type==='coast'){startCoaster(sc);return}const r=vehicleNear(i,j);if(!r){tip('Nothing to ride or view there. Click a tour vehicle, a viewing gallery or an amphitheater.');return}startRide(r);return}
  if(reserved(i,j)){tip('Reserved for the control room and the main gate.');return}
  const k=i+','+j,t=S.tool;let c=S.grid.get(k);if(c&&c.type==='penpart')c=c.a;
@@ -1126,7 +1127,8 @@ function describe(i,j){
  if(c.type==='pen'){const s=SP[c.sp];return s.n+' pen ('+PNAME[PSZ[c.sp]||'s']+(c.w>1||c.d>1?', '+c.w+'x'+c.d:'')+'), '+FENCE[c.fence].n+' fence. Excitement '+s.ex+'.'+(c.crowd?' Crowd noise '+c.crowd+' raises breach risk.':'')+(c.extra?' '+c.extra+' hatchling'+(c.extra>1?'s':'')+'.':'')}
  if(c.type==='track'){const t=tourStats(),e=explorerAt(i,j);return (e?'Tour track with an Explorer. ':'Tour track. ')+t.exps+' Explorer'+(t.exps===1?'':'s')+' running, tours net '+fmt(t.rev-t.upkeep)+'/day. Pens beside the track are a bit more likely to breach.'}
  if(c.type==='water'||c.type==='hill')return (c.nat?'Natural ':'')+(c.type==='water'?'lake':'hill')+'. Pens beside it are more scenic.';
- if(c.type==='coast'){const p=coasterPaths().find(p=>p.tiles.includes(c));return p&&p.valid?'Coaster, '+p.tiles.length+' tiles, '+(p.closed?'closed loop':'out and back')+'. Excitement and income.':'Coaster track. Needs a loop or a straight run of 8+ tiles, no branches.'}
+ if(c.type==='coast'){const p=coasterPaths().find(p=>p.tiles.includes(c));if(p&&p.valid){const ys=coasterYs(p),h=ys[p.tiles.indexOf(c)],n=ys.length;let st=0;for(let k=0;k<n;k++){const nx=p.closed?(k+1)%n:k+1;if(nx<n&&Math.abs(ys[nx]-ys[k])>3)st++}return 'Coaster, '+n+' tiles, '+(p.closed?'closed loop':'out and back')+'. This tile '+h.toFixed(1)+' m.'+(st?' '+st+' very steep drop'+(st>1?'s':'')+'.':'')}
+  return 'Coaster track. Needs a loop or a straight run of 8+ tiles, no branches.'}
  return TOOLS.find(q=>q.id===c.type).l+'.';
 }
 function explorerAt(i,j){return S.exps.find(e=>e.mv&&e.p>=.5?(e.i+e.mv[0]===i&&e.j+e.mv[1]===j):(e.i===i&&e.j===j))}
@@ -3041,7 +3043,7 @@ const SUBS={
 };
 const CATS=[
  {id:'creatures',l:'Creatures',subs:Object.keys(SUBS)},
- {id:'tours',l:'Tours',ids:['road','track','explorer','gyro','coast','ride']},
+ {id:'tours',l:'Tours',ids:['road','track','explorer','gyro','coast','coastup','coastdn','coastrs','ride']},
  {id:'park',l:'Park',ids:['shop','cafe','hotel','lab','feedh','feedm','view','amph','rest']},
  {id:'nature',l:'Scenery',ids:['water','hill','tree','rock','hedge']},
  {id:'safety',l:'Power & staff',ids:['gen','power','guard','maint','rangerhq','bunker']},
@@ -3337,7 +3339,10 @@ function startDive(c){
  $('uw').style.display='block';
 }
 /* ---------- roller coaster ---------- */
-TOOLS.push({id:'coast',l:'Coaster track',cost:140,s:'Loop of 8+ tiles, or a straight line. Trains run it. Rideable'});
+TOOLS.push({id:'coast',l:'Coaster track',cost:140,s:'Loop of 8+ tiles, or a straight line. Trains run it. Rideable'},
+ {id:'coastup',l:'Raise track',cost:20,s:'Click a coaster tile: +1 m, neighbors +0.5 m'},
+ {id:'coastdn',l:'Lower track',cost:20,s:'Click a coaster tile: -1 m, neighbors -0.5 m'},
+ {id:'coastrs',l:'Reset height',cost:0,s:'Click a coaster tile: back to the standard hills'});
 function coasterPaths(){
  const tiles=new Map();for(const c of S.grid.values())if(c.type==='coast')tiles.set(c.i+','+c.j,c);
  const seen=new Set(),out=[];
@@ -3355,15 +3360,34 @@ function coasterPaths(){
  }
  return out;
 }
+function coasterAuto(P0,k){const n=P0.tiles.length,ph=k/n;const y=P0.closed?1.6+1.7*Math.sin(ph*Math.PI*4)+.9*Math.sin(ph*Math.PI*6+1):1.6+2.2*Math.sin(ph*Math.PI)+1.2*Math.sin(ph*Math.PI*5);return Math.max(1,y+1.4)}
+function coasterYs(P0){return P0.tiles.map((c,k)=>c.cy!=null?c.cy:coasterAuto(P0,k))}
+function coastAdjust(c,tool){
+ const P0=coasterPaths().find(p=>p.tiles.includes(c)),ok=!!P0&&P0.valid;
+ const cl=v=>Math.max(1,Math.min(9,v));
+ if(tool==='coastrs'){for(const t of(ok?P0.tiles:[c]))t.cy=null}
+ else{
+  if(S.money<20){tip('Not enough funds.');return}
+  const dir=tool==='coastup'?1:-1;
+  if(!ok){c.cy=cl((c.cy!=null?c.cy:2.5)+dir)}
+  else{
+   const ys=coasterYs(P0),n=P0.tiles.length,idx=P0.tiles.indexOf(c);
+   P0.tiles.forEach((t,k)=>{t.cy=ys[k]});
+   c.cy=cl(ys[idx]+dir);
+   for(const d of[-1,1]){let k=idx+d;if(P0.closed)k=(k+n)%n;if(k<0||k>=n)continue;P0.tiles[k].cy=cl(ys[k]+dir*.5)}
+  }
+  S.money-=20;
+ }
+ S.coastKey=null;S.cT=0;hud();
+ tip(describe(c.i,c.j));
+}
 function coasterBuild(){
  if(S.coastG){world.remove(S.coastG);S.coastG.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
  S.coastG=new THREE.Group();S.trains=[];
  for(const P0 of coasterPaths()){
   if(!P0.valid)continue;
   const n=P0.tiles.length,pts=[];
-  for(let k=0;k<n;k++){const c=P0.tiles[k],ph=k/n;
-   let y=P0.closed?1.6+1.7*Math.sin(ph*Math.PI*4)+.9*Math.sin(ph*Math.PI*6+1):1.6+2.2*Math.sin(ph*Math.PI)+1.2*Math.sin(ph*Math.PI*5);
-   pts.push(new THREE.Vector3(cx(c.i),Math.max(1.0,y+1.4),cz(c.j)))}
+  const ys=coasterYs(P0);for(let k=0;k<n;k++){const c=P0.tiles[k];pts.push(new THREE.Vector3(cx(c.i),ys[k],cz(c.j)))}
   const curve=new THREE.CatmullRomCurve3(pts,P0.closed,'catmullrom',.5);
   S.coastG.add(new THREE.Mesh(new THREE.TubeGeometry(curve,n*14,.13,6,P0.closed),new THREE.MeshLambertMaterial({color:0xc83a2a})));
   for(const p of pts)S.coastG.add(box(.18,p.y,.18,0x6b7078,p.x,p.y/2,p.z));
@@ -3381,7 +3405,7 @@ function coasterPose(T0,uu){
 }
 function coasterTick(dt){
  S.cT=(S.cT||0)-dt;
- if(S.cT<=0){S.cT=.4;const key=[...S.grid.values()].filter(c=>c.type==='coast').map(c=>c.i+','+c.j).sort().join(';');if(key!==S.coastKey){S.coastKey=key;coasterBuild()}}
+ if(S.cT<=0){S.cT=.4;const key=[...S.grid.values()].filter(c=>c.type==='coast').map(c=>c.i+','+c.j+','+(c.cy!=null?c.cy:'a')).sort().join(';');if(key!==S.coastKey){S.coastKey=key;coasterBuild()}}
  for(const T0 of S.trains||[]){
   const h=coasterPose(T0,T0.u).p.y;
   const v=Math.min(15,3.2+Math.sqrt(Math.max(0,T0.ymax-h))*5.5)*S.speed;
