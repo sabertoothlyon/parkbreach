@@ -390,6 +390,9 @@ function mkTile(c,i,j){
  if(c.type==='gen'){g.add(box(2.4,2,2.4,0x6b6f4a,0,1,0));g.add(box(.5,1.2,.5,0x333333,.7,2.5,.7));c.lamp=box(.6,.3,.6,0xffd23a,-.6,2.1,-.6,0x886600);g.add(c.lamp)}
  if(c.type==='guard'){g.add(box(1.5,3,1.5,0x4a5a6b,0,1.5,0));g.add(box(2.2,.4,2.2,0x2d3640,0,3.2,0));g.add(box(1.7,.5,1.7,0x6b7b8c,0,3.55,0));g.add(box(1.2,.35,.1,0xffe9a0,0,2.6,.78,0x998844))}
  if(c.type==='bunker'){g.add(box(3,1.4,3,0x5a6156,0,.7,0));g.add(box(1,1,.2,0x1e221c,0,.55,1.55));g.add(box(3.2,.2,3.2,0x434a40,0,1.5,0));g.add(box(.3,.3,.1,0x5fd18a,.9,1.0,1.55,0x1a6a3a))}
+ if(c.type==='tree'){c.tv=c.tv||Math.random();const n=2+((c.tv*3)|0);for(let q=0;q<n;q++){const a=q/n*6.283+c.tv*5,r=q?1.0:0,hh=2+((c.tv*7+q*1.3)%1)*1.6;g.add(box(.25,hh*.45,.25,0x6b4a2a,Math.cos(a)*r,hh*.22,Math.sin(a)*r));const f=new THREE.Mesh(new THREE.ConeGeometry(.85,hh*.9,7),mat(q%2?0x2f6a2c:0x3a7a32));f.position.set(Math.cos(a)*r,hh*.45+hh*.45,Math.sin(a)*r);f.castShadow=true;g.add(f)}}
+ if(c.type==='rock'){c.tv=c.tv||Math.random();for(let q=0;q<3;q++){const a=q*2.1+c.tv*6,sc=q?.55:1;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.95*sc,0),mat(q%2?0x7d7f80:0x6a6c6e));m.position.set(Math.cos(a)*(q?1.1:0),.6*sc,Math.sin(a)*(q?1.1:0));m.rotation.set(c.tv*q,a,0);m.scale.y=.75;m.castShadow=true;g.add(m)}}
+ if(c.type==='hedge'){for(let q=-1;q<=1;q++){g.add(box(1.2,1.1,1.5,q%2?0x2f6a2c:0x3a7a32,q*1.2,.55,0));g.add(box(.5,.3,.7,0x4a8a3a,q*1.2,1.2,0))}}
  if(c.type==='rangerhq'){g.add(box(2.8,1.5,2.2,0x4a6b3a,0,.75,0));g.add(box(3.1,.2,2.5,0x2f3d2a,0,1.6,0));g.add(box(.8,1,.06,0x2a2a2a,0,.5,1.12));g.add(box(.08,2.6,.08,0x888888,1.2,1.3,-.9));g.add(box(.6,.4,.04,0xe0b030,1.5,2.4,-.9,0x886600))}
  if(c.type==='feedh'){g.add(box(1.7,.5,.8,0x8a6a3a,0,.25,0));g.add(box(1.5,.25,.6,0x9ab04a,0,.58,0));g.add(box(.12,1.1,.12,0x6a4a2a,-.75,.55,-.5));g.add(box(.12,1.1,.12,.75?0x6a4a2a:0,.75,.55,-.5))}
  if(c.type==='feedm'){g.add(box(1.7,.5,.8,0x6a4a3a,0,.25,0));g.add(box(1.3,.22,.55,0xb03a2a,0,.58,0));g.add(box(.12,1.1,.12,0x4a4a4a,-.75,.55,-.5));g.add(box(.12,1.1,.12,0x4a4a4a,.75,.55,-.5))}
@@ -930,7 +933,7 @@ function stats(){
  }
  o.lab=o.labs;
  for(const c of o.pens){const nr=f=>Math.abs(f.i-c.i)<=2&&Math.abs(f.j-c.j)<=2;if(SP[c.sp].passive){if(fh.some(nr))o.ex+=2}else if(fm.some(nr))o.ex+=2;if(fv.some(nr))o.ex+=3}
- for(const c of o.pens){let w=0,h=0,n=0;for(let a=-1;a<=(c.w||1);a++)for(let b=-1;b<=(c.d||1);b++){const q=S.grid.get((c.i+a)+','+(c.j+b));if(q&&q.type==='water')w=1;if(q&&q.type==='hill')h=1}o.ex+=w*2+h;for(const v of vis)if(Math.abs(v.i-c.i)<=2&&Math.abs(v.j-c.j)<=2)n++;c.crowd=n}
+ for(const c of o.pens){let w=0,h=0,n=0,n2=0;for(let a=-1;a<=(c.w||1);a++)for(let b=-1;b<=(c.d||1);b++){const q=S.grid.get((c.i+a)+','+(c.j+b));if(q&&q.type==='water')w=1;if(q&&q.type==='hill')h=1;if(q&&(q.type==='tree'||q.type==='rock'||q.type==='hedge'))n2++}o.ex+=w*2+h+Math.min(4,n2);for(const v of vis)if(Math.abs(v.i-c.i)<=2&&Math.abs(v.j-c.j)<=2)n++;c.crowd=n}
  o.cap=o.gens*4+o.powers*12;o.pr=o.elec?Math.min(1,o.cap/o.elec):1;
  o.tour=tourStats();
  o.vis=Math.round(o.ex*20*(1+Math.min(.4,o.hotels*.1+(o.shops+o.cafes)*.02+o.amphs*.06+o.rests*.015))*(.85+(S.rating==null?50:S.rating)/100*.3));
@@ -1183,7 +1186,7 @@ function chanceFor(c,mult){
  return Math.min(.95,b*mult);
 }
 function rebuildSolids(){
- const s=[{x:0,z:-HALF+3,hx:3.2,hz:2.2},{x:LM.tree.x,z:LM.tree.z,hx:1.2,hz:1.2},{x:LM.visitor.x,z:LM.visitor.z,hx:5.8,hz:3.2},{x:LM.power.x-1,z:LM.power.z,hx:2.2,hz:1.5}],H={pen:2,gen:1.3,guard:.9,bunker:1.5,hill:1.9,rangerhq:1.4,feedh:.7,feedm:.7,view:1.4,amph:1.6,rest:.9,power:1.6,maint:1.3};
+ const s=[{x:0,z:-HALF+3,hx:3.2,hz:2.2},{x:LM.tree.x,z:LM.tree.z,hx:1.2,hz:1.2},{x:LM.visitor.x,z:LM.visitor.z,hx:5.8,hz:3.2},{x:LM.power.x-1,z:LM.power.z,hx:2.2,hz:1.5}],H={pen:2,gen:1.3,guard:.9,bunker:1.5,hill:1.9,tree:.8,rock:1.2,hedge:1.4,rangerhq:1.4,feedh:.7,feedm:.7,view:1.4,amph:1.6,rest:.9,power:1.6,maint:1.3};
  if(!(S.obj>=2))s.push({x:LM.jeep.x,z:LM.jeep.z,hx:2.1,hz:1.3});
  for(const c of S.grid.values()){
   if(c.type==='road'||c.type==='track'||c.type==='water'||c.type==='penpart'||(c.type==='pen'&&c.open))continue;
@@ -2989,7 +2992,7 @@ const CATS=[
  {id:'creatures',l:'Creatures',subs:Object.keys(SUBS)},
  {id:'tours',l:'Tours',ids:['road','track','explorer','gyro','ride']},
  {id:'park',l:'Park',ids:['shop','cafe','hotel','lab','feedh','feedm','view','amph','rest']},
- {id:'nature',l:'Scenery',ids:['water','hill']},
+ {id:'nature',l:'Scenery',ids:['water','hill','tree','rock','hedge']},
  {id:'safety',l:'Power & staff',ids:['gen','power','guard','maint','rangerhq','bunker']},
  {id:'tools',l:'Tools',ids:['fence','erase']}
 ];
@@ -3131,6 +3134,11 @@ TOOLS.push(
 );
 
 /* ---------- staff: ranger stations and their rangers ---------- */
+TOOLS.push(
+ {id:'tree',l:'Trees',cost:40,s:'Pens beside it gain +1 EX (max +4 from scenery)'},
+ {id:'rock',l:'Rock outcrop',cost:60,s:'Pens beside it gain +1 EX. Solid'},
+ {id:'hedge',l:'Hedge',cost:30,s:'Screens a fence, +1 EX beside a pen'}
+);
 TOOLS.push({id:'rangerhq',l:'Ranger station',cost:900,s:'2 rangers patrol nearby pens. Wages $90/day'});
 function rangerHQs(){const a=[];for(const c of S.grid.values())if(c.type==='rangerhq')a.push(c);return a}
 function mkRanger(){const m=new THREE.Group();m.add(box(.4,.7,.26,0x3f6b3a,0,1,0));m.add(box(.2,.2,.2,0xd8b89a,0,1.52,0));m.add(box(.36,.06,.36,0x6b5a2a,0,1.66,0));m.add(box(.1,.1,.5,0x222222,.28,1.1,.2));return m}
