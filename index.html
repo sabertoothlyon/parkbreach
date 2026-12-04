@@ -315,7 +315,7 @@ function pod(rx,ry,rz,c,x,y,z,seg){
 /* Lofted smooth tube through rings [{z,y,rx,ry}] for organic torsos, necks, and tails */
 function loft(rings,c,seg){
  seg=seg||10;
- const pos=[],idx=[],n=rings.length;
+ const pos=[],idx=[],n=rings.length,fl=rings[n-1].z<rings[0].z;
  for(let i=0;i<n;i++){
   const r=rings[i];
   for(let j=0;j<=seg;j++){
@@ -327,14 +327,14 @@ function loft(rings,c,seg){
  for(let i=0;i<n-1;i++){
   for(let j=0;j<seg;j++){
    const a=i*row+j,b=a+row,c1=a+1,d=b+1;
-   idx.push(a,c1,b,c1,d,b);
+   if(fl)idx.push(a,b,c1,c1,b,d);else idx.push(a,c1,b,c1,d,b);
   }
  }
  // End caps
  const c0=pos.length/3;pos.push(0,rings[0].y,rings[0].z);
- for(let j=0;j<seg;j++)idx.push(c0,j+1,j);
+ for(let j=0;j<seg;j++)fl?idx.push(c0,j,j+1):idx.push(c0,j+1,j);
  const c1=pos.length/3,last=(n-1)*row;pos.push(0,rings[n-1].y,rings[n-1].z);
- for(let j=0;j<seg;j++)idx.push(c1,last+j,last+j+1);
+ for(let j=0;j<seg;j++)fl?idx.push(c1,last+j+1,last+j):idx.push(c1,last+j,last+j+1);
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  g.setIndex(idx);g.computeVertexNormals();
@@ -390,6 +390,14 @@ function mkTile(c,i,j){
  if(c.type==='gen'){g.add(box(2.4,2,2.4,0x6b6f4a,0,1,0));g.add(box(.5,1.2,.5,0x333333,.7,2.5,.7));c.lamp=box(.6,.3,.6,0xffd23a,-.6,2.1,-.6,0x886600);g.add(c.lamp)}
  if(c.type==='guard'){g.add(box(1.5,3,1.5,0x4a5a6b,0,1.5,0));g.add(box(2.2,.4,2.2,0x2d3640,0,3.2,0));g.add(box(1.7,.5,1.7,0x6b7b8c,0,3.55,0));g.add(box(1.2,.35,.1,0xffe9a0,0,2.6,.78,0x998844))}
  if(c.type==='bunker'){g.add(box(3,1.4,3,0x5a6156,0,.7,0));g.add(box(1,1,.2,0x1e221c,0,.55,1.55));g.add(box(3.2,.2,3.2,0x434a40,0,1.5,0));g.add(box(.3,.3,.1,0x5fd18a,.9,1.0,1.55,0x1a6a3a))}
+ if(c.type==='rangerhq'){g.add(box(2.8,1.5,2.2,0x4a6b3a,0,.75,0));g.add(box(3.1,.2,2.5,0x2f3d2a,0,1.6,0));g.add(box(.8,1,.06,0x2a2a2a,0,.5,1.12));g.add(box(.08,2.6,.08,0x888888,1.2,1.3,-.9));g.add(box(.6,.4,.04,0xe0b030,1.5,2.4,-.9,0x886600))}
+ if(c.type==='feedh'){g.add(box(1.7,.5,.8,0x8a6a3a,0,.25,0));g.add(box(1.5,.25,.6,0x9ab04a,0,.58,0));g.add(box(.12,1.1,.12,0x6a4a2a,-.75,.55,-.5));g.add(box(.12,1.1,.12,.75?0x6a4a2a:0,.75,.55,-.5))}
+ if(c.type==='feedm'){g.add(box(1.7,.5,.8,0x6a4a3a,0,.25,0));g.add(box(1.3,.22,.55,0xb03a2a,0,.58,0));g.add(box(.12,1.1,.12,0x4a4a4a,-.75,.55,-.5));g.add(box(.12,1.1,.12,0x4a4a4a,.75,.55,-.5))}
+ if(c.type==='view'){g.add(box(3,.5,2.2,0x7a7468,0,.25,0));g.add(box(3.2,.2,2.4,0x4a5a6b,0,2.3,0));for(const x of[-1.4,1.4])for(const z of[-1,1])g.add(box(.14,1.8,.14,0x2d3640,x,1.4,z));g.add(box(3,.35,.08,0x2d3640,0,.95,1.05));g.add(box(2.6,.25,.5,0x9a948a,0,.6,-.6))}
+ if(c.type==='amph'){g.add(box(3.2,.4,1.2,0x8a8478,0,.2,.9));g.add(box(3.2,.4,.9,0x9a948a,0,.6,.45));g.add(box(3,.3,1.1,0x6a4a2a,0,.15,-1.0));g.add(box(3,1.8,.15,0x3a4a6b,0,1.1,-1.5));g.add(box(.9,.5,.06,0xffe9a0,0,1.5,-1.4,0x998844))}
+ if(c.type==='rest'){g.add(box(1.8,1.3,1.4,0xd8d0b8,0,.65,0));g.add(box(2,.15,1.6,0x6a6a6a,0,1.38,0));g.add(box(.5,.9,.06,0x3a6a8a,.4,.55,.72,0x1a3a4a));g.add(box(.3,.3,.06,0x5fd18a,-.4,1.0,.72,0x1a6a3a))}
+ if(c.type==='power'){g.add(box(3,2.2,3,0x6b7a5a,0,1.1,0));g.add(box(3.2,.2,3.2,0x434a40,0,2.3,0));for(const x of[-.8,.8])g.add(box(.6,2.4,.6,0x555555,x,3.4,.8));g.add(box(1.2,1.1,.06,0x1e221c,0,.6,1.52));g.add(box(.5,.2,.06,0xffd23a,.9,1.9,1.52,0x886600))}
+ if(c.type==='maint'){g.add(box(2.6,1.6,2,0xb8a040,0,.8,0));g.add(box(2.9,.2,2.3,0x5a5a5a,0,1.7,0));g.add(box(.9,1.1,.06,0x2a2a2a,0,.55,1.02));g.add(box(2.6,.15,2.05,0x2a2a2a,0,1.1,0))}
  g.position.set(cx(i),0,cz(j));return g;
 }
 
@@ -544,7 +552,7 @@ function mkCan(){
 /* ---------- organic rigged dinosaurs: lofted musculature, tapered limbs, skulls & claws ---------- */
 function makePtero(k,s){
  const sp=SP[k]||SP.ptero,z=s||sp.sz,g=new THREE.Group(),rig={legs:[],tail:[],wings:[]},c=sp.col||0x9a6a4a;
- const belly=0xe6d4b4,crestC=k==='quetzal'?0xb8422a:(k==='dimorpho'?0x485842:(k==='mutodon'?0x7a5a3a:0xd8503a));
+ const pt=sp.pt||{},belly=0xe6d4b4,crestC=pt.cc!=null?pt.cc:k==='quetzal'?0xb8422a:(k==='dimorpho'?0x485842:(k==='mutodon'?0x7a5a3a:0xd8503a));
  const body=new THREE.Group();body.position.y=1.1*z;g.add(body);rig.body=body;
  body.add(loft([
   {z:-.58*z,y:0,rx:.06*z,ry:.06*z},
@@ -573,17 +581,20 @@ function makePtero(k,s){
   {z:nl,y:.05*z,rx:.08*z,ry:.08*z}
  ],c,8));
  const head=new THREE.Group();head.position.set(0,.05*z,nl);neck.add(head);rig.head=head;
- const bk=(k==='quetzal'?1.25:(k==='dimorpho'?.6:(k==='mutodon'?.55:.95)))*z,bh2=(k==='dimorpho'?.22:(k==='mutodon'?.2:.15))*z;
+ const bk=(pt.bk!=null?pt.bk:(k==='quetzal'?1.25:(k==='dimorpho'?.6:(k==='mutodon'?.55:.95))))*z,bh2=(k==='dimorpho'?.22:(k==='mutodon'?.2:.15))*z;
  head.add(pod(.11*z,.11*z,.18*z,c,0,.02*z,.1*z,8));
  head.add(loft([
   {z:.15*z,y:0,rx:.1*z,ry:bh2*.7},
   {z:.15*z+bk*.55,y:-.01*z,rx:.06*z,ry:bh2*.55},
   {z:.15*z+bk,y:-.02*z,rx:.015*z,ry:.02*z}
  ],crestC,8));
- if(k==='ptero'){
+ if(k==='ptero'||pt.cr===1){
   const cr=new THREE.Mesh(new THREE.ConeGeometry(.09*z,.85*z,6),mat(crestC,0,1));
   cr.rotation.x=-Math.PI/2+.18;cr.scale.set(.4,1,1);cr.position.set(0,.12*z,-.28*z);head.add(cr);
- }else if(k==='quetzal'){
+ }else if(pt.cr===3){
+  const cr=new THREE.Mesh(new THREE.ConeGeometry(.2*z,.75*z,6),mat(crestC,0,1));
+  cr.rotation.x=-.25;cr.scale.set(.18,1,1);cr.position.set(0,.34*z,.3*z);head.add(cr);
+ }else if(k==='quetzal'||pt.cr===2){
   const cr=new THREE.Mesh(new THREE.ConeGeometry(.12*z,.55*z,6),mat(crestC,0,1));
   cr.rotation.x=-Math.PI/2-.25;cr.scale.set(.3,1,1);cr.position.set(0,.14*z,.42*z);head.add(cr);
  }
@@ -595,7 +606,7 @@ function makePtero(k,s){
   {z:bk*.6,y:0,rx:.045*z,ry:.03*z},
   {z:bk*.96,y:0,rx:.012*z,ry:.015*z}
  ],belly,6));
- const w1L=(k==='quetzal'?2.0:(k==='mutodon'?1.35:1.5))*z,w2L=(k==='quetzal'?1.9:(k==='mutodon'?1.4:1.5))*z;
+ const w1L=(pt.w1!=null?pt.w1:(k==='quetzal'?2.0:(k==='mutodon'?1.35:1.5)))*z,w2L=(pt.w2!=null?pt.w2:(k==='quetzal'?1.9:(k==='mutodon'?1.4:1.5)))*z;
  for(const sx of[-1,1]){
   const w=new THREE.Group();w.position.set(sx*.18*z,.08*z,.12*z);body.add(w);
   w.add(limb(.05*z,.035*z,w1L,c,sx*w1L*.5,0,.18*z,0,Math.PI/2,6));
@@ -823,6 +834,7 @@ function makeDino(k,s){
   nh3.rotation.x=Math.PI/2-.45;nh3.position.set(0,hh*.42,hl*.82);head.add(nh3);
  }
  if(p.bill)head.add(pod(hw*.58,hh*.2,hl*.28,p.col,0,-hh*.06,hl*.98,8));
+ if(p.dome){head.add(pod(hw*.62,hh*.62,hl*.3,shade(p.col,1.15),0,hh*.5,hl*.22,10));if(p.dome>=2)for(let q=-2;q<=2;q++){const ds=new THREE.Mesh(new THREE.ConeGeometry(.045*z,(p.dome===2?.3:.2)*z,5),mat(0xf2ead2,0,1));ds.rotation.x=-.9;ds.position.set(q*hw*.3,hh*.55,-.04*z);head.add(ds)}}
  if(p.hcrest){
   const hc2=new THREE.Mesh(new THREE.ConeGeometry(.08*z,.36*z*p.hcrest,6),mat(p.stripe,0,1));
   hc2.rotation.x=-.6;hc2.scale.set(.5,1,1.4);hc2.position.set(0,hh*.52,hl*.32);head.add(hc2);
@@ -909,20 +921,21 @@ let S=null,marker=null;
 const keys={};
 const BC={tx:0,tz:4,dist:78,rot:0,rotT:0};
 function stats(){
- const o={ex:0,th:0,gens:0,guards:0,roads:0,elec:0,pens:[],shops:0,cafes:0,hotels:0,labs:0},vis=[];
+ const o={ex:0,th:0,gens:0,guards:0,roads:0,elec:0,pens:[],shops:0,cafes:0,hotels:0,labs:0,amphs:0,rests:0,powers:0,maint:0,rhq:0},vis=[],fh=[],fm=[],fv=[];
  for(const c of S.grid.values()){
   if(c.type==='pen'){const sp=SP[c.sp],x=c.extra||0;o.ex+=sp.ex+Math.ceil(sp.ex/3)*x;o.th+=sp.th+Math.ceil(sp.th/2)*x;o.pens.push(c);if(c.fence===2)o.elec++}
   else if(c.type==='water'&&c.mosa){const msp=SP[c.mosa===true?'mosa':c.mosa];o.ex+=msp.ex;o.th+=msp.th;o.mosas=(o.mosas||0)+1}
   else if(c.type==='gen')o.gens++;else if(c.type==='guard')o.guards++;else if(c.type==='road')o.roads++;
-  else if(c.type==='shop'){o.shops++;vis.push(c)}else if(c.type==='cafe'){o.cafes++;vis.push(c)}else if(c.type==='hotel'){o.hotels++;vis.push(c)}else if(c.type==='lab')o.labs++;
+  else if(c.type==='shop'){o.shops++;vis.push(c)}else if(c.type==='cafe'){o.cafes++;vis.push(c)}else if(c.type==='hotel'){o.hotels++;vis.push(c)}else if(c.type==='lab')o.labs++;else if(c.type==='feedh')fh.push(c);else if(c.type==='feedm')fm.push(c);else if(c.type==='view'){fv.push(c);vis.push(c)}else if(c.type==='amph')o.amphs++;else if(c.type==='rest')o.rests++;else if(c.type==='power')o.powers++;else if(c.type==='maint')o.maint++;else if(c.type==='rangerhq')o.rhq++;
  }
  o.lab=o.labs;
+ for(const c of o.pens){const nr=f=>Math.abs(f.i-c.i)<=2&&Math.abs(f.j-c.j)<=2;if(SP[c.sp].passive){if(fh.some(nr))o.ex+=2}else if(fm.some(nr))o.ex+=2;if(fv.some(nr))o.ex+=3}
  for(const c of o.pens){let w=0,h=0,n=0;for(let a=-1;a<=(c.w||1);a++)for(let b=-1;b<=(c.d||1);b++){const q=S.grid.get((c.i+a)+','+(c.j+b));if(q&&q.type==='water')w=1;if(q&&q.type==='hill')h=1}o.ex+=w*2+h;for(const v of vis)if(Math.abs(v.i-c.i)<=2&&Math.abs(v.j-c.j)<=2)n++;c.crowd=n}
- o.cap=o.gens*4;o.pr=o.elec?Math.min(1,o.cap/o.elec):1;
+ o.cap=o.gens*4+o.powers*12;o.pr=o.elec?Math.min(1,o.cap/o.elec):1;
  o.tour=tourStats();
- o.vis=Math.round(o.ex*20*(1+Math.min(.3,o.hotels*.1+(o.shops+o.cafes)*.02))*(.85+(S.rating==null?50:S.rating)/100*.3));
- o.shop=(o.ex>0?o.shops*(150+o.ex*4)+o.cafes*(100+o.ex*3)+o.hotels*(400+o.ex*8):0)-o.shops*20-o.cafes*15-o.hotels*80-o.labs*60;
- o.inc=o.ex*30*(1+Math.min(.5,o.roads*.02))-o.guards*20-o.gens*30+o.tour.rev-o.tour.upkeep+o.shop;
+ o.vis=Math.round(o.ex*20*(1+Math.min(.4,o.hotels*.1+(o.shops+o.cafes)*.02+o.amphs*.06+o.rests*.015))*(.85+(S.rating==null?50:S.rating)/100*.3));
+ o.shop=(o.ex>0?o.shops*(150+o.ex*4)+o.cafes*(100+o.ex*3)+o.hotels*(400+o.ex*8)+o.amphs*(200+o.ex*5):0)-o.amphs*40-o.rests*10-(fh.length+fm.length)*10-o.shops*20-o.cafes*15-o.hotels*80-o.labs*60;
+ o.inc=o.ex*30*(1+Math.min(.5,o.roads*.02))-o.guards*20-o.gens*30-o.powers*90-o.maint*30-o.rhq*90+o.tour.rev-o.tour.upkeep+o.shop;
  return o;
 }
 function costOf(t){
@@ -933,13 +946,14 @@ function costOf(t){
 function costOfCell(c){const m=c.mosa?SP[c.mosa===true?'mosa':c.mosa].cost:0;if(c.nat)return m;return m+(c.type==='pen'?SP[c.sp].cost+FENCE[c.fence].cost*(c.w||1)*(c.d||1):TOOLS.find(q=>q.id===c.type).cost)}
 function tip(t){$('tip').textContent=t}
 function hud(){
+ if(S&&S.phase==='build'&&typeof rangerSync==='function')rangerSync();
  const o=stats();
  $('sM').textContent=fmt(S.money);$('sD').textContent=S.day;$('sE').textContent=o.ex;$('sT').textContent=o.vis.toLocaleString();
  $('sI').textContent=fmt(o.inc);
  if(S.ct&&S.phase==='build')ctCheck(o);
  if(S.tut)tutCheck(o);
  {const cnt={};let tot=0;for(const c of o.pens){const n=SP[c.sp].cnt+(c.extra||0);cnt[c.sp]=(cnt[c.sp]||0)+n;tot+=n}for(const c of S.grid.values())if(c.mosa){const mk=c.mosa===true?'mosa':c.mosa;cnt[mk]=(cnt[mk]||0)+1;tot++}$('sDv').textContent=tot;$('sDl').textContent=tot?Object.keys(SP).filter(k=>cnt[k]).map(k=>SHORT[k]+' '+cnt[k]).join(' · '):'none yet'}
- $('sP').textContent=o.elec?(Math.min(o.cap,o.elec)+'/'+o.elec):'n/a';$('sG').textContent=o.guards;
+ $('sP').textContent=o.elec?(Math.min(o.cap,o.elec)+'/'+o.elec):'n/a';$('sG').textContent=o.guards+(o.rhq?' +'+o.rhq*2+'R':'');
  $('sP').style.color=o.elec&&o.pr<1?'var(--bad)':'';
  document.querySelectorAll('.tool').forEach(b=>{b.querySelector('span').textContent=fmt(costOf(b.dataset.id))+'  '+b.dataset.s;b.classList.toggle('on',b.dataset.id===S.tool)});
  menuState();
@@ -1043,7 +1057,7 @@ function place(i,j){
   if(S.money<costOf(t)){tip('Not enough funds.');return}
   S.money-=costOf(t);addGyroTrack(i,j);tip('Gyrosphere on the track. It needs 2 or more connected tiles to run, and about 1 vehicle per 4 tiles of track.');hud();return;
  }
- if(t==='mosa'||t==='tylo'){
+ if(SP[t]&&SP[t].water){
   const msp=SP[t];
   if(!c||c.type!=='water'){tip('Place the '+msp.n+' on a water tile.');return}
   if(!lakeOK(lakeComp(i,j))){tip('The lake needs 6+ connected water tiles including a 3x2 stretch, so it can stay in the water.');return}
@@ -1165,11 +1179,11 @@ function chanceFor(c,mult){
  if(SP[c.sp]&&SP[c.sp].fly)return Math.min(.95,.6*mult);
  const o=S.o;let b=FENCE[c.fence].br;
  if(c.fence===2)b=.08+.7*(1-o.pr);
- b+=SP[c.sp].th*.02+Math.min(.2,(c.crowd||0)*.04)+(c.learned&&c.fence<2?.1:0)+waterAdj(c)*.08+(SP[c.sp].smart?.12:0);b*=(1-Math.min(.6,o.guards*.07));if(c.touring)b*=1.2;
+ b+=SP[c.sp].th*.02+Math.min(.2,(c.crowd||0)*.04)+(c.learned&&c.fence<2?.1:0)+waterAdj(c)*.08+(SP[c.sp].smart?.12:0);b*=(1-Math.min(.6,(o.guards+o.maint*1.5)*.07))*(1-Math.min(.5,(o.rhq||0)*.06))*((c.insp!=null&&S.day-c.insp<=2)?.65:1);if(c.touring)b*=1.2;
  return Math.min(.95,b*mult);
 }
 function rebuildSolids(){
- const s=[{x:0,z:-HALF+3,hx:3.2,hz:2.2},{x:LM.tree.x,z:LM.tree.z,hx:1.2,hz:1.2},{x:LM.visitor.x,z:LM.visitor.z,hx:5.8,hz:3.2},{x:LM.power.x-1,z:LM.power.z,hx:2.2,hz:1.5}],H={pen:2,gen:1.3,guard:.9,bunker:1.5,hill:1.9};
+ const s=[{x:0,z:-HALF+3,hx:3.2,hz:2.2},{x:LM.tree.x,z:LM.tree.z,hx:1.2,hz:1.2},{x:LM.visitor.x,z:LM.visitor.z,hx:5.8,hz:3.2},{x:LM.power.x-1,z:LM.power.z,hx:2.2,hz:1.5}],H={pen:2,gen:1.3,guard:.9,bunker:1.5,hill:1.9,rangerhq:1.4,feedh:.7,feedm:.7,view:1.4,amph:1.6,rest:.9,power:1.6,maint:1.3};
  if(!(S.obj>=2))s.push({x:LM.jeep.x,z:LM.jeep.z,hx:2.1,hz:1.3});
  for(const c of S.grid.values()){
   if(c.type==='road'||c.type==='track'||c.type==='water'||c.type==='penpart'||(c.type==='pen'&&c.open))continue;
@@ -1724,8 +1738,8 @@ function updateEscape(dt){
  if(S.rerollT>(S.t<90?9:20)&&!S.powerOn){S.rerollT=0;for(const c of S.o.pens)if(!c.open&&sr()<chanceFor(c,S.t<90?1.2:.5))breach(c,false)}
  for(const c of S.grid.values()){
   const d=Math.hypot(P.x-cx(c.i),P.z-cz(c.j));
-  if(c.type==='bunker'&&d<5.5&&S.hp<100){S.hp=Math.min(100,S.hp+8*dt);hudF()}
-  if(c.type==='guard'&&d<4&&!S.caches.has(c.i+','+c.j)){S.caches.add(c.i+','+c.j);giveCache()}
+  if((c.type==='bunker'||c.type==='rangerhq')&&d<5.5&&S.hp<100){S.hp=Math.min(100,S.hp+8*dt);hudF()}
+  if((c.type==='guard'||c.type==='maint'||c.type==='rangerhq')&&d<4&&!S.caches.has(c.i+','+c.j)){S.caches.add(c.i+','+c.j);giveCache()}
  }
  updateDinos(dt);
  if(S.phase!=='escape')return;
@@ -2403,7 +2417,10 @@ function makeMosa(k){
   const fin=new THREE.Mesh(new THREE.ConeGeometry(.42,1.65,6),mat(dk,0,1));
   fin.rotation.z=-sx*1.32;fin.rotation.y=-sx*.28;fin.scale.set(.2,1,1.15);fin.position.set(sx*1.12,-.28,-.55);g.add(fin);
  }
- g.scale.setScalar(.6);
+ if(sp.neck){const hz=.15+sp.neck*1.25;head.position.z=hz;head.position.y=.12;g.add(loft([{z:.3,y:.04,rx:.5,ry:.42},{z:hz*.6,y:.08,rx:.2,ry:.18},{z:hz,y:.1,rx:.14,ry:.13}],dk,8))}
+ if(sp.hs)head.scale.setScalar(sp.hs);
+ if(sp.shell){g.add(pod(1.15,.5,1.5,sp.shell,0,.38,-.5,10));g.add(pod(.85,.18,1.1,shade(sp.shell,1.25),0,.78,-.5,8))}
+ g.scale.setScalar(.6*(sp.sz||2)/2);
  g.rig={seg,head,jaw};return g;
 }
 function addBuildMosa(c,k){
@@ -2492,9 +2509,9 @@ function tick(now){
    if(keys.KeyA||keys.ArrowLeft)px-=1;if(keys.KeyD||keys.ArrowRight)px+=1;
    if(keys.KeyW||keys.ArrowUp)pz-=1;if(keys.KeyS||keys.ArrowDown)pz+=1;
    if(!S.ride&&(px||pz)){BC.tx+=(px*cs+pz*sn)*psp;BC.tz+=(-px*sn+pz*cs)*psp;camClamp()}
-   animBuild(dt);tourUpdate(dt);gyroUpdate(dt);bmUpdate(dt);if(S.ride)rideCam();
-  }else if(S.phase==='storm')stormUpdate(dt);
-  else if(S.phase==='escape'){if(!S.hold)updateEscape(dt)}
+   animBuild(dt);rangerTick(dt);tourUpdate(dt);gyroUpdate(dt);bmUpdate(dt);if(S.ride)rideCam();
+  }else if(S.phase==='storm'){stormUpdate(dt);rangerTick(dt)}
+  else if(S.phase==='escape'){if(!S.hold){updateEscape(dt);rangerTick(dt)}}
   if(S.phase!=='build')tourHazards();
   fxUpdate(dt);rainDraw();AU.setRain(S.rain||0);if(S.phase!=='escape')AU.setRotor(0);
  }
@@ -2953,11 +2970,17 @@ function escTutorial(){
 /* ---------- nested build menu and research tiers ---------- */
 const HYB=['spinoc','scorp','indora','distor','mutodon','indom'];
 const SUBS={
- 'Small hunters':['compy','proco','dilo','procera','mono','herrera','troodon','raptor'],
- 'Large hunters':['metria','bary','carno','allo','trex','carch','giga','spino'],
- 'Small herbivores':['micro','nano','lystro','hypsi','dryo','gally','hadro','maia'],
- 'Horned & armored':['kentro','stego','euo','ankylo','nasuto','sino','trike','styraco'],
+ 'Small hunters':['compy','proco','dilo','procera','herrera','troodon'],
+ 'Raptors':['raptor'],
+ 'Large hunters':['mono','metria','bary','carno','allo'],
+ 'Tyrant & apex':['trex','carch','giga','spino'],
+ 'Small herbivores':['micro','nano','lystro','hypsi','dryo','gally'],
+ 'Duckbills & domes':['hadro','maia'],
+ 'Therizinos & oddities':[],
+ 'Horned':['nasuto','sino','trike','styraco'],
+ 'Armored':['kentro','stego','euo','ankylo'],
  'Giants':['niger','apato','brachio','dread'],
+ 'Prehistoric reptiles':[],
  'Flyers':['dimorpho','ptero','quetzal'],
  'Marine':['mosa','tylo'],
  'Hybrids':HYB
@@ -2965,13 +2988,199 @@ const SUBS={
 const CATS=[
  {id:'creatures',l:'Creatures',subs:Object.keys(SUBS)},
  {id:'tours',l:'Tours',ids:['road','track','explorer','gyro','ride']},
- {id:'park',l:'Park',ids:['shop','cafe','hotel','lab']},
+ {id:'park',l:'Park',ids:['shop','cafe','hotel','lab','feedh','feedm','view','amph','rest']},
  {id:'nature',l:'Scenery',ids:['water','hill']},
- {id:'safety',l:'Power & security',ids:['gen','guard','bunker']},
+ {id:'safety',l:'Power & staff',ids:['gen','power','guard','maint','rangerhq','bunker']},
  {id:'tools',l:'Tools',ids:['fence','erase']}
 ];
+/* ---------- expanded roster: archetype variants, flyers, lagoon animals, hybrids ---------- */
+const GD={'Small hunters':'small hunter','Raptors':'pack hunter','Large hunters':'large hunter','Tyrant & apex':'apex predator','Small herbivores':'small herd','Duckbills & domes':'herd','Therizinos & oddities':'odd herbivore','Horned':'horned','Armored':'armored','Giants':'gentle giant','Prehistoric reptiles':'ambusher','Flyers':'flyer','Hybrids':'hybrid'};
+const NEWSP=[
+/* key,name,base,group,size,cost,color,dm overrides,sp overrides */
+['coel','Coelophysis','proco','Small hunters',.85,520,0xb0a47a,{bl:1.7,nl:.85,hl:.62},{cnt:4}],
+['sinosaur','Sinosauropteryx','compy','Small hunters',.6,420,0xc47a3a,{stripe:0x6a3a14},null],
+['guanlong','Guanlong','procera','Small hunters',1.0,1200,0x6a8a4a,{hcrest:1.9,nasal:0},null],
+['oviraptor','Oviraptor','compy','Small hunters',.85,800,0x4a8a9a,{hcrest:1.5,nl:.8,arm:.55,claw:1},{cnt:2,hp:40,dmg:7}],
+['moros','Moros intrepidus','herrera','Small hunters',.9,1000,0x8a6a3a,null,null],
+['atroc','Atrociraptor','raptor','Raptors',1.0,1400,0x7a3a2a,null,null],
+['pyro','Pyroraptor','raptor','Raptors',1.0,1450,0x9a4a2a,{stripe:0x2a2a2a},null],
+['deino','Deinonychus','raptor','Raptors',1.2,1650,0x8a3a2a,null,null],
+['austro','Austroraptor','raptor','Raptors',1.5,2100,0x5a6a7a,{hl:.95,arm:.2},{cnt:2}],
+['utah','Utahraptor','raptor','Raptors',1.65,2400,0x6a3a2a,{arm:.7},{cnt:2}],
+['cerato','Ceratosaurus','allo','Large hunters',1.4,1800,0x7a3a3a,{crest:0,nasal:.7,hornc:1},null],
+['rugops','Rugops','carno','Large hunters',1.2,1500,0x9a6a3a,{hornc:0,arm:.1},null],
+['majunga','Majungasaurus','carno','Large hunters',1.5,2100,0x9a5a3a,null,null],
+['irritator','Irritator','bary','Large hunters',1.2,1700,0x4a7a6a,{sail:1,dorsal:0},null],
+['concave','Concavenator','allo','Large hunters',1.4,1900,0x7a6a4a,{crest:0,dorsal:1},null],
+['cryolo','Cryolophosaurus','mono','Large hunters',1.4,1900,0x6a5a7a,{hcrest:2},null],
+['yangchuan','Yangchuanosaurus','allo','Large hunters',1.7,2400,0x5a7a4a,null,null],
+['acro','Acrocanthosaurus','allo','Large hunters',1.9,2800,0x7a5a3a,{dorsal:1,crest:0},null],
+['suchomimus','Suchomimus','bary','Large hunters',1.8,2600,0x6a7a5a,{sail:1,dorsal:0},null],
+['alberto','Albertosaurus','trex','Tyrant & apex',1.8,2900,0x6a6a4a,null,null],
+['qianzhou','Qianzhousaurus','trex','Tyrant & apex',1.55,2300,0x8a5a4a,{hl:1.4,hh:.4,hw:.34},{sp:7.2}],
+['yutyr','Yutyrannus','trex','Tyrant & apex',1.8,2600,0x9a8a6a,{dorsal:1},null],
+['tarbo','Tarbosaurus','trex','Tyrant & apex',2.25,3300,0x4a5a3a,null,null],
+['archaeo','Archaeornithomimus','gally','Small herbivores',.8,650,0xa89a6a,null,null],
+['ornitho','Ornithomimus','gally','Small herbivores',.9,720,0x9aa07a,null,null],
+['strutho','Struthiomimus','gally','Small herbivores',1.0,820,0xa8805a,null,null],
+['aquilops','Aquilops','micro','Small herbivores',.4,260,0x7a9a8a,null,null],
+['psitta','Psittacosaurus','hypsi','Small herbivores',.65,420,0x9a7a4a,{bill:1,nl:.45},null],
+['proto','Protoceratops','micro','Small herbivores',.8,620,0xaa9a6a,{frill:1,nasal:0,quad:1,lh:.5,bl:1.4,bh:.7,bw:.7,hl:.7,hh:.4,hw:.4,tl:1,nl:.3,nu:-.1},{cnt:4,sp:7}],
+['homalo','Homalocephale','dryo','Duckbills & domes',.85,720,0x8a7a5a,{dome:1},null],
+['pachy','Pachycephalosaurus','hadro','Duckbills & domes',1.2,1300,0x7a6a5a,{dome:1,bill:0,hcrest:0},{prov:12,lunge:8,wu:.6}],
+['stygi','Stygimoloch','hadro','Duckbills & domes',1.0,1100,0x8a5a4a,{dome:2,bill:0,hcrest:0},{prov:12,lunge:8,wu:.6}],
+['draco','Dracorex','hadro','Duckbills & domes',1.0,1000,0x7a8a6a,{dome:3,bill:0,hcrest:0},null],
+['coryth','Corythosaurus','hadro','Duckbills & domes',1.4,1200,0x4a8a8a,{hcrest:1.1},null],
+['parasaur','Parasaurolophus','hadro','Duckbills & domes',1.5,1300,0x9a6a4a,{hcrest:2.8},null],
+['olorotitan','Olorotitan','hadro','Duckbills & domes',1.6,1400,0x6a7a9a,{hcrest:1.7},null],
+['tsintao','Tsintaosaurus','hadro','Duckbills & domes',1.4,1300,0x8a8a4a,{hcrest:2.2},null],
+['edmonto','Edmontosaurus','hadro','Duckbills & domes',1.8,1500,0x6a8a5a,{hcrest:0},null],
+['igua','Iguanodon','hadro','Duckbills & domes',1.5,1250,0x7a7a5a,{bill:0,hcrest:0,arm:.5},null],
+['mutta','Muttaburrasaurus','hadro','Duckbills & domes',1.5,1300,0x8a6a5a,{bill:0,hcrest:0,nasal:.5},null],
+['therizino','Therizinosaurus','hadro','Therizinos & oddities',1.8,2400,0x8a7a6a,{bl:2.0,bh:.95,bw:.8,lh:.85,nl:1.0,nu:.55,hl:.45,hh:.26,hw:.24,arm:1.25,claw:1,bill:0,hcrest:0,tl:1.0},{cnt:1,hp:230,dmg:30,prov:13,lunge:8,wu:.6,ai:null}],
+['nanshiung','Nanshiungosaurus','hadro','Therizinos & oddities',1.3,1500,0x7a8a7a,{bl:1.8,nl:.9,hl:.4,hw:.22,arm:1.0,claw:1,bill:0,hcrest:0,tl:.9},{cnt:1,hp:150,dmg:20,prov:12,lunge:7,wu:.6,ai:null}],
+['deinoch','Deinocheirus','hadro','Therizinos & oddities',2.0,2500,0x7a6a4a,{bl:2.3,bh:1.0,nl:.8,hl:.9,hh:.3,arm:1.0,claw:1,bill:1,hcrest:0,dorsal:1},{cnt:1,hp:260,dmg:24,prov:14,lunge:8,wu:.6,ai:null}],
+['chasmo','Chasmosaurus','sino','Horned',1.5,1700,0x8a6a5a,{nasal:.6},null],
+['pentaceratops','Pentaceratops','sino','Horned',1.7,1900,0x7a6a4a,{nasal:.5},null],
+['loki','Lokiceratops','sino','Horned',1.5,1900,0x7a4a5a,{nasal:.4},null],
+['toro','Torosaurus','trike','Horned',1.95,2300,0x8a7a4a,{hl:.9},null],
+['minmi','Minmi','euo','Armored',1.0,1100,0x8a7a5a,{club:0},{hp:170,dmg:16}],
+['nodo','Nodosaurus','euo','Armored',1.4,1400,0x6a6a4a,{club:0},null],
+['sauropelta','Sauropelta','ankylo','Armored',1.55,1700,0x7a6a4a,{club:0,spines:1},null],
+['crichton','Crichtonsaurus','euo','Armored',1.1,1300,0x6a7a5a,{club:0,spines:1},null],
+['spicomellus','Spicomellus','ankylo','Armored',1.2,1500,0x5a4a3a,{club:0,spines:1},null],
+['gobi','Gobisaurus','ankylo','Armored',1.6,1800,0x7a7a5a,{club:0},null],
+['chungking','Chungkingosaurus','kentro','Armored',1.1,1000,0x7a6a3a,null,null],
+['gigantspino','Gigantspinosaurus','kentro','Armored',1.3,1250,0x6a5a3a,{plates:1},null],
+['desmato','Desmatosuchus','euo','Armored',1.3,1350,0x6a5a4a,{club:0,spines:1,bl:1.8,bh:.7,nl:.35,hl:.55,tl:1.6},{hp:220,dmg:20}],
+['camara','Camarasaurus','apato','Giants',1.7,1900,0x8a8a5a,{nl:1.5,tl:2.6,hl:.5,hh:.32,hw:.3},null],
+['diplo','Diplodocus','apato','Giants',2.1,2500,0x7a8a8a,{tl:4.2,nl:2.5},null],
+['mamenchi','Mamenchisaurus','brachio','Giants',2.0,2500,0x7a7a5a,{nl:4.2,nu:.5,tl:2.6},null],
+['amarga','Amargasaurus','apato','Giants',1.5,1800,0x8a6a5a,{spines:1,nl:1.7,tl:2.4},null],
+['titano','Titanosaurus','brachio','Giants',2.4,3000,0x7a8a6a,{nl:2.2,tl:2.8},null],
+['patagotitan','Patagotitan','dread','Giants',3.2,4200,0x6a7a6a,null,null],
+['deinosuchus','Deinosuchus','bary','Prehistoric reptiles',1.6,2200,0x4a5a3a,{quad:1,fl:1,bl:2.4,bh:.5,bw:.7,lh:.35,lw:.2,nl:.25,nu:0,hl:1.3,hh:.28,hw:.36,tl:2.4,arm:0,dorsal:1,claw:0,sail:0},{sp:5,hp:260,dmg:36,wu:.4,lunge:12,ai:null}],
+['sarcosuchus','Sarcosuchus','bary','Prehistoric reptiles',1.8,2500,0x5a6a4a,{quad:1,fl:1,bl:2.6,bh:.5,bw:.7,lh:.35,lw:.2,nl:.25,nu:0,hl:1.6,hh:.26,hw:.34,tl:2.6,arm:0,dorsal:1,claw:0,sail:0},{sp:4.8,hp:300,dmg:38,wu:.4,lunge:12,ai:null}],
+['postosuchus','Postosuchus','allo','Prehistoric reptiles',1.2,1500,0x5a5a4a,{crest:0,hl:.8,arm:.3,dorsal:1},null],
+['dimetrodon','Dimetrodon','herrera','Prehistoric reptiles',1.1,1300,0x8a5a3a,{quad:1,fl:1,bl:1.8,bh:.5,bw:.55,lh:.4,lw:.15,nl:.3,nu:0,hl:.7,hh:.3,hw:.3,tl:1.9,arm:0,sail:1,claw:0},{sp:5.4,hp:130,dmg:18,ai:null}],
+/* hybrids */
+['ankylodocus','Ankylodocus','ankylo','Hybrids',2.3,7000,0x6a6a4a,{bl:2.8,nl:2.0,nu:.4,hl:.5,tl:3.4,lh:.75,lw:.34,armor:1,club:1,ankylo:1,spines:1},{hp:520,dmg:38,sp:4.4,cnt:1,passive:1,prov:10,lunge:5}],
+['spinoraptor','Spinoraptor','raptor','Hybrids',1.8,6800,0x3a6a6a,{sail:1,hl:.95,arm:.7},{hp:300,dmg:36,sp:8.2,cnt:1,smart:1,stalk:1,wd:7,lunge:18,sd:.3,rec:.8}],
+['stegoceratops','Stegoceratops','stego','Hybrids',2.1,6200,0x5a6a3a,{frill:1,nasal:.8,hl:.8,hh:.5,hw:.46},{hp:420,dmg:36,sp:5.2,passive:0,cnt:1,wu:.7,wd:11,lunge:12,sd:.5,rec:1.2}]
+];
+const NEWFLY=[
+['barbari','Barbaridactylus','Flyers',.9,1300,0x7a6a5a,{bk:1.0,cr:3,cc:0xc8503a,w1:1.6,w2:1.5},{hp:20,dmg:8}],
+['caiuajara','Caiuajara','Flyers',.7,800,0x6a7a6a,{bk:.7,cr:3,cc:0xd8603a,w1:1.35,w2:1.3},{hp:16,dmg:6,cnt:4}],
+['cearado','Cearadactylus','Flyers',.9,1400,0x5a6a7a,{bk:1.3,cr:0,cc:0xb8a070,w1:1.5,w2:1.5},{hp:20,dmg:10}],
+['geoster','Geosternbergia','Flyers',1.1,1700,0x8a5a4a,{bk:1.0,cr:1,cc:0xe0503a,w1:1.7,w2:1.7},{hp:26,dmg:11,cnt:2}],
+['tapejara','Tapejara','Flyers',.8,900,0x6a8a7a,{bk:.75,cr:3,cc:0xe85a3a,w1:1.4,w2:1.3},{hp:17,dmg:6,cnt:3}],
+['thanato','Thanatosdrakon','Flyers',1.7,2800,0x7a6a6a,{bk:1.2,cr:2,cc:0x9a3a2a,w1:2.1,w2:2.0},{hp:80,dmg:22,cnt:1,sp:10}],
+['tropeo','Tropeognathus','Flyers',1.2,1900,0x6a6a7a,{bk:1.2,cr:2,cc:0xd0503a,w1:1.8,w2:1.8},{hp:28,dmg:12,cnt:2}]
+];
+const NEWMAR=[
+['archelon','Archelon',1.5,1800,0x4a6a4a,0xc8c8a0,{shell:0x6a5a3a,hs:.5,fl:1},{ex:12,th:2,sp:3.5,hp:400,dmg:14,d:'giant sea turtle'}],
+['attenbo','Attenborosaurus',1.4,2200,0x4a5a6a,0xb8c4c8,{neck:1.0,hs:.5},{ex:14,th:4,sp:4.8,hp:380,dmg:26,d:'short-necked plesiosaur'}],
+['dunkle','Dunkleosteus',1.3,2600,0x6a5a4a,0xc8b898,{hs:.75},{ex:17,th:6,sp:6.5,hp:420,dmg:34,d:'armored fish, bone shears'}],
+['elasmo','Elasmosaurus',2.2,3000,0x3a5a5a,0xc0d0c8,{neck:3.0,hs:.4},{ex:20,th:5,sp:4.2,hp:600,dmg:28,d:'long-necked plesiosaur'}],
+['helico','Helicoprion',1.2,2300,0x5a6a7a,0xd8dcd8,{hs:.65},{ex:14,th:6,sp:6.5,hp:300,dmg:30,d:'spiral-toothed shark'}],
+['ichthyo','Ichthyosaurus',1.1,1700,0x4a6a7a,0xd0dce0,{hs:.7},{ex:10,th:3,sp:7,hp:220,dmg:16,d:'fast dolphin-like swimmer'}],
+['kronos','Kronosaurus',2.2,3800,0x4a5a50,0xc8d0b8,{hs:1.25},{ex:24,th:10,sp:5.8,hp:700,dmg:46,d:'huge-skulled pliosaur'}],
+['liopleu','Liopleurodon',2.0,3600,0x5a5a6a,0xd0d0c0,{hs:1.1},{ex:23,th:10,sp:6,hp:660,dmg:44,d:'pliosaur ambusher'}],
+['mega','Megalodon',2.8,4600,0x6a7580,0xe8ece8,{hs:.95},{ex:28,th:12,sp:7,hp:800,dmg:52,d:'giant shark apex'}],
+['notho','Nothosaurus',1.0,1300,0x5a6a5a,0xc8d0b0,{neck:.8,hs:.5},{ex:8,th:2,sp:5,hp:150,dmg:12,d:'small coastal hunter'}],
+['plesio','Plesiosaurus',1.6,2400,0x4a6a6a,0xc4d4cc,{neck:2.2,hs:.45},{ex:15,th:3,sp:4.5,hp:420,dmg:22,d:'long-necked swimmer'}],
+['shoni','Shonisaurus',3.0,3600,0x4a5a6a,0xc0ccd4,{hs:.9},{ex:22,th:3,sp:4,hp:750,dmg:20,d:'colossal ichthyosaur'}],
+['styxo','Styxosaurus',2.0,2800,0x4a5a4a,0xc0d0b8,{neck:3.4,hs:.4},{ex:18,th:4,sp:4.4,hp:500,dmg:24,d:'very long-necked plesiosaur'}]
+];
+(function(){
+ const add=(k,n,grp)=>{SHORT[k]=n.length>10?n.slice(0,9)+'.':n;(SUBS[grp]=SUBS[grp]||[]).push(k)};
+ for(const [k,n,b,grp,sz,cost,col,dm,sp] of NEWSP){
+  const B=SP[b],r=sz/B.sz,o=Object.assign({},B);
+  o.n=n;o.cost=cost;o.sz=sz;o.col=col;
+  o.hp=Math.round(B.hp*r*r);o.dmg=Math.max(2,Math.round(B.dmg*r));
+  o.ex=Math.max(2,Math.round(cost/155));
+  o.th=B.th<=1?B.th:Math.max(1,Math.round(B.th*Math.pow(cost/B.cost,.5)));
+  if(sz>=2.2)o.cnt=1;else if(r>=1.25&&o.cnt>1)o.cnt=Math.max(1,Math.round(o.cnt*.6));
+  if(sp){Object.assign(o,sp);if(sp.ai===null)delete o.ai}
+  SP[k]=o;
+  const D=Object.assign({},DM[b],dm||{});D.col=col;D.belly=(dm&&dm.belly)||shade(col,1.55);D.stripe=(dm&&dm.stripe)||shade(col,.45);
+  DM[k]=D;
+  PSZ[k]=sz>=2.7?'x':(sz>=.95?'l':'s');
+  TURN[k]=TURN[b]||3;SND[k]=SND[b]||'growl';
+  TOOLS.push({id:'pen:'+k,l:n,s:'EX '+o.ex+' · '+GD[grp]});
+  add(k,n,grp);
+ }
+ for(const [k,n,grp,sz,cost,col,pt,sp] of NEWFLY){
+  const o=Object.assign({},SP.ptero);o.n=n;o.cost=cost;o.sz=sz;o.col=col;o.pt=pt;o.ex=Math.round(cost/150);o.th=Math.max(2,Math.round(cost/330));
+  Object.assign(o,sp);SP[k]=o;PSZ[k]=sz>=1.0?'l':'s';TURN[k]=4;SND[k]='screech';
+  TOOLS.push({id:'pen:'+k,l:n,s:'EX '+o.ex+' · flyer'});add(k,n,grp);
+ }
+ for(const [k,n,sz,cost,dk,bl,form,sp] of NEWMAR){
+  const o=Object.assign({cnt:1,passive:0,water:1,wu:0,sz:sz,cost:cost,dk:dk,bl:bl,n:n,col:dk},form,sp);const d=o.d;delete o.d;
+  SP[k]=o;TOOLS.push({id:k,l:n,cost:cost,s:'EX '+o.ex+' · '+d+', needs a 3x2+ lake'});add(k,n,'Marine');
+ }
+})();
+TOOLS.push(
+ {id:'feedh',l:'Herbivore feeder',cost:400,s:'Herbivore pens within 2 tiles gain +2 EX'},
+ {id:'feedm',l:'Meat feeder',cost:500,s:'Predator pens within 2 tiles gain +2 EX'},
+ {id:'view',l:'Viewing gallery',cost:900,s:'Pens within 2 tiles gain +3 EX. Draws a crowd'},
+ {id:'amph',l:'Amphitheater',cost:1400,s:'More visitors, show income'},
+ {id:'rest',l:'Restrooms',cost:250,s:'Visitors stay longer, small boost'},
+ {id:'power',l:'Power station',cost:1500,s:'Powers 12 electric pens. Heavy upkeep'},
+ {id:'maint',l:'Maintenance depot',cost:700,s:'Crews cut fence failures'}
+);
+
+/* ---------- staff: ranger stations and their rangers ---------- */
+TOOLS.push({id:'rangerhq',l:'Ranger station',cost:900,s:'2 rangers patrol nearby pens. Wages $90/day'});
+function rangerHQs(){const a=[];for(const c of S.grid.values())if(c.type==='rangerhq')a.push(c);return a}
+function mkRanger(){const m=new THREE.Group();m.add(box(.4,.7,.26,0x3f6b3a,0,1,0));m.add(box(.2,.2,.2,0xd8b89a,0,1.52,0));m.add(box(.36,.06,.36,0x6b5a2a,0,1.66,0));m.add(box(.1,.1,.5,0x222222,.28,1.1,.2));return m}
+function rangerSync(){
+ if(!S.rangers)S.rangers=[];
+ const hq=rangerHQs();
+ for(let i=S.rangers.length-1;i>=0;i--){const r=S.rangers[i];if(!hq.includes(r.hq)){world.remove(r.m);S.rangers.splice(i,1)}}
+ if(S.phase==='escape'||S.phase==='storm')return;
+ for(const h of hq){let n=0;for(const r of S.rangers)if(r.hq===h)n++;
+  for(let q=n;q<2;q++){const m=mkRanger(),x=cx(h.i)+(q?1.4:-1.4),z=cz(h.j)+2.4;m.position.set(x,0,z);world.add(m);S.rangers.push({hq:h,m,x,z,tx:x,tz:z,wait:Math.random()*3,hp:60,sh:0,h:0,ph:0})}}
+}
+function rangerTick(dt){
+ if(!S.rangers||!S.rangers.length)return;
+ const esc=S.phase==='escape';
+ for(let i=S.rangers.length-1;i>=0;i--){
+  const r=S.rangers[i];
+  if(esc){
+   let best=null,bd=20;
+   for(const d of S.dinos){if(d.dead||d.k==='sab'||['sleep','stun'].includes(d.st))continue;const ds=Math.hypot(d.x-r.x,d.z-r.z);if(ds<bd){bd=ds;best=d}}
+   r.sh-=dt;
+   if(best){r.h=Math.atan2(best.x-r.x,best.z-r.z);
+    if(r.sh<=0){r.sh=1.4;damageDino(best,6,'ranger');spark(r.x,1.1,r.z,2,0xffe9a0)}
+    if(bd<3.6&&best.sp.dmg>8){r.hp-=best.sp.dmg*.45*dt;if(r.hp<=0){world.remove(r.m);S.rangers.splice(i,1);S.rangersLost=(S.rangersLost||0)+1;toast('RANGER DOWN');continue}}}
+   r.m.rotation.y=r.h;continue;
+  }
+  if(S.phase!=='build'){continue}
+  if(r.wait>0){r.wait-=dt;continue}
+  const dx=r.tx-r.x,dz=r.tz-r.z,ds=Math.hypot(dx,dz);
+  if(ds<.5){
+   const near=r.tHome?null:rangerPen(r);
+   if(r.tPen){r.tPen.insp=S.day;r.tPen.learned=false;r.tPen=null;r.wait=2.5+Math.random()*2;r.tHome=1;r.tx=cx(r.hq.i)+(i%2?1.4:-1.4);r.tz=cz(r.hq.j)+2.4;continue}
+   if(r.tHome){r.tHome=0;r.wait=2+Math.random()*4;continue}
+   const p=rangerPen(r);
+   if(p){r.tPen=p;r.tx=pcx(p)+((p.w||1)*T/2+1.4);r.tz=pcz(p)}else{r.wait=3}
+   continue;
+  }
+  const sp=2.6*dt;r.x+=dx/ds*Math.min(sp,ds);r.z+=dz/ds*Math.min(sp,ds);r.h=Math.atan2(dx,dz);
+  r.ph+=dt*8;r.m.position.set(r.x,Math.abs(Math.sin(r.ph))*.06,r.z);r.m.rotation.y=r.h;
+ }
+}
+function rangerPen(r){
+ let best=null,bs=-1;const o0=S.o;if(!o0)S.o=stats();
+ for(const c of S.grid.values()){if(c.type!=='pen'||c.open)continue;const d=Math.hypot(pcx(c)-r.x,pcz(c)-r.z);if(d>T*9)continue;
+  const sc=chanceFor(c,1)+Math.random()*.15-(c.insp===S.day?.5:0);if(sc>bs){bs=sc;best=c}}
+ if(!o0)S.o=o0;
+ return best;
+}
+
 const UI={cat:'creatures',sub:'Small hunters'};
-const specKey=id=>id.startsWith('pen:')?id.slice(4):((id==='mosa'||id==='tylo')?id:null);
+const specKey=id=>id.startsWith('pen:')?id.slice(4):((SP[id]&&SP[id].water)?id:null);
 function subOf(id){const k=specKey(id);if(!k)return null;for(const s in SUBS)if(SUBS[s].includes(k))return s;return 'Small herbivores'}
 function tierOf(id){const k=specKey(id);if(!k||!SP[k])return 0;if(HYB.includes(k))return 3;const c=SP[k].cost;return c<=1500?0:(c<=2600?1:2)}
 function labCount(){let n=0;for(const c of S.grid.values())if(c.type==='lab')n++;return n}
