@@ -943,7 +943,7 @@ function stats(){
  }
  o.lab=o.labs;
  {let ch=0,eg=0;for(const c of o.pens){c.eggs=0;if(c.sp!=='chicken'||c.open)continue;const nr=f=>Math.abs(f.i-c.i)<=2&&Math.abs(f.j-c.j)<=2;let e=SP.chicken.cnt*(1+(fh.some(nr)?.5:0)+(cp.some(nr)?1:0));ch++;if(ch>3)e*=.5;c.eggs=Math.round(e);eg+=e}o.eggs=Math.round(eg);o.eggInc=o.eggs*5}
- {let cb=0;for(const p of coasterPaths())if(p.valid){o.coastN+=p.tiles.length;const ys=coasterYs(p),rg=Math.max(...ys)-Math.min(...ys);cb+=Math.min(6,Math.max(0,Math.round((rg-2)/1.2)))}o.ex+=Math.min(12,Math.round(o.coastN/3))+Math.min(8,cb)}
+ {let cb=0;for(const p of coasterPaths())if(p.valid){o.coastN+=p.tiles.length;const ys=coasterYs(p),rg=Math.max(...ys)-Math.min(...ys);cb+=Math.min(6,Math.max(0,Math.round((rg-2)/1.2)));for(let k=0;k<p.tiles.length;k++)if(coasterElem(p,k))cb+=2}o.ex+=Math.min(12,Math.round(o.coastN/3))+Math.min(12,cb)}
  for(const c of o.pens){const nr=f=>Math.abs(f.i-c.i)<=2&&Math.abs(f.j-c.j)<=2;if(SP[c.sp].passive){if(fh.some(nr))o.ex+=2}else if(fm.some(nr))o.ex+=2;if(fv.some(nr))o.ex+=3}
  for(const c of o.pens){let w=0,h=0,n=0,n2=0;for(let a=-1;a<=(c.w||1);a++)for(let b=-1;b<=(c.d||1);b++){const q=S.grid.get((c.i+a)+','+(c.j+b));if(q&&q.type==='water')w=1;if(q&&q.type==='hill')h=1;if(q&&(q.type==='tree'||q.type==='rock'||q.type==='hedge'))n2++}o.ex+=w*2+h+Math.min(4,n2);for(const v of vis)if(Math.abs(v.i-c.i)<=2&&Math.abs(v.j-c.j)<=2)n++;c.crowd=n}
  o.cap=o.gens*4+o.powers*12;o.pr=o.elec?Math.min(1,o.cap/o.elec):1;
@@ -1053,6 +1053,7 @@ function tileAt(cxp,cyp){
  return(i<0||j<0||i>=G||j>=G)?null:{i,j};
 }
 function place(i,j){
+ if(S.tool==='coastloop'||S.tool==='coastspin'){const cc=S.grid.get(i+','+j);if(!cc||cc.type!=='coast'){tip('Click a coaster track tile.');return}coastElement(cc,S.tool==='coastloop'?'loop':'spin');return}
  if(S.tool==='coastup'||S.tool==='coastdn'||S.tool==='coastrs'){const cc=S.grid.get(i+','+j);if(!cc||cc.type!=='coast'){tip('Click a coaster track tile.');return}coastAdjust(cc,S.tool);return}
  if(S.tool==='ride'){const sc=S.grid.get(i+','+j);if(sc&&(sc.type==='view'||sc.type==='amph')){startStand(sc);return}if(sc&&sc.type==='water'){startDive(sc);return}if(sc&&sc.type==='coast'){startCoaster(sc);return}const r=vehicleNear(i,j);if(!r){tip('Nothing to ride or view there. Click a tour vehicle, a viewing gallery or an amphitheater.');return}startRide(r);return}
  if(reserved(i,j)){tip('Reserved for the control room and the main gate.');return}
@@ -1130,7 +1131,7 @@ function describe0(i,j){
  if(c.type==='pen'){const s=SP[c.sp];return s.n+' pen ('+PNAME[PSZ[c.sp]||'s']+(c.w>1||c.d>1?', '+c.w+'x'+c.d:'')+'), '+FENCE[c.fence].n+' fence. Excitement '+s.ex+'.'+(c.crowd?' Crowd noise '+c.crowd+' raises breach risk.':'')+(c.extra?' '+c.extra+' hatchling'+(c.extra>1?'s':'')+'.':'')}
  if(c.type==='track'){const t=tourStats(),e=explorerAt(i,j);return (e?'Tour track with an Explorer. ':'Tour track. ')+t.exps+' Explorer'+(t.exps===1?'':'s')+' running, tours net '+fmt(t.rev-t.upkeep)+'/day. Pens beside the track are a bit more likely to breach.'}
  if(c.type==='water'||c.type==='hill')return (c.nat?'Natural ':'')+(c.type==='water'?'lake':'hill')+'. Pens beside it are more scenic.';
- if(c.type==='coast'){const p=coasterPaths().find(p=>p.tiles.includes(c));if(p&&p.valid){const ys=coasterYs(p),h=ys[p.tiles.indexOf(c)],n=ys.length;let st=0;for(let k=0;k<n;k++){const nx=p.closed?(k+1)%n:k+1;if(nx<n&&Math.abs(ys[nx]-ys[k])>3)st++}return 'Coaster, '+n+' tiles, '+(p.closed?'closed loop':'out and back')+'. This tile '+h.toFixed(1)+' m.'+(st?' '+st+' very steep drop'+(st>1?'s':'')+'.':'')}
+ if(c.type==='coast'){const p=coasterPaths().find(p=>p.tiles.includes(c));if(p&&p.valid){const ys=coasterYs(p),h=ys[p.tiles.indexOf(c)],n=ys.length;let st=0;for(let k=0;k<n;k++){const nx=p.closed?(k+1)%n:k+1;if(nx<n&&Math.abs(ys[nx]-ys[k])>3)st++}return 'Coaster, '+n+' tiles, '+(p.closed?'closed loop':'out and back')+'. This tile '+h.toFixed(1)+' m.'+(c.el?' Has a '+(c.el==='loop'?'loop':'corkscrew')+'.':'')+(st?' '+st+' very steep drop'+(st>1?'s':'')+'.':'')}
   return 'Coaster track. Needs a loop or a straight run of 8+ tiles, no branches.'}
  return TOOLS.find(q=>q.id===c.type).l+'.';
 }
@@ -2384,12 +2385,13 @@ function exitRide(){
 function rideCam(){
  const R=S.ride,p=R.v.mesh.position;
  if(R.bm){if(!S.bm.includes(R.bm)){exitRide();return}const dx=R.bm.x-p.x,dz=R.bm.z-p.z;R.v.h=Math.atan2(dx,dz);R.base=Math.atan2(-.18,Math.hypot(dx,dz));if(!R.fg)R.fg=new THREE.FogExp2(0x1f6f9a,.045);scene.fog=R.fg}
- if(R.train){if(!S.trains||!S.trains.includes(R.train)){exitRide();return}const T0=R.train,o=coasterPose(T0,T0.u),dir=T0.dir;p.x=o.p.x+o.t.x*dir*.4;p.y=o.p.y+.15;p.z=o.p.z+o.t.z*dir*.4;R.v.h=Math.atan2(o.t.x*dir,o.t.z*dir);R.base=Math.asin(Math.max(-1,Math.min(1,o.t.y*dir)));const now=performance.now(),dtt=Math.max(.008,(now-(R.lt||now-16))/1000);R.lt=now;let dh=R.v.h-R.lh;while(dh>Math.PI)dh-=6.2832;while(dh<-Math.PI)dh+=6.2832;R.lh=R.v.h;R.roll=(R.roll||0)*.9+Math.max(-.6,Math.min(.6,dh/dtt*.22))*.1}
+ if(R.train){if(!S.trains||!S.trains.includes(R.train)){exitRide();return}const T0=R.train,o=coasterPose(T0,T0.u),f=o.t.clone().multiplyScalar(T0.dir);p.x=o.p.x+o.up.x*.85+f.x*.4;p.y=o.p.y+o.up.y*.85+f.y*.4;p.z=o.p.z+o.up.z*.85+f.z*.4;R.v.h=0;R.base=0;R.roll=0;const zc=f.clone().negate(),yc=o.up.clone(),xc=new THREE.Vector3().crossVectors(yc,zc).normalize();yc.crossVectors(zc,xc);R.cq=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xc,yc,zc)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(R.pitch,R.yaw,0,'YXZ')))}
  const h=R.v.h;
  if(R.cell&&S.grid.get(R.cell.i+','+R.cell.j)!==R.cell){exitRide();return}
  if(R.fovT&&Math.abs(cam.fov-R.fovT)>.05){cam.fov=R.fovT;cam.updateProjectionMatrix()}
- cam.position.set(p.x,R.kind==='exp'?1.55:(R.kind==='view'?1.9:(R.kind==='amph'?1.75:(R.kind==='dive'?.8:(R.kind==='coaster'?p.y+.85:1.35)))),p.z);
+ cam.position.set(p.x,R.kind==='exp'?1.55:(R.kind==='view'?1.9:(R.kind==='amph'?1.75:(R.kind==='dive'?.8:(R.kind==='coaster'?p.y:1.35)))),p.z);
  cam.rotation.order='YXZ';cam.rotation.set(R.pitch+(R.base||0),h+Math.PI+R.yaw,R.roll||0);
+ if(R.train&&R.cq)cam.quaternion.copy(R.cq);
 }
 $('rideX').onclick=exitRide;
 
@@ -3049,7 +3051,7 @@ const SUBS={
 };
 const CATS=[
  {id:'creatures',l:'Creatures',subs:Object.keys(SUBS)},
- {id:'tours',l:'Tours',ids:['road','track','explorer','gyro','coast','coastup','coastdn','coastrs','ride']},
+ {id:'tours',l:'Tours',ids:['road','track','explorer','gyro','coast','coastup','coastdn','coastrs','coastloop','coastspin','ride']},
  {id:'park',l:'Park',ids:['shop','cafe','hotel','lab','coop','feedh','feedm','view','amph','rest']},
  {id:'nature',l:'Scenery',ids:['water','hill','tree','rock','hedge']},
  {id:'safety',l:'Power & staff',ids:['gen','power','guard','maint','rangerhq','bunker']},
@@ -3350,6 +3352,8 @@ TOOLS.push({id:'coop',l:'Chicken coop',cost:300,s:'Chicken pens within 2 tiles l
 TOOLS.push({id:'coast',l:'Coaster track',cost:140,s:'Loop of 8+ tiles, or a straight line. Trains run it. Rideable'},
  {id:'coastup',l:'Raise track',cost:20,s:'Click a coaster tile: +1 m, neighbors +0.5 m'},
  {id:'coastdn',l:'Lower track',cost:20,s:'Click a coaster tile: -1 m, neighbors -0.5 m'},
+ {id:'coastloop',l:'Loop',cost:250,s:'Click a straight coaster tile: vertical loop (click again to remove)'},
+ {id:'coastspin',l:'Corkscrew',cost:200,s:'Click a straight coaster tile: spiral roll (click again to remove)'},
  {id:'coastrs',l:'Reset height',cost:0,s:'Click a coaster tile: back to the standard hills'});
 function coasterPaths(){
  const tiles=new Map();for(const c of S.grid.values())if(c.type==='coast')tiles.set(c.i+','+c.j,c);
@@ -3389,37 +3393,96 @@ function coastAdjust(c,tool){
  S.coastKey=null;S.cT=0;hud();
  tip(describe(c.i,c.j));
 }
+function coasterElem(P0,k){
+ const n=P0.tiles.length,c=P0.tiles[k];
+ if(!c.el)return null;
+ if(!P0.closed&&(k===0||k===n-1))return null;
+ const a=P0.tiles[(k-1+n)%n],b=P0.tiles[(k+1)%n];
+ if(a.i+b.i!==2*c.i||a.j+b.j!==2*c.j)return null;
+ if(a.el||b.el)return null;
+ return{d:new THREE.Vector3(b.i-a.i,0,b.j-a.j).normalize()};
+}
+function frameQ(t,up,q){
+ const z=t.clone().normalize(),y=up.clone(),x=new THREE.Vector3().crossVectors(y,z).normalize();
+ y.crossVectors(z,x);
+ return q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
+}
 function coasterBuild(){
  if(S.coastG){world.remove(S.coastG);S.coastG.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
  S.coastG=new THREE.Group();S.trains=[];
  for(const P0 of coasterPaths()){
   if(!P0.valid)continue;
-  const n=P0.tiles.length,pts=[];
-  const ys=coasterYs(P0);for(let k=0;k<n;k++){const c=P0.tiles[k];pts.push(new THREE.Vector3(cx(c.i),ys[k],cz(c.j)))}
-  const curve=new THREE.CatmullRomCurve3(pts,P0.closed,'catmullrom',.5);
-  S.coastG.add(new THREE.Mesh(new THREE.TubeGeometry(curve,n*14,.13,6,P0.closed),new THREE.MeshLambertMaterial({color:0xc83a2a})));
-  for(const p of pts)S.coastG.add(box(.18,p.y,.18,0x6b7078,p.x,p.y/2,p.z));
-  const L=curve.getLength();
-  for(let s=0;s<L;s+=1.4){const u=s/L,p=curve.getPointAt(u),t=curve.getTangentAt(u);const m=box(.7,.06,.14,0x4a3a2a,p.x,p.y-.14,p.z);m.rotation.y=Math.atan2(t.x,t.z);S.coastG.add(m)}
+  const n=P0.tiles.length,ys=coasterYs(P0),ctrl=[],cks=[],R=T*.5;
+  for(let k=0;k<n;k++){
+   const c=P0.tiles[k],x=cx(c.i),z=cz(c.j),y0=ys[k],el=coasterElem(P0,k);
+   if(!el){ctrl.push(new THREE.Vector3(x,y0,z));continue}
+   const d=el.d,pp=new THREE.Vector3(-d.z,0,d.x);
+   if(c.el==='loop'){
+    for(let q=0;q<=20;q++){const th=q/20*Math.PI*2,s=R*Math.sin(th),lat=(q/20-.5)*1.4;ctrl.push(new THREE.Vector3(x+d.x*s+pp.x*lat,y0+R*(1-Math.cos(th)),z+d.z*s+pp.z*lat))}
+   }else{
+    const r=1.15;cks.push({x:x,z:z,y0:y0,d:d,pp:pp,r:r,R:R});
+    for(let q=0;q<=24;q++){const ph=q/24*Math.PI*4,s=-R+ph/Math.PI*(R/2),lat=r*Math.sin(ph),h=r*(1-Math.cos(ph));ctrl.push(new THREE.Vector3(x+d.x*s+pp.x*lat,y0+h,z+d.z*s+pp.z*lat))}
+   }
+  }
+  const curve=new THREE.CatmullRomCurve3(ctrl,P0.closed,'centripetal');
+  const L=curve.getLength(),N=Math.max(40,Math.ceil(L/.25)),P=curve.getSpacedPoints(N),Tn=[],U=[];
+  for(let k=0;k<=N;k++){
+   const a=P0.closed?P[(k-1+N)%N]:P[Math.max(0,k-1)],b=P0.closed?P[(k+1)%N]:P[Math.min(N,k+1)];
+   Tn.push(b.clone().sub(a).normalize());
+  }
+  let up=new THREE.Vector3(0,1,0);
+  for(let k=0;k<=N;k++){
+   const t=Tn[k];up=up.clone().addScaledVector(t,-up.dot(t)).normalize();
+   for(const ck of cks){
+    const rel=P[k].clone();rel.x-=ck.x;rel.z-=ck.z;
+    const s=rel.x*ck.d.x+rel.z*ck.d.z,lat=rel.x*ck.pp.x+rel.z*ck.pp.z,h=P[k].y-ck.y0;
+    if(Math.abs(s)<=ck.R+.05&&Math.hypot(rel.x,rel.z)<ck.R+1.6&&h>=-.1&&h<=2*ck.r+.1){
+     const o=new THREE.Vector3(-lat*ck.pp.x,ck.r-h,-lat*ck.pp.z);o.addScaledVector(t,-o.dot(t));
+     if(o.lengthSq()>1e-4)up=o.normalize();
+    }
+   }
+   U.push(up.clone());
+  }
+  S.coastG.add(new THREE.Mesh(new THREE.TubeGeometry(curve,Math.ceil(L*3),.13,6,P0.closed),new THREE.MeshLambertMaterial({color:0xc83a2a})));
+  for(let k=0;k<n;k++){const c=P0.tiles[k];S.coastG.add(box(.18,ys[k],.18,0x6b7078,cx(c.i),ys[k]/2,cz(c.j)))}
+  const tq=new THREE.Quaternion();
+  for(let s=0;s<L;s+=1.4){const idx=Math.min(N,Math.round(s/L*N)),p=P[idx];const m=box(.7,.06,.14,0x4a3a2a,p.x-U[idx].x*.14,p.y-U[idx].y*.14,p.z-U[idx].z*.14);frameQ(Tn[idx],U[idx],tq);m.quaternion.copy(tq);S.coastG.add(m)}
   const cars=[];
   for(let q=0;q<3;q++){const car=new THREE.Group();car.add(box(.95,.38,1.5,q?0xe0b030:0xc83a2a,0,.35,0,0x331100));car.add(box(.8,.5,.12,0x2a2a2a,0,.65,-.55));S.coastG.add(car);cars.push(car)}
-  S.trains.push({curve:curve,L:L,u:Math.random(),dir:1,cars:cars,closed:P0.closed,ymax:Math.max(...pts.map(p=>p.y)),tiles:P0.tiles});
+  S.trains.push({curve:curve,L:L,N:N,P:P,Tn:Tn,U:U,u:Math.random(),dir:1,cars:cars,closed:P0.closed,ymax:Math.max(...P.map(p=>p.y)),tiles:P0.tiles});
  }
  world.add(S.coastG);
 }
 function coasterPose(T0,uu){
  if(T0.closed)uu=((uu%1)+1)%1;else uu=Math.max(0,Math.min(1,uu));
- return{p:T0.curve.getPointAt(uu),t:T0.curve.getTangentAt(uu)};
+ const f=uu*T0.N,k=Math.min(T0.N-1,Math.floor(f)),w=f-k;
+ return{p:T0.P[k].clone().lerp(T0.P[k+1],w),t:T0.Tn[k].clone().lerp(T0.Tn[k+1],w).normalize(),up:T0.U[k].clone().lerp(T0.U[k+1],w).normalize()};
+}
+function coastElement(c,kind){
+ const P0=coasterPaths().find(p=>p.tiles.includes(c));
+ if(!P0||!P0.valid){tip('Finish the coaster first: a loop or a straight run of 8+ tiles, no branches.');return}
+ if(c.el===kind){c.el=null}
+ else{
+  const k=P0.tiles.indexOf(c),n=P0.tiles.length;
+  if(!P0.closed&&(k===0||k===n-1)){tip('Not on the end of a line.');return}
+  const a=P0.tiles[(k-1+n)%n],b=P0.tiles[(k+1)%n];
+  if(a.i+b.i!==2*c.i||a.j+b.j!==2*c.j){tip('Needs a straight piece of track, not a corner.');return}
+  if(a.el||b.el){tip('Leave one plain tile between elements.');return}
+  const cost=kind==='loop'?250:200;
+  if(S.money<cost){tip('Not enough funds.');return}
+  S.money-=cost;c.el=kind;
+ }
+ S.coastKey=null;S.cT=0;hud();tip(describe(c.i,c.j));
 }
 function coasterTick(dt){
  S.cT=(S.cT||0)-dt;
- if(S.cT<=0){S.cT=.4;const key=[...S.grid.values()].filter(c=>c.type==='coast').map(c=>c.i+','+c.j+','+(c.cy!=null?c.cy:'a')).sort().join(';');if(key!==S.coastKey){S.coastKey=key;coasterBuild()}}
+ if(S.cT<=0){S.cT=.4;const key=[...S.grid.values()].filter(c=>c.type==='coast').map(c=>c.i+','+c.j+','+(c.cy!=null?c.cy:'a')+(c.el||'')).sort().join(';');if(key!==S.coastKey){S.coastKey=key;coasterBuild()}}
  for(const T0 of S.trains||[]){
   const h=coasterPose(T0,T0.u).p.y;
   const v=Math.min(15,3.2+Math.sqrt(Math.max(0,T0.ymax-h))*5.5)*S.speed;
   T0.u+=T0.dir*v*dt/T0.L;
   if(T0.closed)T0.u=((T0.u%1)+1)%1;else if(T0.u>=1){T0.u=1;T0.dir=-1}else if(T0.u<=0){T0.u=0;T0.dir=1}
-  T0.cars.forEach((car,q)=>{const o=coasterPose(T0,T0.u-T0.dir*q*1.7/T0.L);car.position.copy(o.p);car.rotation.order='YXZ';car.rotation.y=Math.atan2(o.t.x*T0.dir,o.t.z*T0.dir);car.rotation.x=-Math.asin(Math.max(-1,Math.min(1,o.t.y*T0.dir)))});
+  T0.cars.forEach((car,q)=>{const o=coasterPose(T0,T0.u-T0.dir*q*1.7/T0.L);car.position.copy(o.p);frameQ(o.t.clone().multiplyScalar(T0.dir),o.up,car.quaternion)});
  }
 }
 function startCoaster(c){
