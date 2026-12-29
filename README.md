@@ -7,3 +7,5 @@ Build and run a dinosaur park — and survive the breach.
 - Save and pause
 
 Live: https://sabertoothlyon.github.io/parkbreach/
+
+Themes: use the Theme picker (bottom-right) for Original, Pirate, Vice Sunset, Vessel Ops, Kualoa, or Plain — your choice is remembered.
